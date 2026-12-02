@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;padding:0;background:#000;}
+  #stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:'Poppins',sans-serif;}
+  #svg{position:absolute;left:0;top:0;}
+  .label{position:absolute;top:160px;left:50%;transform:translateX(-50%);background:#E53935;color:#fff;
+    font-weight:700;font-size:34px;letter-spacing:1px;padding:12px 34px;border-radius:40px;white-space:nowrap;
+    box-shadow:0 6px 0 rgba(0,0,0,.25);}
+  .sub{position:absolute;left:28px;right:28px;top:880px;text-align:center;color:#fff;font-weight:700;font-size:60px;
+    line-height:1.18;-webkit-text-stroke:14px #1b1414;paint-order:stroke fill;}
+  .sub b{color:#FFD23F;}
+  .cta{position:absolute;left:470px;top:1130px;background:#fff;color:#1b1414;font-weight:700;font-size:40px;
+    padding:18px 34px;border-radius:24px;box-shadow:0 8px 0 rgba(0,0,0,.25);}
+  .zzz{position:absolute;color:#fff;font-weight:700;-webkit-text-stroke:8px #1b1414;paint-order:stroke fill;}
+</style></head>
+<body><div id="stage"><svg id="svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg><div id="ov"></div></div>
+<script>
+const W=1080,H=1920;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+const easeOutBack=u=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(u-1,3)+c1*Math.pow(u-1,2);};
+function mix(c1,c2,u){const p=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));const a=p(c1),b=p(c2);
+  return '#'+a.map((v,i)=>Math.round(lerp(v,b[i],clamp(u))).toString(16).padStart(2,'0')).join('');}
+function rnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+
+// ---------- TIMELINE ----------
+const WPS=2.8;            // kata per detik (diganti oleh timing audio asli bila tersedia)
+const CHUNKS=window.VIDEO_CHUNKS||[
+ {s:1,label:'BAYANGKAN...',txt:'Kamu tidur <b>nyenyak</b>,',pose:{hands:'down',eyes:'closed',mouth:'smile',zzz:1}},
+ {s:1,label:'BAYANGKAN...',txt:'pas bangun...',pose:{hands:'down',eyes:'sleepy',mouth:'talk'}},
+ {s:1,label:'PAGI YANG ANEH',txt:'matahari sudah berubah jadi<br><b>bintang katai merah</b>!',pose:{hands:'panic',eyes:'wide',mouth:'talk',sweat:1,brow:'worry'}},
+ {s:2,label:'KATAI MERAH',txt:'Katai merah adalah jenis<br>bintang <b>paling umum</b><br>di galaksi kita,',pose:{hands:'point',eyes:'open',mouth:'talk'}},
+ {s:2,label:'KATAI MERAH',txt:'tapi jauh lebih <b>kecil</b>',pose:{hands:'point',eyes:'open',mouth:'talk'}},
+ {s:2,label:'KATAI MERAH',txt:'dan <b>redup</b> daripada matahari.',pose:{hands:'shrug',eyes:'open',mouth:'talk',brow:'worry'}},
+ {s:3,label:'LANGIT BERUBAH',txt:'Langit pagi terlihat<br><b>jingga kemerahan</b>,',pose:{hands:'down',eyes:'wide',mouth:'talk'}},
+ {s:3,label:'LANGIT BERUBAH',txt:'dan siang hari<br>terasa seperti <b>senja</b>.',pose:{hands:'chin',eyes:'open',mouth:'talk'}},
+ {s:4,label:'BUMI MENDINGIN',txt:'Karena cahayanya<br>jauh lebih <b>lemah</b>,',pose:{hands:'down',eyes:'open',mouth:'talk',brow:'worry'}},
+ {s:4,label:'BUMI MENDINGIN',txt:'<b>Bumi</b> mulai <b>mendingin</b>.',pose:{hands:'hug',eyes:'wide',mouth:'talk',shiver:1,brow:'worry'}},
+ {s:5,label:'TUMBUHAN KESULITAN',txt:'<b>Tumbuhan</b> kesulitan,',pose:{hands:'down',eyes:'open',mouth:'talk',brow:'worry'}},
+ {s:5,label:'TUMBUHAN KESULITAN',txt:'karena cahaya yang sampai<br>jauh lebih <b>sedikit</b>.',pose:{hands:'point',eyes:'open',mouth:'talk'}},
+ {s:6,label:'PERKIRAAN ILMUWAN',txt:'Ilmuwan <b>memperkirakan</b>,',pose:{hands:'chin',eyes:'open',mouth:'talk'}},
+ {s:6,label:'PERKIRAAN ILMUWAN',txt:'planet di sekitar <b>katai merah</b>',pose:{hands:'point',eyes:'open',mouth:'talk'}},
+ {s:6,label:'PERKIRAAN ILMUWAN',txt:'harus berada jauh<br><b>lebih dekat</b> ke bintangnya',pose:{hands:'point',eyes:'open',mouth:'talk'}},
+ {s:6,label:'PERKIRAAN ILMUWAN',txt:'agar tetap <b>hangat</b>.',pose:{hands:'down',eyes:'open',mouth:'talk'}},
+ {s:7,label:'MENURUTMU?',txt:'Dunia kayak apa',pose:{hands:'chin',eyes:'open',mouth:'talk'}},
+ {s:7,label:'MENURUTMU?',txt:'yang nunggu kamu<br><b>besok pagi</b>?',pose:{hands:'shrug',eyes:'open',mouth:'talk',cta:1}},
+];
+const GAP=0.18, TAIL=1.8, XF=0.45;
+let T=0.25;
+for(const c of CHUNKS){
+  const words=c.txt.replace(/<[^>]+>/g,' ').trim().split(/\s+/).length;
+  c.speak = c.dur_override || Math.max(1.0, words/WPS);
+  c.t0=T; c.t1=T+c.speak; T=c.t1+GAP;
+}
+if(window.AUDIO_TIMES){CHUNKS.forEach((c,i)=>{c.t0=AUDIO_TIMES[i][0];c.t1=AUDIO_TIMES[i][1];});T=CHUNKS[CHUNKS.length-1].t1+GAP;}
+const TOTAL=T+TAIL;
+const SCENES={};
+CHUNKS.forEach((c,i)=>{const s=SCENES[c.s]||(SCENES[c.s]={id:c.s,t0:c.t0,t1:c.t1});s.t1=c.t1;});
+const sceneIds=Object.keys(SCENES).map(Number).sort((a,b)=>a-b);
+sceneIds.forEach((id,k)=>{ if(k>0) SCENES[id].t0=SCENES[sceneIds[k-1]].t1+GAP/2; });
+SCENES[sceneIds[sceneIds.length-1]].t1=TOTAL;
+sceneIds.forEach((id,k)=>{ if(k<sceneIds.length-1) SCENES[id].t1=SCENES[sceneIds[k+1]].t0; });
+window.TIMELINE={total:TOTAL,scenes:sceneIds.map(id=>({id,t0:SCENES[id].t0,t1:SCENES[id].t1})),chunks:CHUNKS.map(c=>({t0:c.t0,t1:c.t1}))};
+
+// ---------- CHARACTER (Uncle Yons, flat 2D — mengikuti character bible) ----------
+// DNA: pria Indonesia ±35–40 th, kulit sawo matang, rambut hitam ikal disisir ke belakang + cepol kecil di BELAKANG kepala,
+// beberapa ikal di dahi, kacamata bulat tipis tortoise, mata cokelat besar, alis tebal, jenggot & kumis tipis (stubble),
+// pipi berisi, badan agak gempal (perut sedikit buncit), outer haori MERAH terbuka lengan lebar sampai siku & panjang sampai pinggul,
+// kaos crew-neck abu-abu, jeans navy lurus, sneakers kanvas abu-abu tua tali & sol putih, smartwatch hitam di tangan KIRI.
+const SKIN='#A8693F',SKIN_D='#8A5230',SKIN_L='#BB7A4C',HAIR='#17100D',HAIR_L='#3A2A22',
+      RED='#C8202A',RED_D='#9E1620',RED_L='#D93A3F',TEE='#9AA0A8',TEE_D='#80868F',JEANS='#1F2B4A',JEANS_D='#16203A',SHOE='#45494F',
+      TORT='#6B3E1E',TORT_L='#A66A38',EYE='#3B2416';
+const L1=112,L2=112;
+function ik(S,Tg,side,down){
+  let dx=Tg[0]-S[0],dy=Tg[1]-S[1];let d=Math.hypot(dx,dy);d=clamp(d,Math.abs(L1-L2)+2,L1+L2-1);
+  const phi=Math.atan2(dy,dx);const a=Math.acos(clamp((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1));
+  const cands=[phi+a,phi-a].map(th=>[S[0]+L1*Math.cos(th),S[1]+L1*Math.sin(th),th]);
+  const E=cands.sort((p,q)=>down?(q[1]-p[1]):side*(q[0]-p[0]))[0];
+  const ang=Math.atan2(Tg[1]-E[1],Tg[0]-E[0]);
+  const H=[E[0]+L2*Math.cos(ang),E[1]+L2*Math.sin(ang)];
+  return {E,H,a1:E[2],a2:ang};
+}
+const deg=r=>r*180/Math.PI-90;
+function arm(S,Tg,side,watch,down){
+  const k=ik(S,Tg,side,down);
+  // lengan bawah (kulit) + smartwatch di pergelangan kiri karakter
+  let s=`<g transform="translate(${k.E[0]},${k.E[1]}) rotate(${deg(k.a2)})"><rect x="-16" y="-6" width="32" height="${L2}" rx="16" fill="${SKIN}"/><rect x="-16" y="-6" width="10" height="${L2-10}" rx="5" fill="${SKIN_D}" opacity=".35"/>`+
+    (watch?`<rect x="-19" y="${L2-36}" width="38" height="14" rx="5" fill="#111"/><rect x="-11" y="${L2-39}" width="22" height="20" rx="5" fill="#1d1d1d" stroke="#3a3a3a" stroke-width="2"/><rect x="-6" y="${L2-34}" width="12" height="10" rx="2" fill="#2bd9a0" opacity=".85"/>`:'')+`</g>`;
+  // lengan haori lebar sampai siku
+  s+=`<g transform="translate(${S[0]},${S[1]}) rotate(${deg(k.a1)})"><path d="M-30 -16 L30 -16 Q46 ${L1*0.5} 50 ${L1+10} L-50 ${L1+10} Q-46 ${L1*0.5} -30 -16 Z" fill="${RED}"/>`+
+       `<path d="M-50 ${L1-2} L50 ${L1-2} L50 ${L1+10} L-50 ${L1+10} Z" fill="${RED_D}"/><path d="M-22 6 L-34 ${L1-8} M0 4 L0 ${L1-8} M22 6 L34 ${L1-8}" stroke="${RED_D}" stroke-width="2" opacity=".35"/></g>`;
+  // tangan besar (gaya kartun)
+  const [hx,hy]=k.H;const fa=k.a2*180/Math.PI;
+  s+=`<g transform="translate(${hx},${hy}) rotate(${fa-90})"><ellipse cx="0" cy="6" rx="26" ry="24" fill="${SKIN_L}" stroke="${SKIN_D}" stroke-width="3.5"/><ellipse cx="${side*-20}" cy="-2" rx="9" ry="13" fill="${SKIN_L}" stroke="${SKIN_D}" stroke-width="3" transform="rotate(${side*25} ${side*-20} -2)"/><path d="M-12 14 Q0 20 12 14" stroke="${SKIN_D}" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+  return s;
+}
+const HANDS={
+  down:[[96,532],[304,532]], panic:[[34,180],[366,180]], point:[[96,532],[392,210]],
+  chin:[[96,532],[214,302]], hug:[[255,398],[145,398]], shrug:[[22,334],[378,334]]
+};
+function character(p,t,talking){
+  const bob=Math.sin(t*2.2)*4, sh=p.shiver?Math.sin(t*55)*4:0;
+  const blink=(p.eyes==='open'||p.eyes==='wide')&&((t%3.7)<0.12);
+  const eyes=blink?'closed':p.eyes;
+  const hl=HANDS[p.hands]||HANDS.down;
+  const SL=[118,320],SR=[282,320];
+  let s=`<g transform="translate(${10+sh},${1120+bob}) scale(1.09)">`;
+  s+=`<defs><pattern id="linen" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10 L10 0" stroke="${RED_D}" stroke-width="1.4" opacity=".35"/></pattern></defs>`;
+  s+=`<ellipse cx="200" cy="712" rx="135" ry="16" fill="rgba(0,0,0,.25)"/>`;
+  // sneakers kanvas abu-abu tua, tali & sol putih
+  for(const x of [124,204]){
+    s+=`<path d="M${x} 704 Q${x} 674 ${x+22} 670 L${x+52} 670 Q${x+76} 676 ${x+76} 704 Z" fill="${SHOE}"/><rect x="${x-2}" y="698" width="80" height="12" rx="6" fill="#fff"/>`;
+    s+=`<path d="M${x+26} 680 l16 -4 M${x+28} 688 l16 -4" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;}
+  // jeans navy lurus
+  s+=`<path d="M136 470 H264 L264 680 H208 L200 548 L192 680 H136 Z" fill="${JEANS}"/><path d="M200 486 V548" stroke="${JEANS_D}" stroke-width="4"/><path d="M150 676 H190 M210 676 H250" stroke="${JEANS_D}" stroke-width="5"/>`;
+  const front=(p.hands==='hug');const overHead=(p.hands==='chin');
+  const dn=(p.hands==='chin'||p.hands==='hug');const arms=arm(SL,hl[0],-1,false,dn)+arm(SR,hl[1],1,true,dn);
+  if(!front&&!overHead) s+=arms;
+  // leher
+  s+=`<path d="M178 262 H222 V306 H178Z" fill="${SKIN_D}"/>`;
+  // kaos crew-neck abu-abu, perut sedikit buncit
+  s+=`<path d="M128 300 Q200 286 272 300 Q302 404 288 492 Q200 516 112 492 Q98 404 128 300Z" fill="${TEE}"/>`;
+  s+=`<path d="M176 298 Q200 316 224 298" stroke="${TEE_D}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  s+=`<path d="M160 470 Q200 486 240 470" stroke="${TEE_D}" stroke-width="3" fill="none" opacity=".6"/>`;
+  // haori merah terbuka, panjang sampai pinggul, kerah pita di tepi depan
+  s+=`<path d="M106 302 Q122 290 160 288 L168 512 L98 516 Q86 410 106 302Z" fill="${RED}"/><path d="M106 302 Q122 290 160 288 L168 512 L98 516 Q86 410 106 302Z" fill="url(#linen)"/>`;
+  s+=`<path d="M294 302 Q278 290 240 288 L232 512 L302 516 Q314 410 294 302Z" fill="${RED}"/><path d="M294 302 Q278 290 240 288 L232 512 L302 516 Q314 410 294 302Z" fill="url(#linen)"/>`;
+  s+=`<path d="M160 288 L146 298 L154 512 L168 512 Z" fill="${RED_D}"/><path d="M240 288 L254 298 L246 512 L232 512 Z" fill="${RED_D}"/>`;
+  s+=`<path d="M98 506 L168 504 M232 504 L302 506" stroke="${RED_D}" stroke-width="6"/>`;
+  if(front) s+=arms;
+  // ---- kepala ----
+  // cepol kecil di belakang kepala (mengintip di atas kanan), diikat
+  s+=`<circle cx="238" cy="86" r="21" fill="${HAIR}"/><path d="M228 72 Q240 80 252 74" stroke="${HAIR_L}" stroke-width="3" fill="none"/><rect x="218" y="98" width="20" height="8" rx="4" fill="#5a3b2a" transform="rotate(-25 228 102)"/>`;
+  // telinga
+  s+=`<ellipse cx="104" cy="192" rx="17" ry="21" fill="${SKIN}"/><ellipse cx="296" cy="192" rx="17" ry="21" fill="${SKIN}"/><path d="M100 186 q6 6 0 14 M300 186 q-6 6 0 14" stroke="${SKIN_D}" stroke-width="3" fill="none"/>`;
+  // wajah agak lebar, pipi berisi
+  s+=`<path d="M108 170 Q106 96 200 92 Q294 96 292 170 Q296 248 250 282 Q200 304 150 282 Q104 248 108 170Z" fill="${SKIN}"/>`;
+  // bayangan stubble di rahang
+  s+=`<path d="M132 238 Q150 284 200 292 Q250 284 268 238 Q262 270 236 282 Q200 298 164 282 Q138 270 132 238Z" fill="#2a1a12" opacity=".16"/>`;
+  // rambut hitam ikal, disisir ke belakang
+  s+=`<path d="M104 186 Q94 88 200 80 Q306 88 296 186 Q292 150 272 136 Q240 118 200 120 Q160 118 128 136 Q108 150 104 186Z" fill="${HAIR}"/>`;
+  s+=`<path d="M128 126 Q156 96 194 94 M212 94 Q250 96 274 124 M146 108 Q184 86 236 96" stroke="${HAIR_L}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  // beberapa ikal jatuh di dahi
+  s+=`<path d="M186 118 q-14 4 -10 16 q3 6 10 3" stroke="${HAIR}" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M212 118 q-12 5 -7 15 q3 5 9 2" stroke="${HAIR}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  // pipi
+  s+=`<ellipse cx="138" cy="230" rx="17" ry="10" fill="rgba(225,90,80,.25)"/><ellipse cx="262" cy="230" rx="17" ry="10" fill="rgba(225,90,80,.25)"/>`;
+  // alis tebal
+  const bw=p.brow==='worry'?1:0;
+  s+=`<path d="M134 ${146-bw*3} Q156 ${136-bw*2} 182 ${142+bw*4}" stroke="${HAIR}" stroke-width="12" fill="none" stroke-linecap="round"/>`;
+  s+=`<path d="M218 ${142+bw*4} Q244 ${136-bw*2} 266 ${146-bw*3}" stroke="${HAIR}" stroke-width="12" fill="none" stroke-linecap="round"/>`;
+  // mata cokelat gelap besar & ramah
+  for(const ex of [158,242]){
+    if(eyes==='closed') s+=`<path d="M${ex-14} 182 Q${ex} 193 ${ex+14} 182" stroke="${EYE}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    else if(eyes==='sleepy') s+=`<ellipse cx="${ex}" cy="184" rx="14" ry="8" fill="#fff"/><circle cx="${ex}" cy="186" r="7" fill="${EYE}"/><path d="M${ex-16} 180 H${ex+16}" stroke="${SKIN_D}" stroke-width="7" stroke-linecap="round"/>`;
+    else {const r=eyes==='wide'?18:15;s+=`<ellipse cx="${ex}" cy="182" rx="${r}" ry="${r+1}" fill="#fff"/><circle cx="${ex}" cy="184" r="${eyes==='wide'?7:9}" fill="${EYE}"/><circle cx="${ex}" cy="184" r="${eyes==='wide'?3.5:4.5}" fill="#120a06"/><circle cx="${ex+3.5}" cy="179" r="3" fill="#fff"/>`;}
+  }
+  // kacamata bulat bingkai tipis tortoise
+  for(const gx of [158,242]) s+=`<circle cx="${gx}" cy="182" r="30" fill="rgba(255,255,255,.10)" stroke="${TORT}" stroke-width="4.5"/><path d="M${gx-24} ${170} A30 30 0 0 1 ${gx-4} 153" stroke="${TORT_L}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  s+=`<path d="M188 178 Q200 171 212 178" stroke="${TORT}" stroke-width="4" fill="none"/><path d="M128 178 L108 174 M272 178 L292 174" stroke="${TORT}" stroke-width="4"/>`;
+  // hidung
+  s+=`<path d="M200 198 Q194 214 190 222 Q200 230 212 222" stroke="${SKIN_D}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  // mulut (senyum hangat default)
+  let m=p.mouth;
+  if(talking){const v=(Math.sin(t*23)+Math.sin(t*13.3))*0.5;m=v>0.35?'open':v>-0.2?'mid':'closed';}
+  if(m==='smile'||m==='closed') s+=`<path d="M178 252 Q200 270 222 252" stroke="#5a1a14" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  else if(m==='mid') s+=`<path d="M182 250 Q200 270 218 250 Z" fill="#5a1a14"/>`;
+  else s+=`<path d="M180 248 Q200 282 220 248 Z" fill="#5a1a14"/><ellipse cx="200" cy="264" rx="9" ry="5" fill="#d0605a"/>`;
+  // kumis tipis
+  s+=`<path d="M170 245 Q186 230 200 236 Q214 230 230 245 Q214 241 200 244 Q186 241 170 245Z" fill="${HAIR}"/>`;
+  // jenggot/goatee pendek terpangkas
+  s+=`<path d="M180 272 Q200 302 220 272 Q212 284 200 285 Q188 284 180 272Z" fill="${HAIR}"/><path d="M190 286 Q200 296 210 286" stroke="${HAIR}" stroke-width="4" fill="none"/>`;
+  if(overHead) s+=arms;
+  if(p.sweat){for(const [x,y,ph] of [[94,128,0],[304,118,1.3]]){const dy=((t*0.9+ph)%1)*24;s+=`<path d="M${x} ${y+dy} q-9 16 0 22 q9 -6 0 -22Z" fill="#7fd3ff" stroke="#2a6f99" stroke-width="2"/>`;}}
+  s+=`</g>`;
+  return s;
+}
+
+// ---------- SCENES ----------
+function stars(n,seed,op=1,yMax=1920){let s='';for(let i=0;i<n;i++){const x=rnd(seed+i)*W,y=rnd(seed+i+500)*yMax,r=1+rnd(seed+i+900)*2.5;s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${op*(0.4+0.6*rnd(seed+i+77))}"/>`;}return s;}
+function redStar(x,y,r,glow=1,t=0){const p=1+Math.sin(t*3)*0.04;return `<circle cx="${x}" cy="${y}" r="${r*2.4*p}" fill="#ff3b2f" opacity="${0.10*glow}"/><circle cx="${x}" cy="${y}" r="${r*1.6*p}" fill="#ff4a30" opacity="${0.22*glow}"/><circle cx="${x}" cy="${y}" r="${r}" fill="#e8322a"/><circle cx="${x-r*0.25}" cy="${y-r*0.25}" r="${r*0.55}" fill="#ff6a4a" opacity=".7"/>`;}
+function yellowSun(x,y,r,t,dim=1){let s='';const n=14;for(let i=0;i<n;i++){const a=i/n*2*Math.PI+t*0.3;const x1=x+Math.cos(a)*r*1.08,y1=y+Math.sin(a)*r*1.08,x2=x+Math.cos(a+0.11)*r*1.35,y2=y+Math.sin(a+0.11)*r*1.35,x3=x+Math.cos(a+0.22)*r*1.08,y3=y+Math.sin(a+0.22)*r*1.08;s+=`<path d="M${x1} ${y1} L${x2} ${y2} L${x3} ${y3}Z" fill="#ff9f1c" opacity="${dim}"/>`;}
+  return s+`<circle cx="${x}" cy="${y}" r="${r*1.03}" fill="#ff8c1a" opacity="${dim}"/><circle cx="${x}" cy="${y}" r="${r*0.86}" fill="#ffd23f" opacity="${dim}"/><circle cx="${x-r*.2}" cy="${y-r*.2}" r="${r*0.45}" fill="#fff3b0" opacity="${0.6*dim}"/>`;}
+function earth(x,y,r,ice=0){return `<circle cx="${x}" cy="${y}" r="${r}" fill="#2f6fb5"/><path d="M${x-r*.6} ${y-r*.3} q${r*.3} -${r*.3} ${r*.6} -${r*.05} q${r*.2} ${r*.3} -${r*.1} ${r*.45} q-${r*.4} ${r*.1} -${r*.5} -${r*.4}Z" fill="#4c9a4a"/><path d="M${x+r*.15} ${y+r*.1} q${r*.35} -${r*.15} ${r*.55} ${r*.15} q-${r*.05} ${r*.35} -${r*.35} ${r*.4} q-${r*.25} -${r*.2} -${r*.2} -${r*.55}Z" fill="#4c9a4a"/>`+
+  (ice>0?`<clipPath id="ec"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><g clip-path="url(#ec)"><ellipse cx="${x}" cy="${y-r}" rx="${r*1.1}" ry="${r*ice*1.1}" fill="#eaf6ff"/><ellipse cx="${x}" cy="${y+r}" rx="${r*1.1}" ry="${r*ice*0.85}" fill="#eaf6ff"/></g>`:'')+
+  `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#163a66" stroke-width="6"/>`;}
+
+function scene1(t,u,lt){ // kamar, matahari katai merah terbit
+  const c2=CHUNKS[1].t0, rise=ease(clamp((t-c2)/(CHUNKS[2].t1-c2)));
+  const wall=mix('#241d3d','#4a2233',rise);
+  let s=`<rect width="1080" height="1920" fill="${wall}"/>`;
+  s+=`<rect x="0" y="1380" width="1080" height="540" fill="${mix('#1a1530','#33161f',rise)}"/>`;
+  s+=`<defs><linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix('#0b1030','#5a1020',rise)}"/><stop offset="1" stop-color="${mix('#1e2660','#e0603a',rise)}"/></linearGradient><clipPath id="win"><rect x="250" y="250" width="580" height="560"/></clipPath></defs>`;
+  s+=`<rect x="250" y="250" width="580" height="560" fill="url(#sky1)"/>`;
+  s+=`<g clip-path="url(#win)">${stars(40,11,1-rise)}${redStar(640,lerp(900,520,rise),58,rise,t)}<path d="M250 760 Q380 700 520 750 T830 740 V810 H250Z" fill="${mix('#0d0f22','#3a1420',rise)}"/></g>`;
+  s+=`<rect x="236" y="236" width="608" height="588" fill="none" stroke="#6b4a3a" stroke-width="28" rx="6"/><path d="M540 250 V810 M250 530 H830" stroke="#6b4a3a" stroke-width="18"/>`;
+  s+=`<path d="M150 200 Q230 520 190 860 L120 860 L120 200Z" fill="#5b3a7a"/><path d="M930 200 Q850 520 890 860 L960 860 L960 200Z" fill="#5b3a7a"/><rect x="100" y="190" width="880" height="22" rx="11" fill="#3b2a52"/>`;
+  return s;
+}
+function scene2(t,u,lt){ // galaksi lalu perbandingan ukuran
+  const cA=CHUNKS[3],cB=CHUNKS[4],cC=CHUNKS[5];
+  let s=`<rect width="1080" height="1920" fill="#0a0a1f"/>${stars(90,33,.7)}`;
+  const gal=1-clamp((t-cB.t0+0.2)/0.5);
+  if(gal>0){ // galaksi spiral: sebagian besar titik merah
+    const appear=clamp((t-cA.t0)/(cA.t1-cA.t0));let g='';const N=260;
+    for(let i=0;i<N;i++){ if(i/N>appear*1.05) break;
+      const arm=i%2, k=(i/N)*3.2, a=k*2.2+arm*Math.PI+t*0.15, rr=40+k*110; const jx=(rnd(i)-.5)*40,jy=(rnd(i+3)-.5)*40;
+      const x=540+Math.cos(a)*rr+jx, y=520+Math.sin(a)*rr*0.62+jy; const red=rnd(i+7)<0.75;
+      g+=`<circle cx="${x}" cy="${y}" r="${red?6:7}" fill="${red?'#ff4a3a':'#ffe27a'}"/>`;}
+    s+=`<g opacity="${gal}"><circle cx="540" cy="520" r="60" fill="#ffd9a0" opacity=".35"/>${g}</g>`;
+  }
+  const cmp=clamp((t-cB.t0)/0.5);
+  if(cmp>0){
+    const dim=1-0.55*ease(clamp((t-cC.t0)/0.8));
+    s+=`<g opacity="${cmp}">${yellowSun(330,520,lerp(80,190,ease(cmp)),t)}${redStar(820,560,lerp(20,58,ease(cmp)),dim,t)}
+      <text x="330" y="790" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="34" fill="#ffd23f">MATAHARI</text>
+      <text x="820" y="700" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="34" fill="#ff6a5a">KATAI MERAH</text></g>`;
+    if(t>cC.t0){const d=ease(clamp((t-cC.t0)/0.6));s+=`<g opacity="${d}"><circle cx="820" cy="560" r="${58*1.6}" fill="#0a0a1f" opacity=".35"/></g>`;}
+  }
+  return s;
+}
+function scene3(t,u,lt){ // kota dengan langit merah, siang seperti senja
+  const c8=CHUNKS[7];
+  let s=`<defs><linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e1420"/><stop offset=".7" stop-color="#d9532f"/><stop offset="1" stop-color="#f08a4b"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#sky3)"/>`;
+  s+=redStar(800,360,52,1,t);
+  for(let i=0;i<12;i++){const x=i*95-20,h=180+rnd(i+40)*320,w=90+rnd(i+41)*40;s+=`<rect x="${x}" y="${1060-h}" width="${w}" height="${h+900}" fill="#3a1420"/>`;
+    for(let r=0;r<Math.floor(h/60);r++)for(let c=0;c<2;c++) if(rnd(i*31+r*7+c)>0.55) s+=`<rect x="${x+18+c*34}" y="${1060-h+25+r*60}" width="18" height="26" fill="#ffb347" opacity=".8"/>`;}
+  s+=`<rect x="0" y="1060" width="1080" height="900" fill="#2a0e17"/>`;
+  const clk=ease(clamp((t-c8.t0)/0.5));
+  if(clk>0){const cx=300,cy=430,R=110*easeOutBack(clk);
+    s+=`<circle cx="${cx}" cy="${cy}" r="${R+14}" fill="#1b1414"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="#fff8ec"/>`;
+    for(let i=0;i<12;i++){const a=i/12*2*Math.PI;s+=`<line x1="${cx+Math.cos(a)*R*.8}" y1="${cy+Math.sin(a)*R*.8}" x2="${cx+Math.cos(a)*R*.92}" y2="${cy+Math.sin(a)*R*.92}" stroke="#1b1414" stroke-width="6"/>`;}
+    s+=`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-R*.72}" stroke="#1b1414" stroke-width="10" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${cx+2}" y2="${cy-R*.5}" stroke="#E53935" stroke-width="12" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="9" fill="#1b1414"/>`;
+    s+=`<g opacity="${clk}"><rect x="${cx-110}" y="${cy+140}" width="220" height="58" rx="29" fill="#E53935"/><text x="${cx}" y="${cy+180}" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="32" fill="#fff">12.00 SIANG</text></g>`;}
+  return s;
+}
+function scene4(t,u,lt){ // bumi mendingin
+  const c9=CHUNKS[8],c10=CHUNKS[9];const cold=ease(clamp((t-c9.t0)/(c10.t1-c9.t0)));
+  let s=`<defs><linearGradient id="sky4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${mix('#2a1a3a','#14233f',cold)}"/><stop offset="1" stop-color="${mix('#5a2a3a','#3b5a8a',cold)}"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#sky4)"/>${stars(50,61,.6,900)}`;
+  s+=redStar(900,240,36,1-cold*0.4,t);
+  s+=earth(470,520,200,lerp(0.05,0.55,cold));
+  for(let i=0;i<46;i++){const x=(rnd(i+200)*1080+Math.sin(t*1.5+i)*30),y=((rnd(i+300)*1920+t*(90+rnd(i)*80))%1920);s+=`<text x="${x}" y="${y}" font-size="${22+rnd(i+5)*22}" fill="#fff" opacity="${cold*0.85}">❄</text>`;}
+  // termometer kanan bawah
+  const tx=760,ty0=1200,ty1=1640, lvl=lerp(0.8,0.15,cold);
+  s+=`<rect x="${tx-30}" y="${ty0}" width="60" height="${ty1-ty0}" rx="30" fill="#fff" stroke="#1b1414" stroke-width="8"/>`;
+  s+=`<rect x="${tx-14}" y="${ty0+20+(1-lvl)*(ty1-ty0-60)}" width="28" height="${lvl*(ty1-ty0-60)+40}" fill="${mix('#E53935','#3aa0ff',cold)}"/>`;
+  s+=`<circle cx="${tx}" cy="${ty1+20}" r="52" fill="${mix('#E53935','#3aa0ff',cold)}" stroke="#1b1414" stroke-width="8"/>`;
+  s+=`<g opacity="${clamp((t-c10.t0)/0.4)}"><rect x="${tx-95}" y="${ty0-80}" width="190" height="56" rx="28" fill="#3aa0ff"/><text x="${tx}" y="${ty0-41}" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="30" fill="#fff">DINGIN</text></g>`;
+  return s;
+}
+function scene5(t,u,lt){ // tumbuhan kesulitan
+  const c11=CHUNKS[10],c12=CHUNKS[11];const w=ease(clamp((t-c11.t0)/(c12.t1-c11.t0)));
+  let s=`<defs><linearGradient id="sky5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1612"/><stop offset="1" stop-color="#6a2e20"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#sky5)"/>`;
+  s+=redStar(860,300,46,1,t);
+  // sinar: banyak yang memudar sebelum sampai
+  for(let i=0;i<9;i++){const ang=Math.PI*0.62+i*0.07, len=lerp(300,1250,(i%3===0)?1:rnd(i+90)*0.45), ph=((t*0.8+i*0.13)%1);
+    const x2=860+Math.cos(ang)*len,y2=300+Math.sin(ang)*len;
+    s+=`<line x1="860" y1="300" x2="${x2}" y2="${y2}" stroke="#ff7a5a" stroke-width="8" stroke-dasharray="26 22" stroke-dashoffset="${-ph*48}" opacity="${(i%3===0)?0.7:0.35}" stroke-linecap="round"/>`;}
+  s+=`<rect x="0" y="1720" width="1080" height="200" fill="#3a1c14"/>`;
+  // pot + tanaman (kanan bawah)
+  const px=720,py=1560;
+  s+=`<path d="M${px-110} ${py} L${px+110} ${py} L${px+80} ${py+170} L${px-80} ${py+170}Z" fill="#c4643a"/><rect x="${px-125}" y="${py-30}" width="250" height="42" rx="10" fill="#a8502c"/>`;
+  const leaf=mix('#4caf50','#b5a642',w), droop=w*55;
+  s+=`<path d="M${px} ${py-30} C ${px-10} ${py-200} ${px+10} ${py-320} ${px+lerp(0,60,w)} ${py-lerp(420,330,w)}" stroke="#3d8b40" stroke-width="14" fill="none" stroke-linecap="round"/>`;
+  const tip=[px+lerp(0,60,w),py-lerp(420,330,w)];
+  for(const [dy,side] of [[-150,-1],[-240,1],[-320,-1]]){const bx=px+(side>0?4:-4),by=py+dy;
+    s+=`<g transform="translate(${bx},${by}) rotate(${side*(-35+droop)})"><path d="M0 0 C ${side*40} -50 ${side*120} -40 ${side*150} 0 C ${side*110} 30 ${side*40} 30 0 0Z" fill="${leaf}"/></g>`;}
+  s+=`<g transform="translate(${tip[0]},${tip[1]}) rotate(${droop*1.2})"><path d="M0 0 C 30 -40 80 -30 100 0 C 70 25 30 25 0 0Z" fill="${leaf}"/></g>`;
+  return s;
+}
+function scene6(t,u,lt){ // orbit: planet harus lebih dekat
+  const c14=CHUNKS[13],c15=CHUNKS[14],c16=CHUNKS[15];
+  let s=`<rect width="1080" height="1920" fill="#0d0b1e"/>${stars(80,91,.7)}`;
+  const cx=540,cy=500,R0=330,R1=135;
+  const zone=ease(clamp((t-c15.t0)/0.6));
+  s+=`<circle cx="${cx}" cy="${cy}" r="${R0}" fill="none" stroke="#7aa7ff" stroke-width="4" stroke-dasharray="14 14" opacity=".7"/>`;
+  if(zone>0) s+=`<circle cx="${cx}" cy="${cy}" r="${R1}" fill="none" stroke="#3ddc84" stroke-width="${46*zone}" opacity=".35"/><text x="${cx}" y="${cy-R1-40}" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="30" fill="#3ddc84" opacity="${zone}">ZONA HANGAT</text>`;
+  s+=redStar(cx,cy,40,1,t);
+  const mv=ease(clamp((t-c15.t0-0.2)/1.6));const R=lerp(R0,R1,mv);const a=-0.6+t*0.5*(1+mv*1.5);
+  const ex=cx+Math.cos(a)*R,ey=cy+Math.sin(a)*R;
+  if(t>=c14.t0-0.3||true) s+=earth(ex,ey,30,0);
+  s+=`<text x="${cx}" y="${cy+R0+48}" text-anchor="middle" font-family="Poppins" font-weight="700" font-size="28" fill="#7aa7ff" opacity="${1-zone*0.4}">JARAK BUMI SEKARANG</text>`;
+  if(t>c16.t0){const g=clamp((t-c16.t0)/0.4);s+=`<circle cx="${ex}" cy="${ey}" r="${48+Math.sin(t*6)*4}" fill="none" stroke="#ffd23f" stroke-width="5" opacity="${g}"/>`;}
+  return s;
+}
+function scene7(t,u,lt){ // penutup
+  let s=`<defs><linearGradient id="sky7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a0f1c"/><stop offset="1" stop-color="#e0603a"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#sky7)"/>`;
+  s+=redStar(540,470,150,1,t)+earth(650,600,48,0.25);
+  for(let i=0;i<5;i++){const x=[150,900,820,210,960][i],y=[420,360,1150,1250,820][i]+Math.sin(t*2+i)*14;s+=`<text x="${x}" y="${y}" font-family="Poppins" font-weight="700" font-size="${56+i*6}" fill="#fff" opacity=".85" stroke="#1b1414" stroke-width="3">?</text>`;}
+  return s;
+}
+const SCENE_FN=window.VIDEO_SCENES||{1:scene1,2:scene2,3:scene3,4:scene4,5:scene5,6:scene6,7:scene7};
+
+function render(t){
+  let svg='';
+  const vis=TIMELINE.scenes.filter(sc=>t>=sc.t0-0.0001&&t<sc.t1+XF);
+  for(const sc of vis){
+    const op=(sc.id===TIMELINE.scenes[0].id)?1:clamp((t-sc.t0)/XF);
+    svg+=`<g opacity="${op}">${SCENE_FN[sc.id](t,(t-sc.t0)/(sc.t1-sc.t0),t-sc.t0)}</g>`;
+  }
+  // chunk aktif
+  let ci=0;for(let i=0;i<CHUNKS.length;i++) if(t>=CHUNKS[i].t0-0.05) ci=i;
+  const c=CHUNKS[ci];const talking=(t>=c.t0&&t<=c.t1)&&c.pose.mouth==='talk';
+  svg+=character(c.pose,t,talking);
+  document.getElementById('svg').innerHTML=svg;
+  // overlay teks
+  const pop=easeOutBack(clamp((t-c.t0+0.05)/0.22));
+  let ov=`<div class="label">${c.label}</div>`;
+  ov+=`<div class="sub" style="transform:scale(${0.85+0.15*pop});opacity:${clamp(pop*1.4)}">${c.txt}</div>`;
+  if(c.pose.zzz) ov+=`<div class="zzz" style="left:${330+Math.sin(t*2)*6}px;top:${1120-((t*30)%40)}px;font-size:64px">Z<span style="font-size:46px">z</span><span style="font-size:34px">z</span></div>`;
+  if(c.pose.cta){const g=easeOutBack(clamp((t-c.t1+0.2)/0.4));if(g>0) ov+=`<div class="cta" style="transform:scale(${g})">Tulis di komentar 👇</div>`;}
+  document.getElementById('ov').innerHTML=ov;
+}
+window.render=render;
+</script></body></html>
