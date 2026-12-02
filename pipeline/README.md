@@ -9,3 +9,8 @@
    Tambahkan `--stills 3,9,15` untuk cek beberapa frame dulu.
 3. Karakter Uncle Yons (flat 2D sesuai character bible) ada di engine.html. Jangan diubah tanpa izin user.
 Suara standar: Gemini TTS voice "Charon" (Arif, Natural) - lihat tts.py.
+
+## Pengaman agar audio & video tidak tertukar
+- Sebelum render, jalankan `python3 check_day.py YYYY-MM-DD narasi.json` (narasi.json = teks P/Q/R dari Sheet untuk tanggal itu).
+  Jika HASIL: PERIKSA, slot yang ditandai JANGAN dibuat; laporkan ke user.
+- `make_video.py` menolak jalan jika tanggal/slot di nama file naskah, audio, dan output tidak sama.

@@ -67,6 +67,10 @@ def align(audio, texts):
 
 
 def main(video_js, audio, dst, stills=None):
+    # pengaman: tanggal & slot di nama naskah, audio, dan output harus sama persis
+    keys = [re.search(r"(\d{4}-\d{2}-\d{2})_(pagi|siang|malam)", os.path.basename(x)) for x in (video_js, audio, dst)]
+    if not all(keys) or len({k.group(0) for k in keys}) != 1:
+        sys.exit(f"BERHENTI: tanggal/slot tidak sama di {video_js}, {audio}, {dst}")
     with sync_playwright() as p:
         b, pg = page(p, video_js)
         texts = pg.evaluate("CHUNKS.map(c=>c.txt.replace(/<[^>]+>/g,' '))")
