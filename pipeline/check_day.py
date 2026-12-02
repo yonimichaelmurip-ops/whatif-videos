@@ -2,7 +2,7 @@
 
 python3 check_day.py 2026-12-02 narasi.json
 narasi.json = {"pagi": "...", "siang": "...", "malam": "..."} (teks persis dari Sheet kolom P/Q/R)
-Audio dicari di ../audio/<tanggal>_<slot>.mp3 (atau .mp3.mp3).
+Audio dicari di ../audio/<tahun-bulan-tanggal>_<slot> (berekstensi .mp3, .mp3.mp3, atau tanpa ekstensi).
 
 Cara kerja: pola jeda di setiap audio dibandingkan dengan pola tanda baca di setiap narasi
 (posisi relatif tiap jeda vs posisi relatif tiap koma/titik). Skor terkecil = paling cocok.
@@ -17,7 +17,7 @@ WPS = 2.5  # tempo suara Arif (kata/detik), diukur dari audio 2 Des
 
 
 def audio_path(date, slot):
-    for ext in (".mp3", ".mp3.mp3"):
+    for ext in (".mp3", ".mp3.mp3", ""):
         p = os.path.join(HERE, "..", "audio", f"{date}_{slot}{ext}")
         if os.path.exists(p):
             return os.path.abspath(p)
