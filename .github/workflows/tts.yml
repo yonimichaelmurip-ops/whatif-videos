@@ -23,9 +23,12 @@ jobs:
           if [ -z "$GEMINI_API_KEY" ]; then echo "::error::Secret GEMINI_API_KEY belum diisi"; exit 1; fi
           python3 pipeline/gen_audio.py
       - name: Simpan ke repo
+        # Tetap simpan audio yang sudah jadi walau langkah sebelumnya gagal (mis. kuota Gemini 429).
+        if: always()
         run: |
           git config user.name "whatif-tts-bot"
           git config user.email "whatif-tts-bot@users.noreply.github.com"
+          rm -f audio/.auto/*.txt   # file teks sementara dari slot yang gagal
           git add audio
           git diff --cached --quiet && exit 0
           git commit -m "audio otomatis (Gemini TTS, Arif)"
