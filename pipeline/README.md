@@ -14,3 +14,25 @@ Suara standar: Gemini TTS voice "Charon" (Arif, Natural) - lihat tts.py.
 - Sebelum render, jalankan `python3 check_day.py YYYY-MM-DD narasi.json` (narasi.json = teks P/Q/R dari Sheet untuk tanggal itu).
   Jika HASIL: PERIKSA, slot yang ditandai JANGAN dibuat; laporkan ke user.
 - `make_video.py` menolak jalan jika tanggal/slot di nama file naskah, audio, dan output tidak sama.
+
+## Gaya per slot + aturan DIRECTED (berlaku mulai 3 Des 2026)
+Setiap naskah slot WAJIB memuat dua baris gaya di paling atas, lalu memakai API gayanya:
+- **Siang (MISTERI)**: `// @style direct` + `// @style misteri` -> isi `window.MAP = {moment, cams, draw}`; `window.VIDEO_SCENES = MISTERI_SCENES(<jumlah adegan>)`.
+  Latar gelap, peta bintang dengan kamera terbang (satu `cams[i]=[x,y,zoom]` per potongan narasi), siluet. Contoh: `videos/2026-12-03_siang.js`.
+- **Malam (IMAJINASI)**: `// @style direct` + `// @style imajinasi` -> isi `window.ART = {moment, bg, hero, draw, front}`; `window.VIDEO_SCENES = IMAJINASI_SCENES(<jumlah adegan>)`.
+  Warna cerah, satu hero berwajah yang berubah bentuk (`shape`/`to`: circle, sun, wild, diatom, blob, sick, fish, star), skala dilebih-lebihkan. Contoh: `videos/2026-12-03_malam.js`.
+- **Pagi (SAINS)**: diagram dan objek yang terbuka memperlihatkan isinya, warna bersih. Gaya `styles/sains.js` belum ada: tetap pakai `// @style direct`
+  dan terapkan 7 aturan di bawah dengan helper `DR` (DR.ars, DR.twos, DR.wrap, DR.spotlight) di VIDEO_SCENES biasa.
+
+Tujuh aturan DIRECTED (detail di `styles/direct.js`), wajib di setiap video:
+1. **The look**: palet tetap per gaya (tertulis di kepala file gaya). Jangan menambah warna di luar palet.
+2. **Anticipation -> release -> settle**: setiap gerakan besar memakai `DR.ars(u)` (tarik mundur, lepas melewati target, tenang).
+3. **Where the eye goes**: satu titik fokus per potongan narasi; sorotan mengikuti fokus; ruang kosong dibiarkan kosong.
+4. **What to avoid**: tidak ada elemen di zona subtitle (y 860–1100) dan zona karakter (kiri bawah); maks. 2 stiker sekaligus;
+   tidak ada kedip cepat selain the one moment; latar tidak boleh berputar/berubah tiap frame (ukuran file membengkak).
+5. **The one moment**: tepat satu puncak per video (`moment` = indeks potongan narasi twist/nama misteri): kilat, hentakan zoom, getar singkat.
+6. **Smear frame + on twos**: jejak memanjang saat benda/kamera melesat; gambar objek diperbarui 15x/detik (karakter & subtitle tetap 30 fps).
+7. **A perfect loop**: setelah kalimat terakhir, semua kembali ke komposisi frame pertama. Elemen potongan pertama harus sudah terlihat di frame 0.
+
+Cek sebelum render penuh: `node --check videos/X.js`, lalu `--stills` termasuk 0, awal potongan `moment`, dan detik terakhir
+(frame 0 dan frame terakhir harus terlihat sama). Ukuran akhir harus < 3,8 MB; jika lebih, encode ulang `parts/v.mp4` dengan CRF 30–32.

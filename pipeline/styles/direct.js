@@ -41,6 +41,6 @@ window.DR={
     let s=`<g transform="translate(${cx+M.x} ${cy+M.y}) scale(${M.s}) translate(${-cx} ${-cy})">${svg}</g>`;
     if(M.flash>0) s+=`<rect width="1080" height="1920" fill="${flashCol}" opacity="${M.flash}"/>`;
     return s;},
-  spotlight(x,y,r,strength=0.55,id='spot'){return `<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${x}" cy="${y}" r="${r}"><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${strength}"/></radialGradient></defs><rect width="1080" height="860" fill="url(#${id})"/>`;},
+  spotlight(x,y,r,strength=0.55,id='spot'){return `<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${x}" cy="${y}" r="${r}"><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${strength}"/></radialGradient></defs><rect width="1080" height="1920" fill="url(#${id})"/>`;},
 };
 })();
