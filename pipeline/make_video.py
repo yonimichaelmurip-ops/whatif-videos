@@ -11,7 +11,11 @@ FPS = 30
 def page(p, video_js, times=None):
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
     pg = b.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=1)
-    pg.add_init_script(open(video_js).read())
+    src = open(video_js).read()
+    # gaya visual bersama (styles/<nama>.js), dipanggil lewat baris "// @style <nama>" di naskah
+    for name in re.findall(r"^// @style (\w+)", src, re.M):
+        pg.add_init_script(open(os.path.join(HERE, "styles", name + ".js")).read())
+    pg.add_init_script(src)
     if times:
         pg.add_init_script(f"window.AUDIO_TIMES={json.dumps(times)};")
     pg.goto("file://" + os.path.join(HERE, "engine.html"))
