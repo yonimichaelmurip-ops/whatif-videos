@@ -7,10 +7,11 @@
   .label{position:absolute;top:160px;left:50%;transform:translateX(-50%);background:#E53935;color:#fff;
     font-weight:700;font-size:34px;letter-spacing:1px;padding:12px 34px;border-radius:40px;white-space:nowrap;
     box-shadow:0 6px 0 rgba(0,0,0,.25);}
-  .sub{position:absolute;left:28px;right:28px;top:880px;text-align:center;color:#fff;font-weight:700;font-size:60px;
+  /* LAYAR PENUH (mulai 3 Des): animasi memenuhi layar; subtitle menempel di atas kepala Uncle Yons (setengah badan) */
+  .sub{position:absolute;left:28px;right:28px;bottom:510px;transform-origin:50% 100%;text-align:center;color:#fff;font-weight:700;font-size:60px;
     line-height:1.18;-webkit-text-stroke:14px #1b1414;paint-order:stroke fill;}
   .sub b{color:#FFD23F;}
-  .cta{position:absolute;left:470px;top:1130px;background:#fff;color:#1b1414;font-weight:700;font-size:40px;
+  .cta{position:absolute;left:560px;top:1600px;white-space:nowrap;background:#fff;color:#1b1414;font-weight:700;font-size:40px;
     padding:18px 34px;border-radius:24px;box-shadow:0 8px 0 rgba(0,0,0,.25);}
   .zzz{position:absolute;color:#fff;font-weight:700;-webkit-text-stroke:8px #1b1414;paint-order:stroke fill;}
 </style></head>
@@ -106,7 +107,8 @@ function character(p,t,talking){
   const eyes=blink?'closed':p.eyes;
   const hl=HANDS[p.hands]||HANDS.down;
   const SL=[118,320],SR=[282,320];
-  let s=`<g transform="translate(${10+sh},${1120+bob}) scale(1.09)">`;
+  // setengah badan: kepala sampai pinggang, sisanya terpotong tepi bawah layar
+  let s=`<ellipse cx="270" cy="1930" rx="380" ry="330" fill="#000" opacity=".22"/><g transform="translate(${-10+sh},${1330+bob}) scale(1.38)">`;
   s+=`<defs><pattern id="linen" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10 L10 0" stroke="${RED_D}" stroke-width="1.4" opacity=".35"/></pattern></defs>`;
   s+=`<ellipse cx="200" cy="712" rx="135" ry="16" fill="rgba(0,0,0,.25)"/>`;
   // sneakers kanvas abu-abu tua, tali & sol putih
@@ -308,7 +310,7 @@ function render(t){
   const pop=easeOutBack(clamp((t-c.t0+0.05)/0.22));
   let ov=`<div class="label">${c.label}</div>`;
   ov+=`<div class="sub" style="transform:scale(${0.85+0.15*pop});opacity:${clamp(pop*1.4)}">${c.txt}</div>`;
-  if(c.pose.zzz) ov+=`<div class="zzz" style="left:${330+Math.sin(t*2)*6}px;top:${1120-((t*30)%40)}px;font-size:64px">Z<span style="font-size:46px">z</span><span style="font-size:34px">z</span></div>`;
+  if(c.pose.zzz) ov+=`<div class="zzz" style="left:${430+Math.sin(t*2)*6}px;top:${1400-((t*30)%40)}px;font-size:64px">Z<span style="font-size:46px">z</span><span style="font-size:34px">z</span></div>`;
   if(c.pose.cta){const g=easeOutBack(clamp((t-c.t1+0.2)/0.4));if(g>0) ov+=`<div class="cta" style="transform:scale(${g})">Tulis di komentar 👇</div>`;}
   document.getElementById('ov').innerHTML=ov;
 }

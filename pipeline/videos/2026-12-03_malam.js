@@ -56,7 +56,7 @@ window.ART={
   if(k===6){s+=S(540,765,'TERGANGGU...','#57606f',46,-3,pop(t,6));for(let i=0;i<5;i++){const y=380+i*70;s+=`<path d="M${300+i*120} ${y} l20 30 l-15 10 l25 35" stroke="#2f3542" stroke-width="6" fill="none" opacity="${ap(t,6)*0.6}"/>`;}}
   if(k===7){s+=S(540,765,'LAPAR!','#ff7f50',50,4,pop(t,7));for(let i=0;i<3;i++) s+=`<path d="M${750+i*30} ${430+i*40} q20 -15 40 0 t40 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity="${0.5+0.5*Math.sin(t*6+i)}"/>`;}
   if(k===8){const g=pop(t,8,0.5);s+=S(300,260,'IKAN BESAR','#7b5cff',38,-6,g);}
-  if(k===9){const dro=ease(ap(t,9,2.2));s+=`<rect y="640" width="1080" height="240" fill="#c8a04a"/><path d="M0 640 Q 270 610 540 640 T 1080 640" fill="#b08a3a"/>`;
+  if(k===9){const dro=ease(ap(t,9,2.2));s+=`<rect y="640" width="1080" height="1400" fill="#c8a04a"/><path d="M0 640 Q 270 610 540 640 T 1080 640" fill="#b08a3a"/>`;
      for(let i=0;i<9;i++){const x=80+i*115,lean=dro*(40+rnd(i)*30),col=IM.mixc('#4cd137','#a0702a',dro);
        s+=`<path d="M${x} 760 Q ${x} 620 ${x+lean} ${560+dro*90}" stroke="${IM.INK}" stroke-width="14" fill="none"/><path d="M${x} 760 Q ${x} 620 ${x+lean} ${560+dro*90}" stroke="${col}" stroke-width="8" fill="none"/>`+
           `<ellipse cx="${x+lean}" cy="${545+dro*95}" rx="20" ry="42" fill="${IM.mixc('#ffd32a','#8d6e3f',dro)}" stroke="${IM.INK}" stroke-width="5" transform="rotate(${dro*60} ${x+lean} ${545+dro*95})"/>`;}
@@ -64,7 +64,7 @@ window.ART={
      s+=`<g transform="translate(210 470)"><ellipse rx="110" ry="22" fill="#f6c453" stroke="${IM.INK}" stroke-width="6"/><path d="M-60 0 Q-55 -70 0 -72 Q55 -70 60 0Z" fill="#f6c453" stroke="${IM.INK}" stroke-width="6"/><rect x="-58" y="-22" width="116" height="16" fill="#e84118"/></g>`;}
   if(k===10||k===11){// laut dalam neon: cerobong panas + cacing tabung
      for(let i=0;i<20;i++){const x=rnd(i+400)*1080,y=rnd(i+500)*800,r=3+rnd(i)*4;s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#9dfcff" opacity="${0.3+0.5*Math.sin(t*3+i)**2}"/>`;}
-     s+=`<path d="M300 860 L360 520 Q390 480 420 520 L480 860Z" fill="#3d1a63" stroke="${IM.INK}" stroke-width="8"/><ellipse cx="390" cy="510" rx="44" ry="16" fill="#ff9f43" stroke="${IM.INK}" stroke-width="6"/>`;
+     s+=`<rect y="840" width="1080" height="1200" fill="#2a0f4d"/><path d="M0 850 Q 270 820 540 850 T 1080 845 L1080 900 L0 900Z" fill="#3d1a63"/><path d="M300 860 L360 520 Q390 480 420 520 L480 860Z" fill="#3d1a63" stroke="${IM.INK}" stroke-width="8"/><ellipse cx="390" cy="510" rx="44" ry="16" fill="#ff9f43" stroke="${IM.INK}" stroke-width="6"/>`;
      for(let i=0;i<8;i++){const ph=((t*0.6+i/8)%1);const r=20+ph*60;s+=`<circle cx="${390+Math.sin(t*2+i)*30*ph}" cy="${500-ph*330}" r="${r}" fill="#ff9f43" opacity="${0.45*(1-ph)}"/>`;}
      for(let i=0;i<6;i++){const x=540+i*55,sw=Math.sin(t*2+i)*18;s+=`<path d="M${x} 860 Q ${x+sw} 760 ${x+sw*1.4} ${700+i%2*30}" stroke="${IM.INK}" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M${x} 860 Q ${x+sw} 760 ${x+sw*1.4} ${700+i%2*30}" stroke="#f5f6fa" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="${x+sw*1.4}" cy="${690+i%2*30}" r="18" fill="#ff3f6c" stroke="${IM.INK}" stroke-width="5"/>`;}
      if(k===10) s+=S(390,300,'CELAH PANAS LAUT DALAM','#7158e2',36,-4,pop(t,10));

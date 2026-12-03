@@ -48,7 +48,7 @@ window.MAP={
        s+=`<path d="M${X} ${Y} L${X+90} ${Y-56}" stroke="#b3e5fc" stroke-width="${10-i*2}" stroke-linecap="round" opacity="${0.8*(1-ph)+0.2}"/><circle cx="${X}" cy="${Y}" r="9" fill="#e1f5fe"/>`;}
      s+=MI.tag(750,-350,'KOMET → KEPUNAHAN?','#ff5a4a',c,ap(t,7),-200);}
   if(k===8){// pemindaian WISE: garis sapuan melintasi peta
-     const u=((t-C(8).t0)*0.5)%1,Y=lerp(300,700,u);
+     const u=((t-C(8).t0)*0.5)%1,Y=lerp(300,1350,u);
      s+=`<rect x="0" y="${Y-50}" width="1080" height="50" fill="#4dd0e1" opacity=".10"/><line x1="0" y1="${Y}" x2="1080" y2="${Y}" stroke="#4dd0e1" stroke-width="3" opacity=".8"/>`;
      s+=`<text x="540" y="345" text-anchor="middle" font-family="DejaVu Sans Mono,monospace" font-weight="700" font-size="30" fill="#4dd0e1">SURVEI WISE · MEMINDAI LANGIT</text>`;}
   if(k===9){const g=easeOutBack(clamp((t-C(9).t0-0.3)/0.5));const X=MI.sx(NX,c),Y=MI.sy(NY,c);
@@ -58,10 +58,10 @@ window.MAP={
      if(k===12) s+=MI.tag(-1500,750,'TERSEBAR DI GALAKSI','#ffc94a',c,ap(t,12),-260);
      if(k===10) s+=MI.tag(0,0,'SAUDARA-SAUDARANYA?','#ffc94a',c,ap(t,10),-140);}
   if(k===13){const g=ease(ap(t,13,0.6));const fake={x:0,y:0,z:1};
-     s+=`<rect width="1080" height="760" fill="#04060c" opacity="${0.85*g}"/>`;
+     s+=`<rect width="1080" height="1920" fill="#04060c" opacity="${0.85*g}"/>`;
      s+=`<g opacity="${g}">`+MI.tag(-250,-20,'SAUDARA','#ffc94a',fake,1,125)+MI.glow(-250,-20,62,'#ffc94a',fake,t)+MI.glow(-250+Math.cos(t*1.5)*120,-20+Math.sin(t*1.5)*40,18,'#ffcc80',fake,t,2)
        +MI.tag(250,-20,'NEMESIS','#ff5a4a',fake,1,125)+MI.shadow(250,-20,70,'#ff3b2f',fake,1)
-       +`<text x="540" y="435" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="76" fill="#fff">VS</text></g>`;}
+       +`<text x="540" y="${MI.VY-20+25}" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="76" fill="#fff">VS</text></g>`;}
   return s;}
 };
 window.VIDEO_SCENES=MISTERI_SCENES(6);

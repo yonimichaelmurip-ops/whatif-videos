@@ -54,11 +54,11 @@ window.IM={INK,mixc,
     return s;},
   bg(t){const k=IM.k(t),B=window.ART.bg,loop=DR.inLoop(t),b=B[k],a=loop?B[B.length-1]:B[Math.max(0,k-1)],u=Math.min(1,Math.max(0,IM.u(t,k,0.9)));
     const top=mixc(a[0],b[0],u),bot=mixc(a[1],b[1],u);
-    let s=`<defs><linearGradient id="imbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset=".5" stop-color="${bot}"/><stop offset="1" stop-color="${mixc(bot,'#120b2e',0.55)}"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#imbg)"/>`;
+    let s=`<defs><linearGradient id="imbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset=".5" stop-color="${bot}"/><stop offset="1" stop-color="${mixc(bot,'#120b2e',0.22)}"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#imbg)"/>`;
     // sinar komik berputar pelan
-    s+=`<g transform="translate(540 500) rotate(8)" opacity=".13">`;for(let i=0;i<16;i++) s+=`<path d="M0 0 L${Math.cos(i/16*6.283)*1400} ${Math.sin(i/16*6.283)*1400} L${Math.cos((i+0.5)/16*6.283)*1400} ${Math.sin((i+0.5)/16*6.283)*1400}Z" fill="#fff"/>`;s+='</g>';
+    s+=`<g transform="translate(540 760) rotate(8)" opacity=".13">`;for(let i=0;i<16;i++) s+=`<path d="M0 0 L${Math.cos(i/16*6.283)*1400} ${Math.sin(i/16*6.283)*1400} L${Math.cos((i+0.5)/16*6.283)*1400} ${Math.sin((i+0.5)/16*6.283)*1400}Z" fill="#fff"/>`;s+='</g>';
     // konfeti melayang
-    for(let i=0;i<26;i++){const x=(rnd(i+5)*1080+Math.sin(t*0.7+i)*30),y=((rnd(i+50)*1100+t*(25+rnd(i)*30))%1100)-60,r=8+rnd(i+9)*14,rot=t*60*(rnd(i+3)-0.5)+i*40;
+    for(let i=0;i<26;i++){const x=(rnd(i+5)*1080+Math.sin(t*0.7+i)*30),y=((rnd(i+50)*1980+t*(25+rnd(i)*30))%1980)-60,r=8+rnd(i+9)*14,rot=t*60*(rnd(i+3)-0.5)+i*40;
       const col=['#ffffff','#fff3a0','#b8fff1','#ffd0f0'][i%4];
       s+=i%3===0?`<circle cx="${x}" cy="${y}" r="${r*0.6}" fill="${col}" opacity=".55"/>`:(i%3===1?`<rect x="${x-r/2}" y="${y-r/4}" width="${r}" height="${r/2}" rx="${r/4}" fill="${col}" opacity=".55" transform="rotate(${rot} ${x} ${y})"/>`:`<path d="M${x-r} ${y} q${r/2} -${r} ${r} 0 t${r} 0" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" opacity=".55" transform="rotate(${rot} ${x} ${y})"/>`);}
     return s;},
@@ -76,9 +76,15 @@ IM.smear=(t,h,hp)=>{const d=Math.hypot(h.x-hp.x,h.y-hp.y),dr=Math.abs(h.R-hp.R);
   if(d>=18){const ang=Math.atan2(hp.y-h.y,hp.x-h.x);for(let i=-2;i<=2;i++){const ox=Math.cos(ang+Math.PI/2)*i*h.R*0.35,oy=Math.sin(ang+Math.PI/2)*i*h.R*0.35;
     s+=`<line x1="${h.x+ox+Math.cos(ang)*h.R}" y1="${h.y+oy+Math.sin(ang)*h.R}" x2="${h.x+ox+Math.cos(ang)*(h.R+d*2.2)}" y2="${h.y+oy+Math.sin(ang)*(h.R+d*2.2)}" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".6"/>`;}}
   return s;};
+// LAYAR PENUH: naskah digambar di "zona desain" (x 0–1080, y 230–860) lalu diperbesar 1,3x ke y 290–1110,
+// sehingga animasi mengisi layar dan latar tetap penuh sampai bawah (di belakang subtitle & Uncle Yons).
+IM.ST={s:1.3,y0:230,Y0:290};
+IM.map=(x,y)=>[540+(x-540)*IM.ST.s,IM.ST.Y0+(y-IM.ST.y0)*IM.ST.s];
+IM.stage=svg=>`<g transform="translate(540 ${IM.ST.Y0}) scale(${IM.ST.s}) translate(-540 ${-IM.ST.y0})">${svg}</g>`;
 // ON TWOS: semua gambar diperbarui 15x/detik; hentakan THE ONE MOMENT memakai waktu asli
 window.IMAJINASI_SCENES=n=>{const o={};for(let i=1;i<=n;i++) o[i]=(t)=>{const tq=DR.twos(t),h=IM.hero(tq),hp=IM.hero(tq-1/15);
   let s=window.ART.draw(tq,h.k,h)+(h.R>6?IM.smear(tq,h,hp)+IM.drawHero(tq,h):'')+(window.ART.front?window.ART.front(tq,h.k,h):'');
-  s=IM.bg(tq)+DR.wrap(s,t,window.ART.moment,h.x,h.y)+DR.spotlight(h.x,h.y,640,0.32,'ispot');  // WHERE THE EYE GOES: sorotan pada hero
+  const [fx,fy]=IM.map(h.x,h.y);
+  s=IM.bg(tq)+DR.wrap(IM.stage(s),t,window.ART.moment,fx,fy)+DR.spotlight(fx,fy,820,0.28,'ispot');  // WHERE THE EYE GOES: sorotan pada hero
   return s;};return o;};
 })();

@@ -6,9 +6,10 @@
 //  - cams[i] = [x, y, zoom] posisi kamera di peta untuk potongan narasi ke-i (kamera terbang antar posisi)
 //  - draw(t, k) = isi peta (koordinat peta) saat potongan aktif ke-k; hud(t,k) = isi layar (koordinat layar)
 (function(){
-const VX=540, VY=430;               // titik tengah pandangan kamera di layar (di atas subtitle)
-const HORIZON=720;                  // garis siluet bukit
-window.MI={
+// LAYAR PENUH: pusat pandang kamera di tengah layar; bukit siluet di belakang badan Uncle Yons
+const VX=540, VY=720;               // titik tengah pandangan kamera di layar (di atas subtitle)
+const HORIZON=1640;                 // garis siluet bukit
+window.MI={VX,VY,HORIZON,
   k(t){if(DR.inLoop(t)) return 0;const C=window.VIDEO_CHUNKS;let k=0;for(let i=0;i<C.length;i++) if(t>=C[i].t0-0.35) k=i;return k;},
   cam(t){const C=window.VIDEO_CHUNKS,cams=window.MAP.cams;let a,b,u;
     if(DR.inLoop(t)){a=cams[C.length-1];b=cams[0];u=DR.ars((t-DR.loopStart())/1.5);}   // PERFECT LOOP: kembali ke bidikan pertama
@@ -24,7 +25,7 @@ window.MI={
     return s;},
   field(c,t,pc){let s='';// bintang latar; SMEAR FRAME: saat kamera melesat, bintang jadi garis searah gerak
     for(let i=0;i<520;i++){const x=(rnd(i+11)-0.5)*9000,y=(rnd(i+611)-0.5)*9000;const X=MI.sx(x,c),Y=MI.sy(y,c);
-      if(X<-10||X>1090||Y<-10||Y>900) continue;const r=0.8+rnd(i+33)*2.2,op=0.35+0.5*rnd(i+5)*(0.7+0.3*Math.sin(t*2+i));
+      if(X<-10||X>1090||Y<-10||Y>HORIZON+40) continue;const r=0.8+rnd(i+33)*2.2,op=0.35+0.5*rnd(i+5)*(0.7+0.3*Math.sin(t*2+i));
       const Xp=pc?MI.sx(x,pc):X,Yp=pc?MI.sy(y,pc):Y,d=Math.hypot(X-Xp,Y-Yp);
       s+=d>5?`<line x1="${X}" y1="${Y}" x2="${X+(Xp-X)*2.5}" y2="${Y+(Yp-Y)*2.5}" stroke="#dfe9ff" stroke-width="${r*1.6}" stroke-linecap="round" opacity="${op}"/>`
             :`<circle cx="${X}" cy="${Y}" r="${r}" fill="#dfe9ff" opacity="${op}"/>`;}
@@ -58,17 +59,17 @@ window.MI={
     s+=`<g fill="#020306"><circle cx="${hx}" cy="${hy-62}" r="11"/><path d="M${hx-10} ${hy-50} h20 l4 40 h-8 l-2 28 h-8 l-2 -28 h-8z"/></g>`;
     return s;},
   frame(svgInner,c,t,pc,tr){// latar + peta + konten + siluet + vignette
-    let s=DR.wrap(MI.grid(c)+MI.galaxy(c,t)+MI.field(c,t,pc)+svgInner,tr==null?t:tr,window.MAP.moment,540,430,'#ffd9d0');
-    s=`<rect width="1080" height="1920" fill="#04060c"/>`+s+DR.spotlight(540,430,560,0.45,'mspot');
+    let s=DR.wrap(MI.grid(c)+MI.galaxy(c,t)+MI.field(c,t,pc)+svgInner,tr==null?t:tr,window.MAP.moment,VX,VY,'#ffd9d0');
+    s=`<rect width="1080" height="1920" fill="#04060c"/>`+s+DR.spotlight(VX,VY,820,0.45,'mspot');
     s+=`<defs><radialGradient id="vig" cx="50%" cy="24%" r="75%"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
        <linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2238" stop-opacity="0"/><stop offset="1" stop-color="#0d2238" stop-opacity=".55"/></linearGradient></defs>`;
-    s+=`<rect y="${HORIZON-160}" width="1080" height="200" fill="url(#fog)"/>`+MI.hills(c,t)+`<rect width="1080" height="1920" fill="url(#vig)"/>`;
+    s+=`<rect y="${HORIZON-260}" width="1080" height="300" fill="url(#fog)"/>`+MI.hills(c,t)+`<rect width="1080" height="1920" fill="url(#vig)"/>`;
     // HUD: koordinat kamera, sudut bidik
     const ra=((c.x/40+14.5)%24+24)%24,dec=-62-c.y/50;
     s+=`<text x="40" y="275" font-family="DejaVu Sans Mono,monospace" font-size="24" fill="#5f87b5">RA ${Math.floor(ra)}h ${String(Math.floor((ra%1)*60)).padStart(2,'0')}m · DEC ${dec.toFixed(1)}°</text>`;
     s+=`<text x="1040" y="275" text-anchor="end" font-family="DejaVu Sans Mono,monospace" font-size="24" fill="#5f87b5">ZOOM ×${c.z.toFixed(2)}</text>`;
     const b=`stroke="#5f87b5" stroke-width="3" fill="none" opacity=".8"`;
-    s+=`<path d="M40 320 v-30 h30 M1040 320 v-30 h-30 M40 ${HORIZON-110} v30 h30 M1040 ${HORIZON-110} v30 h-30" ${b}/>`;
+    s+=`<path d="M40 320 v-30 h30 M1040 320 v-30 h-30 M40 1260 v30 h30 M1040 1260 v30 h-30" ${b}/>`;
     return s;},
 };
 // semua adegan memakai peta yang sama, jadi peralihan antar adegan mulus (kamera terbang, bukan potong)
