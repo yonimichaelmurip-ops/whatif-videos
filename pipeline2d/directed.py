@@ -20,6 +20,7 @@ AUDIO = os.environ.get('WHATIF_AUDIO', os.path.join(HERE, '2026-12-03_malam.mp3'
 W, H, FPS, DRAW_FPS = 1080, 1920, 30, 15     # on twos: 15 gambar unik per detik, tiap gambar tampil 2 frame
 T_END = 38.4                                  # = round((durasi audio + 0.47) * 15) / 15 ; 0.47 dtk untuk kembali ke frame pertama
 TL = T_END - 0.6                              # mulai fase loop
+EPISODE = None                                # nomor episode seri: (Hari ke- kolom A) * 3 + slot (pagi 1, siang 2, malam 3)
 
 # ---------- 1. THE LOOK ----------
 LOOK = dict(ink=R.OUT, cream=R.BG, paper=R.PAPER, muted=R.MUTED,
@@ -581,7 +582,8 @@ def frame(t):
     s += f'<rect x="70" y="132" width="940" height="4" fill="{OUT}" opacity="0.12"/>'
     prog = t / TL if not looping else 1 - smooth((t - TL) / (T_END - TL))   # 7. progress kembali ke 0 di frame terakhir
     s += f'<rect x="70" y="132" width="{940*prog:.1f}" height="4" fill="{RED}"/>'
-    s += R.txt(70, 190, 'WHAT IF!', 30, 'Archivo Black', OUT, extra='opacity="0.85"') + R.txt(232, 190, '· bagaimana jika', 28, 'Crimson Text', MUTED, weight='600', style='italic')
+    brand = f'WHAT IF! #{EPISODE}' if EPISODE else 'WHAT IF!'
+    s += R.txt(70, 190, brand, 30, 'Archivo Black', OUT, extra='opacity="0.85"') + R.txt(78 + len(brand) * 18.5, 190, '· bagaimana jika', 28, 'Crimson Text', MUTED, weight='600', style='italic')
     fl, rot = idle(t)
     mom = MOMENT_W(t)
     if not looping:

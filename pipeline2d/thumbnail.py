@@ -31,8 +31,10 @@ def thumb(m, slot, l1, l2, t_hero=None):
     s = f'<svg xmlns="http://www.w3.org/2000/svg" width="{m.W}" height="{m.H}" viewBox="0 0 {m.W} {m.H}">' + m.defs()
     s += f'<rect width="{m.W}" height="{m.H}" fill="{BG}"/>'
     # badges
-    s += (f'<g transform="translate(70,150)"><rect x="6" y="6" width="250" height="74" rx="37" fill="url(#ht)" opacity="0.5"/>'
-          f'<rect width="250" height="74" rx="37" fill="{OUT}"/>' + R.txt(125, 51, 'WHAT IF!', 40, 'Archivo Black', PAPER, anchor='middle') + '</g>')
+    brand = f'WHAT IF! #{m.EPISODE}' if getattr(m, 'EPISODE', None) else 'WHAT IF!'
+    bw = len(brand) * 28 + 50
+    s += (f'<g transform="translate(70,150)"><rect x="6" y="6" width="{bw}" height="74" rx="37" fill="url(#ht)" opacity="0.5"/>'
+          f'<rect width="{bw}" height="74" rx="37" fill="{OUT}"/>' + R.txt(bw / 2, 51, brand, 40, 'Archivo Black', PAPER, anchor='middle') + '</g>')
     tag = SLOT.get(slot, slot.upper())
     tw = len(tag) * 26 + 70
     s += (f'<g transform="translate({1010 - tw},150)"><rect width="{tw}" height="74" rx="37" fill="{RED}" stroke="{OUT}" stroke-width="5"/>'
