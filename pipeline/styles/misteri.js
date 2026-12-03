@@ -1,4 +1,7 @@
 // GAYA MISTERI (slot siang): latar gelap, peta bintang dengan kamera terbang, siluet.
+// Butuh styles/direct.js (aturan DIRECTED). Naskah: "// @style direct" lalu "// @style misteri".
+// THE LOOK: tinta #04060c, grid #18324a, HUD #5f87b5, hangat #ffc94a, bahaya #ff5a4a, dingin #4dd0e1/#9fb7ff. Siluet hitam pekat + tepi bercahaya.
+// THE ONE MOMENT: window.MAP.moment = indeks potongan narasi puncak (mis. nama misteri disebut).
 // Dipakai setelah window.VIDEO_CHUNKS didefinisikan. Naskah adegan cukup mengisi window.MAP = {cams, draw}.
 //  - cams[i] = [x, y, zoom] posisi kamera di peta untuk potongan narasi ke-i (kamera terbang antar posisi)
 //  - draw(t, k) = isi peta (koordinat peta) saat potongan aktif ke-k; hud(t,k) = isi layar (koordinat layar)
@@ -6,22 +9,25 @@
 const VX=540, VY=430;               // titik tengah pandangan kamera di layar (di atas subtitle)
 const HORIZON=720;                  // garis siluet bukit
 window.MI={
-  k(t){const C=window.VIDEO_CHUNKS;let k=0;for(let i=0;i<C.length;i++) if(t>=C[i].t0-0.35) k=i;return k;},
-  cam(t){const C=window.VIDEO_CHUNKS,cams=window.MAP.cams;const k=MI.k(t);const b=cams[k],a=cams[Math.max(0,k-1)];
-    const u=k===0?1:ease(clamp((t-(C[k].t0-0.35))/1.3));
-    // zoom diinterpolasi secara logaritmik agar terbangnya terasa natural
+  k(t){if(DR.inLoop(t)) return 0;const C=window.VIDEO_CHUNKS;let k=0;for(let i=0;i<C.length;i++) if(t>=C[i].t0-0.35) k=i;return k;},
+  cam(t){const C=window.VIDEO_CHUNKS,cams=window.MAP.cams;let a,b,u;
+    if(DR.inLoop(t)){a=cams[C.length-1];b=cams[0];u=DR.ars((t-DR.loopStart())/1.5);}   // PERFECT LOOP: kembali ke bidikan pertama
+    else{const k=MI.k(t);b=cams[k];a=cams[Math.max(0,k-1)];u=k===0?1:DR.ars((t-(C[k].t0-0.35))/1.5);} // ANTICIPATION->RELEASE->SETTLE
     const z=Math.exp(lerp(Math.log(a[2]),Math.log(b[2]),u));
-    return {x:lerp(a[0],b[0],u)+Math.sin(t*0.23)*14/z, y:lerp(a[1],b[1],u)+Math.cos(t*0.19)*10/z, z:z*(1+0.02*Math.sin(t*0.3))};},
+    const env=Math.sin(Math.PI*clamp(t/TIMELINE.total));  // goyangan halus, nol di awal & akhir agar loop mulus
+    return {x:lerp(a[0],b[0],u)+Math.sin(t*0.23)*14/z*env, y:lerp(a[1],b[1],u)+Math.cos(t*0.19)*10/z*env, z:z*(1+0.02*Math.sin(t*0.3)*env)};},
   // titik peta -> layar
   sx(x,c){return VX+(x-c.x)*c.z;}, sy(y,c){return VY+(y-c.y)*c.z;},
   grid(c){let s='';const step=c.z<0.35?1000:250;const x0=Math.floor((c.x-VX/c.z)/step)*step,x1=c.x+VX/c.z,y0=Math.floor((c.y-VY/c.z)/step)*step,y1=c.y+(1920-VY)/c.z;
     for(let x=x0;x<=x1;x+=step){const X=MI.sx(x,c);s+=`<line x1="${X}" y1="0" x2="${X}" y2="1920" stroke="#18324a" stroke-width="${x%1000===0?2:1}" opacity=".55"/>`;}
     for(let y=y0;y<=y1;y+=step){const Y=MI.sy(y,c);s+=`<line x1="0" y1="${Y}" x2="1080" y2="${Y}" stroke="#18324a" stroke-width="${y%1000===0?2:1}" opacity=".55"/>`;}
     return s;},
-  field(c,t){let s='';// bintang latar tersebar di peta (posisi tetap), ukuran tetap di layar
+  field(c,t,pc){let s='';// bintang latar; SMEAR FRAME: saat kamera melesat, bintang jadi garis searah gerak
     for(let i=0;i<520;i++){const x=(rnd(i+11)-0.5)*9000,y=(rnd(i+611)-0.5)*9000;const X=MI.sx(x,c),Y=MI.sy(y,c);
-      if(X<-10||X>1090||Y<-10||Y>900) continue;const r=0.8+rnd(i+33)*2.2;
-      s+=`<circle cx="${X}" cy="${Y}" r="${r}" fill="#dfe9ff" opacity="${0.35+0.5*rnd(i+5)*(0.7+0.3*Math.sin(t*2+i))}"/>`;}
+      if(X<-10||X>1090||Y<-10||Y>900) continue;const r=0.8+rnd(i+33)*2.2,op=0.35+0.5*rnd(i+5)*(0.7+0.3*Math.sin(t*2+i));
+      const Xp=pc?MI.sx(x,pc):X,Yp=pc?MI.sy(y,pc):Y,d=Math.hypot(X-Xp,Y-Yp);
+      s+=d>5?`<line x1="${X}" y1="${Y}" x2="${X+(Xp-X)*2.5}" y2="${Y+(Yp-Y)*2.5}" stroke="#dfe9ff" stroke-width="${r*1.6}" stroke-linecap="round" opacity="${op}"/>`
+            :`<circle cx="${X}" cy="${Y}" r="${r}" fill="#dfe9ff" opacity="${op}"/>`;}
     return s;},
   galaxy(c,t){const op=clamp((0.32-c.z)/0.18);if(op<=0) return '';let s=`<g opacity="${op}">`;const gx=-2600,gy=1300;
     for(let arm=0;arm<3;arm++)for(let i=0;i<110;i++){const u=i/110,a=t*0.02+arm*2.094+u*5.0,R=150+u*3600;
@@ -51,8 +57,9 @@ window.MI={
     const hx=250+px*0.3,hy=HORIZON+18;
     s+=`<g fill="#020306"><circle cx="${hx}" cy="${hy-62}" r="11"/><path d="M${hx-10} ${hy-50} h20 l4 40 h-8 l-2 28 h-8 l-2 -28 h-8z"/></g>`;
     return s;},
-  frame(svgInner,c,t){// latar + peta + konten + siluet + vignette
-    let s=`<rect width="1080" height="1920" fill="#04060c"/>`+MI.grid(c)+MI.galaxy(c,t)+MI.field(c,t)+svgInner;
+  frame(svgInner,c,t,pc,tr){// latar + peta + konten + siluet + vignette
+    let s=DR.wrap(MI.grid(c)+MI.galaxy(c,t)+MI.field(c,t,pc)+svgInner,tr==null?t:tr,window.MAP.moment,540,430,'#ffd9d0');
+    s=`<rect width="1080" height="1920" fill="#04060c"/>`+s+DR.spotlight(540,430,560,0.45,'mspot');
     s+=`<defs><radialGradient id="vig" cx="50%" cy="24%" r="75%"><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
        <linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d2238" stop-opacity="0"/><stop offset="1" stop-color="#0d2238" stop-opacity=".55"/></linearGradient></defs>`;
     s+=`<rect y="${HORIZON-160}" width="1080" height="200" fill="url(#fog)"/>`+MI.hills(c,t)+`<rect width="1080" height="1920" fill="url(#vig)"/>`;
@@ -65,5 +72,6 @@ window.MI={
     return s;},
 };
 // semua adegan memakai peta yang sama, jadi peralihan antar adegan mulus (kamera terbang, bukan potong)
-window.MISTERI_SCENES=n=>{const o={};for(let i=1;i<=n;i++) o[i]=(t)=>{const c=MI.cam(t);const k=MI.k(t);return MI.frame(window.MAP.draw(t,k,c),c,t);};return o;};
+// ON TWOS: isi peta digambar ulang 15x/detik; kamera tetap halus 30 fps
+window.MISTERI_SCENES=n=>{const o={};for(let i=1;i<=n;i++) o[i]=(t)=>{const c=MI.cam(t),pc=MI.cam(t-1/30),tq=DR.twos(t);const k=MI.k(t);return MI.frame(window.MAP.draw(tq,k,c),c,tq,pc,t);};return o;};
 })();

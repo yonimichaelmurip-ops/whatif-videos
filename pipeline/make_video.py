@@ -20,6 +20,10 @@ def page(p, video_js, times=None):
         pg.add_init_script(f"window.AUDIO_TIMES={json.dumps(times)};")
     pg.goto("file://" + os.path.join(HERE, "engine.html"))
     pg.evaluate("document.fonts.ready")
+    # pengaman: jika naskah/gaya gagal dimuat (salah ketik JS), engine diam-diam memakai video contoh bawaan
+    if not pg.evaluate("!!(window.VIDEO_CHUNKS && window.VIDEO_SCENES)"):
+        b.close()
+        sys.exit(f"BERHENTI: {video_js} gagal dimuat (cek dengan: node --check {video_js})")
     return b, pg
 
 

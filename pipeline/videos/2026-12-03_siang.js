@@ -1,3 +1,4 @@
+// @style direct
 // @style misteri
 // 3 Des 2026 — Siang (MISTERI): Bagaimana jika matahari dulu punya kembaran yang hilang?
 window.VIDEO_CHUNKS=[
@@ -22,12 +23,13 @@ const _h=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
 const SIB=[...Array(9)].map((_,i)=>({a:i/9*2*Math.PI+0.4,r:120+_h(i)*90,col:['#ffcc80','#90caf9','#ef9a9a','#fff59d'][i%4],far:[(_h(i+40)-0.5)*5200-1200,(_h(i+80)-0.5)*3000+600]}));
 const NX=1500,NY=-700;
 window.MAP={
+ moment:6, // THE ONE MOMENT: "bernama Nemesis"
  cams:[[70,0,1.5],[0,0,0.8],[-420,180,1.6],[0,0,0.95],[0,0,0.42],[1050,-480,0.7],[NX,NY,1.25],[750,-350,0.38],[600,-250,0.2],[NX,NY,0.9],[-700,400,0.11],[-1300,700,0.075],[-1500,750,0.065],[750,-330,0.4]],
  draw(t,k,c){let s='';
   // matahari selalu ada di (0,0)
   s+=MI.glow(0,0,46,'#ffc94a',c,t)+(k>=10&&k<13?MI.tag(0,0,'MATAHARI','#ffc94a',c,1,-60):'');
   if(k===0){s+=`<circle cx="${MI.sx(170,c)}" cy="${MI.sy(0,c)}" r="${46*c.z}" fill="#010103" stroke="#9fb7ff" stroke-width="3" stroke-dasharray="12 10"/>`+
-     `<text x="${MI.sx(170,c)}" y="${MI.sy(0,c)+26}" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="80" fill="#9fb7ff">?</text>`+MI.tag(170,0,'KEMBARAN?','#9fb7ff',c,ap(t,0),-110);}
+     `<text x="${MI.sx(170,c)}" y="${MI.sy(0,c)+26}" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="80" fill="#9fb7ff">?</text>`+MI.tag(170,0,'KEMBARAN?','#9fb7ff',c,1,-110);}
   if(k===1||k===2){for(let i=0;i<16;i++){const g=ease(ap(t,1,0.9));const x=(rnd(i+3)-0.5)*620*g,y=(rnd(i+9)-0.5)*420*g;s+=MI.glow(x,y,10+rnd(i)*10,['#fff59d','#ffcc80','#90caf9','#ef9a9a'][i%4],c,t,i);}
      s+=MI.tag(0,-150,'GUGUS BINTANG','#9fb7ff',c,ap(t,1)*(k===1?1:0.4),-40);}
   if(k===2){const a=t*1.6;s+=MI.glow(-420+Math.cos(a)*70,180+Math.sin(a)*28,22,'#ffd54f',c,t)+MI.glow(-420-Math.cos(a)*70,180-Math.sin(a)*28,17,'#ff8a65',c,t,1)+MI.ring(-420,180,140,'#9fb7ff',c,t)+MI.tag(-420,180,'BERPASANGAN','#9fb7ff',c,ap(t,2),-130);}
