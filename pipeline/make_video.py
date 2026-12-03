@@ -90,6 +90,7 @@ def main(video_js, audio, dst, stills=None):
     with sync_playwright() as p:
         b, pg = page(p, video_js, times)
         tl = pg.evaluate("TIMELINE")
+        post = pg.evaluate("window.POSTFX ? window.POSTFX() : null")
         if stills:
             for t in stills:
                 pg.evaluate(f"render({t})")
@@ -114,8 +115,23 @@ def main(video_js, audio, dst, stills=None):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{work}/list.txt", "-c", "copy",
                     f"{work}/v.mp4"], check=True)
     # versi final, dikompres agar < 3,8 MB (batas unggah browser) tanpa kehilangan ketajaman
+    # efek pasca-proses (window.POSTFX dari file gaya): bloom/glow, grain, glitch, vignette
+    vf = ["-map", "0:v"]
+    if post:
+        ch = "[0:v]"
+        if post.get("bloom"):
+            ch += f"format=gbrp,split[a][b];[b]scale=270:480,gblur=sigma=6,eq=brightness=-0.10:contrast=1.7,scale=1080:1920[g];[a][g]blend=all_mode=screen:all_opacity={post['bloom']},format=yuv420p"
+        else:
+            ch += "null"
+        for g in post.get("glitch", []):
+            ch += f",rgbashift=rh=16:bh=-16:gv=6:enable='between(t,{g:.3f},{g + 0.2:.3f})'"
+        if post.get("grain"):
+            ch += f",noise=alls={post['grain']}:allf=t"
+        if post.get("vignette"):
+            ch += ",vignette=PI/5"
+        vf = ["-filter_complex", ch + "[v]", "-map", "[v]"]
     for crf in ("27", "30", "32", "34"):  # naikkan CRF sampai < 3,8 MB
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{work}/v.mp4", "-i", audio, "-map", "0:v", "-map", "1:a",
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{work}/v.mp4", "-i", audio, *vf, "-map", "1:a",
                         "-af", "apad", "-shortest", "-c:v", "libx264", "-preset", "slow", "-crf", crf, "-pix_fmt", "yuv420p",
                         "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", dst], check=True)
         if os.path.getsize(dst) < 3.8e6:

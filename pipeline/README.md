@@ -1,8 +1,12 @@
 # Pipeline video WHAT IF! (Uncle Yons)
 
-> **GAYA TERKUNCI (keputusan user, 3 Des 2026):** semua video berikutnya WAJIB memakai gaya animasi & karakter
-> seperti video 2026-12-03_siang dan 2026-12-03_malam: layar penuh, Uncle Yons setengah badan di kiri bawah,
-> 7 aturan DIRECTED (styles/direct.js), gaya per slot (siang = styles/misteri.js, malam = styles/imajinasi.js).
+> **FORMAT TERKUNCI (keputusan user, 3 Des 2026, 13.47 WIB): SEMUA slot (pagi, siang, malam) memakai FORMAT SIANG.**
+> Artinya: `// @style direct` + `// @style misteri` -> latar gelap, peta dengan kamera terbang antar simpul (`window.MAP.cams`),
+> siluet hitam bertepi cahaya (MI.shadow / ikon siluet), tag mono bergaris, HUD koordinat, bukit siluet + observatorium,
+> layar penuh, Uncle Yons setengah badan di kiri bawah, 7 aturan DIRECTED. Contoh naskah:
+> `videos/2026-12-03_siang.js` (misteri), `contoh/pagi_format_siang.js` (sains), `contoh/malam_format_siang.js` (imajinasi)
+> -- salin helper `icon()`, `line()`, `big()` dari contoh pagi/malam untuk benda non-astronomi.
+> Bedanya antar slot hanya ISI/topik, bukan tampilan. styles/imajinasi.js dan styles/sains.js TIDAK dipakai lagi.
 > Jangan mengganti, menambah, atau menghapus efek/gaya kecuali user memintanya secara eksplisit.
 
 1. Tulis naskah adegan `videos/YYYY-MM-DD_slot.js` (lihat contoh 2026-12-02_*.js):
