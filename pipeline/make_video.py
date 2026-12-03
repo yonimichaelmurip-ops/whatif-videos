@@ -114,9 +114,12 @@ def main(video_js, audio, dst, stills=None):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{work}/list.txt", "-c", "copy",
                     f"{work}/v.mp4"], check=True)
     # versi final, dikompres agar < 3,8 MB (batas unggah browser) tanpa kehilangan ketajaman
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{work}/v.mp4", "-i", audio, "-map", "0:v", "-map", "1:a",
-                    "-af", "apad", "-shortest", "-c:v", "libx264", "-preset", "slow", "-crf", "27", "-pix_fmt", "yuv420p",
-                    "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", dst], check=True)
+    for crf in ("27", "30", "32", "34"):  # naikkan CRF sampai < 3,8 MB
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{work}/v.mp4", "-i", audio, "-map", "0:v", "-map", "1:a",
+                        "-af", "apad", "-shortest", "-c:v", "libx264", "-preset", "slow", "-crf", crf, "-pix_fmt", "yuv420p",
+                        "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", dst], check=True)
+        if os.path.getsize(dst) < 3.8e6:
+            break
     print("OK", dst, round(tl["total"], 2), os.path.getsize(dst))
 
 

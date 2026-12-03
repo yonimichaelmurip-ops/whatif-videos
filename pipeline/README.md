@@ -35,4 +35,4 @@ Tujuh aturan DIRECTED (detail di `styles/direct.js`), wajib di setiap video:
 7. **A perfect loop**: setelah kalimat terakhir, semua kembali ke komposisi frame pertama. Elemen potongan pertama harus sudah terlihat di frame 0.
 
 Cek sebelum render penuh: `node --check videos/X.js`, lalu `--stills` termasuk 0, awal potongan `moment`, dan detik terakhir
-(frame 0 dan frame terakhir harus terlihat sama). Ukuran akhir harus < 3,8 MB; jika lebih, encode ulang `parts/v.mp4` dengan CRF 30–32.
+(frame 0 dan frame terakhir harus terlihat sama). Ukuran akhir < 3,8 MB diatur otomatis oleh make_video.py (CRF 27 -> 30 -> 32 -> 34).
