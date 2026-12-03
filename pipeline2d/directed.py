@@ -16,9 +16,9 @@ import numpy as np
 import render as R
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-AUDIO = os.path.join(HERE, '2026-12-03_malam.mp3')
+AUDIO = os.environ.get('WHATIF_AUDIO', os.path.join(HERE, '2026-12-03_malam.mp3'))
 W, H, FPS, DRAW_FPS = 1080, 1920, 30, 15     # on twos: 15 gambar unik per detik, tiap gambar tampil 2 frame
-T_END = 38.4                                  # audio 37.93 + 0.47 dtk kembali ke frame pertama
+T_END = 38.4                                  # = round((durasi audio + 0.47) * 15) / 15 ; 0.47 dtk untuk kembali ke frame pertama
 TL = T_END - 0.6                              # mulai fase loop
 
 # ---------- 1. THE LOOK ----------
@@ -168,6 +168,41 @@ CHUNKS = [
     (4, 'karena sumber makanannya [tidak bergantung] pada matahari.'),
     (5, '[Tag teman] yang menurutmu bakal [paling panik]!'),
 ]
+def align(texts):
+    """waktu tiap potongan teks; batas ditempel ke jeda audio terdekat (cek & koreksi manual bila perlu)"""
+    log = subprocess.run(['ffmpeg', '-v', 'info', '-i', AUDIO, '-af', 'silencedetect=n=-35dB:d=0.1', '-f', 'null', '-'],
+                         capture_output=True, text=True).stderr
+    st = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', log)]
+    en = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', log)]
+    sil = list(zip(st, en + [DUR] * (len(st) - len(en))))
+    head = sil[0][1] if sil and sil[0][0] < 0.05 else 0.0
+    tail = sil[-1][0] if sil and sil[-1][1] >= DUR - 0.05 else DUR
+    gaps = [g for g in sil if g[0] > head + 0.05 and g[1] < tail - 0.05]
+    segs, t = [], head
+    for g in gaps:
+        segs.append((t, g[0])); t = g[1]
+    segs.append((t, tail))
+    L = [max(1, len(re.sub(r'\W', '', x))) for x in texts]
+    speech = sum(b - a for a, b in segs)
+    def at(frac):
+        need = frac * speech
+        for a, b in segs:
+            if need <= b - a: return a + need
+            need -= b - a
+        return tail
+    cum, bounds, tot = 0, [], sum(L)
+    for l in L[:-1]:
+        cum += l; x = at(cum / tot)
+        near = min(gaps, key=lambda g: abs((g[0] + g[1]) / 2 - x)) if gaps else None
+        bounds.append(near if near and abs((near[0] + near[1]) / 2 - x) < 0.9 else (x, x))
+    out, start = [], head
+    for g in bounds:
+        out.append((start, g[0])); start = g[1]
+    out.append((start, tail))
+    return out
+
+# Contoh 3 Des malam memakai waktu hasil align() yang sudah dikoreksi manual. Untuk video baru:
+#   TIMES = align([re.sub(r'[\[\]]', '', c[1]) for c in CHUNKS])  lalu `python3 directed.py times` dan koreksi bila perlu.
 TIMES = [(0.36, 2.19), (2.52, 5.29), (5.92, 8.78), (9.51, 10.34), (10.79, 12.43), (12.75, 17.35),
          (18.24, 19.39), (19.76, 20.98), (21.33, 23.15), (23.98, 27.15), (27.64, 31.79), (32.18, 34.77), (35.60, 37.76)]
 SECTIONS = [
@@ -601,6 +636,9 @@ if __name__ == '__main__':
         t, path = float(sys.argv[2]), sys.argv[3]
         open(path + '.svg', 'w').write(frame(t))
         subprocess.run(['rsvg-convert', '-o', path, path + '.svg'], check=True)
+    elif sys.argv[1] == 'times':
+        for c, tt in zip(CHUNKS, TIMES): print(f'{tt[0]:6.2f}-{tt[1]:6.2f} s{c[0]} {c[1]}')
+        print('SEC_START', [round(x, 2) for x in SEC_START], 'DUR', round(DUR, 2), 'T_END', T_END)
     elif sys.argv[1] == 'loopcheck':
         a, b = frame(0.0), frame(T_END - 1e-9 + 1 / DRAW_FPS)
         print('frame awal == frame setelah terakhir:', a == b)
