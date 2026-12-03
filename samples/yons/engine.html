@@ -1,0 +1,554 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Baloo;src:url(fonts/baloo2-800.woff2) format("woff2");font-weight:800}
+@font-face{font-family:Fredoka;src:url(fonts/fredoka.woff2) format("woff2");font-weight:300 700}
+html,body{margin:0;background:#000;overflow:hidden}
+canvas{display:block}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+/* WHAT IF! sampel gaya baru: "soft 3D" + kinetic caption, karakter Uncle Yons (desain terkunci dari pipeline).
+   Semua digambar prosedural di canvas. render(t) menggambar frame pada detik t.
+   Input dari render.py: window.TIMES=[[t0,t1],...], window.TOTAL, window.AMP (amplitudo suara per frame 30fps), window.CHUNKS. */
+const W = 1080, H = 1920, C = document.getElementById('c'); let X = C.getContext('2d');
+const TAU = Math.PI * 2;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, u) => a + (b - a) * u;
+const ease = u => (u = clamp(u), u * u * (3 - 2 * u));
+const easeOut = u => (u = clamp(u), 1 - Math.pow(1 - u, 3));
+const easeInOut = u => (u = clamp(u), u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+const back = u => { u = clamp(u); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); };
+const spring = (u, f = 3, d = 5) => u <= 0 ? 0 : 1 - Math.exp(-d * u) * Math.cos(f * TAU * u);
+function rng(seed) { let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+
+/* ---------- palet ---------- */
+const P = {
+  ink: '#14122b', night: '#0b0a1f', indigo: '#24206b', violet: '#5b3fc4', lilac: '#b9a8ff',
+  coral: '#ff6b81', peach: '#ffb38a', mint: '#5ff5c8', sun: '#ffd166', cream: '#fff7ec', sky: '#7fd3ff'
+};
+
+/* ---------- tekstur Bumi (equirectangular) ---------- */
+const TW = 1024, TH = 512;
+const LAND = {
+  na: [[-168,66],[-140,70],[-95,72],[-80,63],[-60,55],[-52,47],[-67,44],[-76,35],[-81,25],[-90,29],[-97,26],[-97,20],[-87,21],[-83,10],[-78,8],[-90,14],[-105,20],[-112,30],[-118,34],[-124,40],[-124,48],[-135,57],[-150,60],[-165,60]],
+  gl: [[-55,60],[-42,60],[-20,70],[-20,80],[-40,83],[-65,80],[-55,70]],
+  sa: [[-78,8],[-60,10],[-50,0],[-35,-6],[-40,-22],[-48,-28],[-58,-38],[-65,-42],[-68,-55],[-75,-50],[-72,-30],[-70,-18],[-76,-12],[-81,-5],[-80,2]],
+  eu: [[-10,36],[-9,43],[-1,46],[-5,48],[2,51],[8,54],[10,58],[5,62],[15,69],[28,71],[40,67],[60,69],[70,73],[100,78],[140,72],[180,68],[180,65],[160,60],[155,50],[142,46],[135,43],[130,35],[122,30],[121,22],[110,20],[108,12],[105,9],[100,13],[99,8],[103,1],[98,8],[92,22],[80,15],[77,8],[72,20],[66,25],[57,25],[52,28],[48,30],[56,26],[58,22],[52,16],[44,12],[42,16],[35,28],[35,32],[28,36],[26,40],[22,37],[20,40],[13,45],[18,40],[12,38],[8,44],[3,43],[-1,37]],
+  af: [[-17,21],[-17,15],[-8,5],[5,5],[9,4],[9,-1],[13,-12],[12,-18],[18,-34],[26,-34],[33,-26],[40,-15],[40,-5],[51,11],[43,12],[37,20],[32,31],[20,32],[10,37],[-6,36],[-10,30]],
+  au: [[114,-22],[122,-18],[130,-12],[137,-12],[142,-11],[146,-19],[153,-26],[150,-37],[140,-38],[132,-32],[115,-34]],
+  su: [[95,5],[98,4],[106,-6],[102,-4]], bo: [[109,1],[117,7],[119,0],[116,-4],[110,-3]], jv: [[105,-6],[114,-7],[114,-8.5],[106,-7]],
+  sl: [[119,-5],[121,1],[125,1],[121,-1],[123,-5]], pa: [[131,-1],[141,-3],[150,-10],[141,-9],[137,-5]],
+  jp: [[130,31],[135,34],[140,35],[142,40],[141,45],[145,44],[140,42],[139,38],[136,36],[131,34]],
+  uk: [[-5,50],[1,51],[-2,56],[-5,58],[-6,55]], mg: [[44,-25],[47,-25],[50,-15],[49,-12],[44,-16]],
+  nz: [[172,-35],[178,-38],[174,-42],[167,-46],[172,-41]]
+};
+let TEX = null;
+function buildTexture() {
+  const cv = document.createElement('canvas'); cv.width = TW; cv.height = TH; const g = cv.getContext('2d');
+  const oc = g.createLinearGradient(0, 0, 0, TH);
+  oc.addColorStop(0, '#2b6fb8'); oc.addColorStop(.5, '#1f8fc9'); oc.addColorStop(1, '#2b6fb8');
+  g.fillStyle = oc; g.fillRect(0, 0, TW, TH);
+  const px = ([lo, la]) => [(lo + 180) / 360 * TW, (90 - la) / 180 * TH];
+  g.lineJoin = 'round';
+  for (const k in LAND) {
+    const pts = LAND[k].map(px);
+    g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath();
+    g.fillStyle = '#4fbf73'; g.strokeStyle = '#4fbf73'; g.lineWidth = 6; g.fill(); g.stroke();
+  }
+  // gurun & es kutub
+  const blob = (lo, la, rx, ry, col) => { const [x, y] = px([lo, la]); g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); };
+  blob(12, 24, 60, 22, '#e8c27a'); blob(45, 23, 22, 14, '#e8c27a'); blob(128, -25, 34, 16, '#e2a866'); blob(95, 40, 40, 12, '#cdb27a');
+  g.fillStyle = '#f4fbff'; g.fillRect(0, TH - 34, TW, 34); g.fillRect(0, 0, TW, 14);
+  const img = g.getImageData(0, 0, TW, TH).data;
+  // awan lembut (value noise)
+  const R = rng(7), N = 64, grid = Array.from({ length: N * N }, R);
+  const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const a = grid[((yi % N + N) % N) * N + ((xi % N + N) % N)], b = grid[((yi % N + N) % N) * N + (((xi + 1) % N + N) % N)],
+      c = grid[(((yi + 1) % N + N) % N) * N + ((xi % N + N) % N)], d = grid[(((yi + 1) % N + N) % N) * N + (((xi + 1) % N + N) % N)];
+    const sx = xf * xf * (3 - 2 * xf), sy = yf * yf * (3 - 2 * yf); return lerp(lerp(a, b, sx), lerp(c, d, sx), sy); };
+  const cloud = new Float32Array(TW * TH);
+  for (let y = 0; y < TH; y++) for (let x = 0; x < TW; x++) {
+    const u = x / TW * 16, v = y / TH * 8;
+    let n = vn(u, v) * .5 + vn(u * 2.1, v * 2.1) * .3 + vn(u * 4.3, v * 4.3) * .2;
+    cloud[y * TW + x] = clamp((n - .58) * 3.2);
+  }
+  TEX = { img, cloud };
+}
+
+/* ---------- globe per-piksel (soft 3D) ---------- */
+const GC = document.createElement('canvas'), GX = GC.getContext('2d');
+// cam = {e: elevasi pandang (rad), roll, spin (rad)}; sun = arah matahari di koordinat dunia; ringShadow: {rin,rout,k}
+function globe(r, cam, sun, opt = {}) {
+  r = Math.round(r); const D = r * 2 + 2;
+  if (GC.width !== D) { GC.width = D; GC.height = D; }
+  const id = GX.createImageData(D, D), o = id.data, T = TEX.img, CL = TEX.cloud;
+  const ce = Math.cos(cam.e), se = Math.sin(cam.e), cr = Math.cos(-cam.roll), sr = Math.sin(-cam.roll);
+  const sl = Math.hypot(sun[0], sun[1], sun[2]), Sx = sun[0] / sl, Sy = sun[1] / sl, Sz = sun[2] / sl;
+  const night = opt.night || 0, rs = opt.ringShadow, cs = opt.cloudShift || 0;
+  for (let j = 0; j < D; j++) {
+    const ny0 = -(j - r - .5) / r;
+    for (let i = 0; i < D; i++) {
+      const nx0 = (i - r - .5) / r, q = nx0 * nx0 + ny0 * ny0;
+      if (q >= 1) continue;
+      const nz = Math.sqrt(1 - q);
+      // buka roll lalu elevasi -> koordinat dunia (y = utara)
+      const vx = nx0 * cr - ny0 * sr, vy = nx0 * sr + ny0 * cr;
+      const wx = vx, wy = vy * ce + nz * se, wz = -vy * se + nz * ce;
+      const lat = Math.asin(clamp(wy, -1, 1)), lon = Math.atan2(wx, wz) + cam.spin;
+      let tu = ((lon / TAU + .5) % 1 + 1) % 1, tv = .5 - lat / Math.PI;
+      const ti = (Math.min(TH - 1, (tv * TH) | 0) * TW + ((tu * TW) | 0));
+      let rr = T[ti * 4], gg = T[ti * 4 + 1], bb = T[ti * 4 + 2];
+      const ci = (Math.min(TH - 1, (tv * TH) | 0) * TW + ((((tu + cs) % 1) * TW) | 0));
+      const cl = CL[ci] * .85; rr = lerp(rr, 255, cl); gg = lerp(gg, 255, cl); bb = lerp(bb, 255, cl);
+      let dl = wx * Sx + wy * Sy + wz * Sz;
+      let lit = clamp(dl * 1.6 + .35);
+      if (rs && dl > -0.2 && Sy !== 0) {
+        const t = -wy / Sy;
+        if (t > 0) { const hx = wx + t * Sx, hz = wz + t * Sz, rho = Math.hypot(hx, hz);
+          if (rho > rs.rin && rho < rs.rout) lit *= 1 - rs.k * (0.75 + .25 * Math.sin(rho * 40)); }
+      }
+      // sisi malam: biru ungu lembut, bukan hitam (gaya soft)
+      const nr = 38, ng = 30, nb = 96;
+      let R2 = lerp(nr, rr, lit), G2 = lerp(ng, gg, lit), B2 = lerp(nb, bb, lit);
+      // spekular laut + rim atmosfer
+      const isOcean = bb > rr + 40 && cl < .2;
+      if (isOcean && dl > 0) { const sp = Math.pow(clamp(dl * nz + .02), 18) * .55; R2 += 255 * sp; G2 += 240 * sp; B2 += 220 * sp; }
+      const rim = Math.pow(1 - nz, 2.4);
+      R2 = lerp(R2, 140, rim * .7); G2 = lerp(G2, 200, rim * .7); B2 = lerp(B2, 255, rim * .8);
+      if (night) { R2 *= 1 - night * .55; G2 *= 1 - night * .5; B2 *= 1 - night * .3; }
+      const a = clamp((1 - Math.sqrt(q)) * r * 1.2) * 255;
+      const k = (j * D + i) * 4; o[k] = R2; o[k + 1] = G2; o[k + 2] = B2; o[k + 3] = a;
+    }
+  }
+  GX.putImageData(id, 0, 0);
+  return GC;
+}
+
+function drawGlobe(cx, cy, r, cam, sun, opt = {}) {
+  // cahaya atmosfer di belakang
+  const ag = X.createRadialGradient(cx, cy, r * .9, cx, cy, r * 1.35);
+  ag.addColorStop(0, 'rgba(120,200,255,.55)'); ag.addColorStop(1, 'rgba(120,200,255,0)');
+  X.fillStyle = ag; X.beginPath(); X.arc(cx, cy, r * 1.35, 0, TAU); X.fill();
+  const g = globe(r, cam, sun, opt);
+  X.drawImage(g, cx - r - 1, cy - r - 1);
+}
+
+/* ---------- cincin 3D ---------- */
+const RING_BANDS = (() => { const R = rng(11), b = []; let x = 1.45;
+  while (x < 2.55) { const w = .02 + R() * .06; b.push([x, x + w, R(), R()]); x += w + (R() < .15 ? .035 : 0); } return b; })();
+// half: 'back' | 'front' ; grow 0..1 = cincin terbentuk ; scale pengali ; alpha
+function drawRing(cx, cy, r, cam, half, grow = 1, alpha = 1, glow = 0) {
+  const sE = Math.max(.012, Math.abs(Math.sin(cam.e))), rot = -cam.roll;
+  const a0 = half === 'back' ? Math.PI : 0, a1 = half === 'back' ? TAU : Math.PI;
+  X.save();
+  for (const [ri, ro, c1, c2] of RING_BANDS) {
+    const k = clamp((grow * 1.25 - (ri - 1.45) / 1.1 * .25));
+    if (k <= 0) continue;
+    const span = (a1 - a0) * k, s0 = half === 'back' ? a0 : a0 + (Math.PI - span), s1 = s0 + span;
+    const R1 = ri * r, R2 = ro * r;
+    X.beginPath();
+    X.ellipse(cx, cy, R2, R2 * sE, rot, s0, s1);
+    X.ellipse(cx, cy, R1, R1 * sE, rot, s1, s0, true);
+    X.closePath();
+    const col = c1 < .33 ? [255, 236, 210] : c1 < .66 ? [230, 214, 255] : [255, 205, 180];
+    const al = (.25 + c2 * .5) * alpha * (half === 'back' ? .8 : 1);
+    X.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${al})`;
+    X.fill();
+  }
+  if (glow) { X.globalCompositeOperation = 'lighter'; X.lineWidth = r * .5;
+    X.strokeStyle = `rgba(255,220,180,${.12 * glow})`; X.beginPath(); X.ellipse(cx, cy, 2 * r, 2 * r * sE, rot, a0, a1); X.stroke(); }
+  X.restore();
+}
+// bongkahan es/batu bergaya clay: lingkaran dengan gradien
+function rock(x, y, s, hue, rot = 0) {
+  const g = X.createRadialGradient(x - s * .35, y - s * .4, s * .1, x, y, s * 1.1);
+  if (hue === 'ice') { g.addColorStop(0, '#ffffff'); g.addColorStop(.5, '#cfe9ff'); g.addColorStop(1, '#6f8fd6'); }
+  else { g.addColorStop(0, '#ffe1c4'); g.addColorStop(.55, '#c98d6c'); g.addColorStop(1, '#5a3a5e'); }
+  X.fillStyle = g; X.beginPath();
+  for (let i = 0; i < 9; i++) { const a = rot + i / 9 * TAU, rr = s * (0.82 + .18 * Math.sin(i * 2.7 + s)); i ? X.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : X.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  X.closePath(); X.fill();
+}
+
+/* ---------- latar & elemen ---------- */
+const STARS = (() => { const R = rng(3); return Array.from({ length: 260 }, () => [R() * W, R() * H, R() * 2.2 + .4, R(), R()]); })();
+function space(t, top = '#0d0b2a', bot = '#2a1460', par = 0) {
+  const g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, top); g.addColorStop(1, bot);
+  X.fillStyle = g; X.fillRect(0, 0, W, H);
+  // nebula lembut
+  const n1 = X.createRadialGradient(240, 420, 0, 240, 420, 600); n1.addColorStop(0, 'rgba(255,107,129,.20)'); n1.addColorStop(1, 'rgba(255,107,129,0)');
+  X.fillStyle = n1; X.fillRect(0, 0, W, H);
+  const n2 = X.createRadialGradient(900, 1300, 0, 900, 1300, 700); n2.addColorStop(0, 'rgba(95,245,200,.13)'); n2.addColorStop(1, 'rgba(95,245,200,0)');
+  X.fillStyle = n2; X.fillRect(0, 0, W, H);
+  for (const [x, y, s, d, ph] of STARS) {
+    const tw = .55 + .45 * Math.sin(t * (1 + d * 2) + ph * 9);
+    X.fillStyle = `rgba(255,255,255,${.35 + .6 * tw * d})`;
+    const xx = ((x - par * (0.3 + d) * 60) % W + W) % W;
+    X.beginPath(); X.arc(xx, y, s, 0, TAU); X.fill();
+  }
+}
+function skyGrad(stops) { const g = X.createLinearGradient(0, 0, 0, H); stops.forEach(([o, c]) => g.addColorStop(o, c)); X.fillStyle = g; X.fillRect(0, 0, W, H); }
+function hills(y0, amp, col, seed, shift = 0, wav = 3) {
+  X.fillStyle = col; X.beginPath(); X.moveTo(0, H);
+  for (let x = 0; x <= W; x += 20) { const y = y0 - amp * (Math.sin((x + shift) / W * TAU * wav * .5 + seed) * .6 + Math.sin((x + shift) / W * TAU * wav * 1.3 + seed * 2) * .4); X.lineTo(x, y); }
+  X.lineTo(W, H); X.closePath(); X.fill();
+}
+function palm(x, y, s, col, sway) {
+  X.save(); X.translate(x, y); X.strokeStyle = col; X.fillStyle = col; X.lineCap = 'round';
+  X.lineWidth = 14 * s; X.beginPath(); X.moveTo(0, 0); X.quadraticCurveTo(30 * s, -160 * s, 10 * s + sway * 8, -300 * s); X.stroke();
+  X.translate(10 * s + sway * 8, -300 * s);
+  for (let i = 0; i < 6; i++) { const a = -Math.PI / 2 + (i - 2.5) * .55 + sway * .05; X.save(); X.rotate(a);
+    X.beginPath(); X.moveTo(0, 0); X.quadraticCurveTo(70 * s, -30 * s, 140 * s, 30 * s); X.quadraticCurveTo(70 * s, 0, 0, 0); X.fill(); X.restore(); }
+  X.restore();
+}
+function glowDot(x, y, r, col, a = 1) { const g = X.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col.replace('A', a)); g.addColorStop(1, col.replace('A', 0)); X.fillStyle = g; X.beginPath(); X.arc(x, y, r, 0, TAU); X.fill(); }
+// lengkung cincin di langit (dilihat dari permukaan). thick 0..1, peak = tinggi puncak
+function skyArc(cx, base, span, peak, thick, alpha, shadowCut = 0) {
+  X.save();
+  const bands = 9;
+  for (let b = 0; b < bands; b++) {
+    const off = b / bands * thick * 120, w = thick * 120 / bands * .85;
+    const col = b % 3 === 0 ? '255,236,210' : b % 3 === 1 ? '235,220,255' : '255,210,190';
+    X.strokeStyle = `rgba(${col},${alpha * (.35 + .5 * Math.abs(Math.sin(b * 1.7)))})`;
+    X.lineWidth = Math.max(2, w);
+    X.beginPath(); X.moveTo(cx - span, base);
+    X.quadraticCurveTo(cx, base - peak * 2 - off * 2, cx + span, base); X.stroke();
+  }
+  if (shadowCut) { // bayangan Bumi memotong sebagian cincin
+    X.globalCompositeOperation = 'destination-out';
+    const g = X.createRadialGradient(cx + span * .55, base - peak, 0, cx + span * .55, base - peak, span * .5);
+    g.addColorStop(0, `rgba(0,0,0,${shadowCut})`); g.addColorStop(1, 'rgba(0,0,0,0)'); X.fillStyle = g; X.fillRect(0, 0, W, H);
+  }
+  X.restore();
+}
+
+
+/* ---------- UNCLE YONS (desain TERKUNCI, diambil apa adanya dari pipeline/engine.html oleh render.py) ---------- */
+const YONS = new Function('clamp', 'lerp', window.YONS_SRC + '\nreturn character;')(clamp, lerp);
+let POSE = { hands: 'down', eyes: 'open', mouth: 'smile' };
+function pose(p) { POSE = p; }
+const OUTC = '#1b1410', GREEN = '#1E5A33', MILK = '#F7F4EE', COFFEE = '#5B3320', COFFEE_L = '#8A5A3C';
+// cup asli Uncle Yons (port dari skill karakter-uncle-yons: branded_cup). Origin = bawah-tengah, tinggi 150.
+function brandedCup(t) {
+  const body = 'M-62 -150 L62 -150 L57 -46 Q53 0 0 0 Q-53 0 -57 -46 Z', top = -150, y = top + 40;
+  const w1 = 6 * Math.sin(t * 2), w2 = 6 * Math.cos(t * 1.7), sw = 6;
+  let s = `<clipPath id="bcup"><path d="${body}"/></clipPath><path d="${body}" fill="${MILK}"/><g clip-path="url(#bcup)">`;
+  s += `<path d="M-70 ${top - 4} L70 ${top - 4} L70 ${y + 6 + w2} Q40 ${y - 4} 22 ${y + 10 + w1} Q0 ${y + 20} -20 ${y + 6 + w2} Q-44 ${y - 6} -70 ${y + 8} Z" fill="${COFFEE}"/>`;
+  s += `<path d="M-62 ${y + 10} Q-40 ${y + 26 + w1} -18 ${y + 14} Q4 ${y + 30 + w2} 26 ${y + 16} Q46 ${y + 28} 62 ${y + 12}" stroke="${COFFEE_L}" stroke-width="9.6" fill="none" opacity="0.55" stroke-linecap="round"/>`;
+  for (const [x0, h] of [[-38, 26], [-8, 34], [24, 22], [44, 30]]) s += `<path d="M${x0} ${y + 4} q4 ${h * .5} 0 ${h}" stroke="${COFFEE_L}" stroke-width="5.4" fill="none" opacity="0.5" stroke-linecap="round"/>`;
+  for (const [x0, a] of [[-34, -12], [6, 10], [34, -6]]) s += `<rect x="${x0 - 13}" y="${top + 6}" width="26" height="22" rx="6" transform="rotate(${a} ${x0} ${top + 17})" fill="#ffffff" fill-opacity="0.22" stroke="#ffffff" stroke-opacity="0.6" stroke-width="3"/>`;
+  s += `</g><g transform="translate(-10,-62) scale(0.66)">`;
+  s += `<path d="M-62 -24 L-62 4 Q-62 22 -46 22 Q-30 22 -30 4 L-30 -24" stroke="${GREEN}" stroke-width="10" fill="none"/><rect x="-68" y="-34" width="44" height="9" rx="3" fill="${GREEN}"/>`;
+  s += `<path d="M-46 -34 L-42 -46" stroke="${GREEN}" stroke-width="5" stroke-linecap="round"/>`;
+  s += `<text x="-20" y="10" font-family="Inter, DejaVu Sans" font-weight="900" font-size="17" fill="${GREEN}">NCLE YONS</text>`;
+  s += `<text x="0" y="24" font-family="Inter, DejaVu Sans" font-size="9" fill="${OUTC}">Essence of nuance</text></g>`;
+  s += `<path d="M-46 -138 L-44 -60" stroke="#ffffff" stroke-width="7.8" stroke-linecap="round" opacity="0.55"/><path d="${body}" fill="none" stroke="${OUTC}" stroke-width="6" stroke-linejoin="round"/>`;
+  s += `<path d="M-50 -156 Q0 -178 50 -156" fill="#ffffff" fill-opacity="0.35" stroke="${OUTC}" stroke-width="4.8" stroke-linejoin="round"/>`;
+  s += `<ellipse cx="0" cy="-152" rx="72" ry="10" fill="#ffffff" fill-opacity="0.45" stroke="${OUTC}" stroke-width="6"/><ellipse cx="0" cy="-168" rx="9" ry="3.5" fill="${OUTC}" opacity="0.6"/>`;
+  return s;
+}
+// momen minum kopi (wajib): di jeda setelah "...ayo kita lihat!"
+function sipWin() { const T = window.TIMES; return [T[1][1] + .05, T[2][0] - .1]; }
+function SIP_POSE(t) { const [a, b] = sipWin(); if (t < a || t > b) return null; const k = (t - a) / (b - a);
+  return { hands: 'chin', eyes: k > .18 ? 'closed' : 'open', mouth: k > .72 ? 'open' : 'smile', _sip: k }; }
+function cupLayer(t, k) {
+  const bob = Math.sin(t * 2.2) * 4;
+  const raise = ease(k / .18) * (1 - ease((k - .66) / .1));       // naik ke mulut lalu turun
+  const show = clamp(k / .06) * (1 - clamp((k - .9) / .1));
+  const x = lerp(330, 298, raise), y = 1330 + bob + lerp(560, 435, raise) * 1;
+  const rot = lerp(-6, -24, raise), sc = .62 * show;
+  let s = `<g transform="translate(${x},${y}) rotate(${rot}) scale(${sc})">${brandedCup(t)}</g>`;
+  if (k > .72) { const g = back((k - .72) / .12); s += `<g transform="translate(470,1455) scale(${g})"><rect x="-80" y="-48" width="170" height="86" rx="43" fill="#fff" stroke="${OUTC}" stroke-width="5"/><text x="5" y="14" text-anchor="middle" font-family="Inter, DejaVu Sans" font-weight="900" font-size="44" fill="#C8202A">Ahh~</text></g>`; }
+  return s;
+}
+const YIMG = new Image();
+async function drawYons(t) {
+  const sp = SIP_POSE(t); const p = sp || POSE;
+  const talking = !sp && (talkAt(t) > .12);
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">` + YONS(p, t, talking);
+  if (sp) svg += cupLayer(t, sp._sip);
+  svg += `</svg>`;
+  YIMG.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  await YIMG.decode();
+  X.drawImage(YIMG, 0, 0);
+}
+
+function blinkAt(t) { const p = (t % 3.7); return p < .12 ? Math.abs(p - .06) / .06 * .9 + .1 : 1; }
+function rrect(x, y, w, h, r) { X.beginPath(); X.moveTo(x + r, y); X.arcTo(x + w, y, x + w, y + h, r); X.arcTo(x + w, y + h, x, y + h, r); X.arcTo(x, y + h, x, y, r); X.arcTo(x, y, x + w, y, r); X.closePath(); }
+function star(x, y, r, col) { X.save(); X.fillStyle = col; X.shadowColor = col; X.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; X.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  X.closePath(); X.fill(); X.restore(); }
+
+/* ---------- UI: label, caption kinetik ---------- */
+function topBar(label, u) {
+  const a = easeOut(u * 4);
+  X.save(); X.globalAlpha = a; X.translate(0, (1 - a) * -30);
+  X.font = '800 64px Baloo'; X.textAlign = 'left'; X.textBaseline = 'middle';
+  // logo WHAT IF!
+  const lx = 70, ly = 150;
+  X.fillStyle = P.coral; rrect(lx, ly - 46, 290, 92, 46); X.fill();
+  X.fillStyle = '#fff'; X.fillText('WHAT IF!', lx + 30, ly + 6);
+  // pill topik (glass)
+  X.font = '600 40px Fredoka'; const tw = X.measureText(label).width;
+  X.fillStyle = 'rgba(255,255,255,.16)'; rrect(lx + 310, ly - 40, tw + 60, 80, 40); X.fill();
+  X.strokeStyle = 'rgba(255,255,255,.35)'; X.lineWidth = 2; X.stroke();
+  X.fillStyle = '#fff'; X.fillText(label, lx + 340, ly + 2);
+  X.restore();
+}
+function words(txt) { return txt.split(/\s+/).filter(Boolean); }
+// caption gaya kinetik: maks ~3 kata per "halaman", kata aktif membesar + berwarna, kata kunci (huruf kapital di HL) kuning
+const HL = /^(cincin|bumi|saturnus|uncle|yons|ngopi|es|batu|khatulistiwa|indonesia|garis|jepang|jembatan|malam|gelap|bayangan|dingin|meteor|berbahaya|satelit|hancur|komentar|what|if)/i;
+function caption(txt, t0, t1, t) {
+  const ws = words(txt), L = ws.map(w => w.replace(/[^\w]/g, '').length + 2 + (/[,.!?]$/.test(w) ? 4 : 0));
+  const tot = L.reduce((a, b) => a + b, 0); let acc = 0; const st = ws.map((w, i) => { const s = t0 + (t1 - t0) * acc / tot; acc += L[i]; return s; });
+  let cur = 0; for (let i = 0; i < ws.length; i++) if (t >= st[i]) cur = i;
+  // pecah halaman: berhenti di tanda baca atau 3 kata
+  const pages = []; let pg = [];
+  ws.forEach((w, i) => { pg.push(i); if (/[,.!?]$/.test(w) || pg.length === 3) { pages.push(pg); pg = []; } }); if (pg.length) pages.push(pg);
+  const page = pages.find(p => p.includes(cur)) || pages[0];
+  X.save(); X.textAlign = 'center'; X.textBaseline = 'alphabetic'; X.font = '800 86px Baloo';
+  const parts = page.map(i => ws[i].toUpperCase()), sp = 44;
+  const wid = parts.map(p => X.measureText(p).width); const total = wid.reduce((a, b) => a + b, 0) + sp * (parts.length - 1);
+  let lines = [[0, parts.length]]; if (total > 940) { const m = Math.ceil(parts.length / 2); lines = [[0, m], [m, parts.length]]; }
+  const baseY = 1395 - (lines.length - 1) * 96;
+  lines.forEach(([a, b], li) => {
+    const lw = wid.slice(a, b).reduce((x, y) => x + y, 0) + sp * (b - a - 1); let x = W / 2 - lw / 2;
+    for (let k = a; k < b; k++) {
+      const i = page[k], age = t - st[i], seen = age >= 0;
+      const pop = seen ? back(age / .22) : 0, active = i === cur;
+      const sc = seen ? (0.6 + .4 * pop) * (active ? 1.07 : 1) : .6;
+      const cx = x + wid[k] / 2, cy = baseY + li * 96;
+      X.save(); X.translate(cx, cy - 30); X.scale(sc, sc); X.rotate(active ? -.03 : 0); X.globalAlpha = seen ? clamp(age / .08) : 0;
+      X.lineJoin = 'round'; X.lineWidth = 16; X.strokeStyle = '#1a1440'; X.strokeText(parts[k], 0, 30);
+      const key = HL.test(ws[i]);
+      X.fillStyle = active ? P.mint : key ? P.sun : '#ffffff';
+      X.shadowColor = 'rgba(10,0,40,.5)'; X.shadowOffsetY = 8; X.shadowBlur = 0; X.fillText(parts[k], 0, 30);
+      X.restore(); x += wid[k] + sp;
+    }
+  });
+  X.restore();
+}
+
+/* ---------- adegan ---------- */
+const SUN = [-.8, .35, .7];
+function earthScene(t, o) {
+  const cx = o.cx ?? 540, cy = o.cy ?? 820, r = o.r ?? 270;
+  const cam = { e: o.e ?? .32, roll: o.roll ?? .38, spin: o.spin ?? (t * .18 + 1.9) };
+  drawRing(cx, cy, r, cam, 'back', o.grow ?? 1, o.ra ?? 1);
+  drawGlobe(cx, cy, r, cam, o.sun || SUN, { ringShadow: o.shadow ? { rin: 1.45, rout: 2.55, k: o.shadow } : (o.grow ?? 1) > .9 ? { rin: 1.45, rout: 2.55, k: .35 } : null, cloudShift: t * .004, night: o.night || 0 });
+  drawRing(cx, cy, r, cam, 'front', o.grow ?? 1, o.ra ?? 1, o.glow || 0);
+}
+const SCENES = [
+  // 0 hook: Bumi biasa -> cincin terbentuk dari debu berputar
+  { label: 'Bumi bercincin?', draw(u, t, d) {
+    space(t);
+    const grow = easeInOut((u - .2) / .7);
+    const z = lerp(1.0, 1.0, u);
+    earthScene(t, { grow, r: 270 * z });
+    // partikel spiral yang menjadi cincin
+    const R = rng(5); X.save(); X.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 140; i++) { const a0 = R() * TAU, rr = 1.5 + R() * 1.1, sp = .6 + R(); const k = clamp(u * 1.6 - R() * .5);
+      const a = a0 + t * sp, dist = lerp(4.5, rr, easeOut(k)), e = .32;
+      const px = Math.cos(a) * dist * 270, py = Math.sin(a) * dist * 270 * Math.sin(e);
+      const c = Math.cos(-.38), s = Math.sin(-.38); const x = 540 + px * c - py * s, y = 820 + px * s + py * c;
+      glowDot(x, y, 9, 'rgba(255,220,190,A)', (1 - k * .7) * .8); }
+    X.restore();
+  } },
+  // 1 Bimo muncul
+  { label: 'Halo dari Uncle Yons', draw(u, t, d) {
+    space(t, '#120d36', '#3a1b6e', t * .3);
+    earthScene(t, { cx: 540, cy: 520, r: 190, e: .3, roll: .3 });
+    const inU = back(u / .25);
+    pose(SIP_POSE(t) || { hands: u < .35 ? 'shrug' : 'down', eyes: 'open', mouth: 'smile' });
+    if (u > .15) { const a = easeOut((u - .15) * 3); X.save(); X.globalAlpha = a; X.font = '800 72px Baloo'; X.textAlign = 'center';
+      X.fillStyle = '#fff'; X.lineWidth = 12; X.strokeStyle = P.indigo; X.lineJoin = 'round';
+      X.strokeText('UNCLE YONS', 540, 820 + (1 - a) * 20); X.fillStyle = P.mint; X.fillText('UNCLE YONS', 540, 820 + (1 - a) * 20);
+      X.font = '600 38px Fredoka'; X.fillStyle = '#fff'; X.fillText('teman ngopi + penjelajah WHAT IF!', 540, 880); X.restore(); }
+  } },
+  // 2 cincin = es & batu di atas khatulistiwa; kamera menyelam ke cincin
+  { label: 'Es + batu', draw(u, t, d) {
+    space(t, '#0c0a2a', '#251358', u * 3);
+    const z = easeInOut(u / .55);
+    const r = lerp(270, 520, z), cx = lerp(540, 300, z), cy = lerp(820, 980, z);
+    earthScene(t, { cx, cy, r, e: lerp(.32, .14, z), roll: lerp(.38, .1, z) });
+    // garis khatulistiwa putus-putus
+    if (u > .55) { const a = ease((u - .55) * 4); X.save(); X.globalAlpha = a; X.setLineDash([22, 18]); X.lineDashOffset = -t * 80; X.strokeStyle = P.sun; X.lineWidth = 6;
+      X.beginPath(); X.ellipse(cx, cy, r, r * Math.sin(.14), -.1, 0, Math.PI); X.stroke(); X.setLineDash([]);
+      X.font = '600 40px Fredoka'; X.fillStyle = P.sun; X.textAlign = 'center'; X.fillText('khatulistiwa', cx + 40, cy + r * .28 + 70); X.restore(); }
+    // bongkahan depan (paralaks, clay)
+    const R = rng(21);
+    for (let i = 0; i < 26; i++) { const by = 320 + R() * 640, s = 20 + R() * 60, sp = 120 + R() * 260, ph = R() * W * 2;
+      const x = W + 200 - ((ph + t * sp) % (W + 400)); const k = ease((u - .1) * 3);
+      X.globalAlpha = k; rock(x, by + Math.sin(t + i) * 10, s * k, R() < .55 ? 'ice' : 'rock', t * (R() - .5)); }
+    X.globalAlpha = 1;
+  } },
+  // 3 dari Indonesia: garis tipis membelah langit
+  { label: 'Langit Indonesia', draw(u, t, d) {
+    skyGrad([[0, '#2a6fdb'], [.45, '#7fc4ff'], [.72, '#ffd3b0'], [1, '#ffb38a']]);
+    glowDot(820, 520, 220, 'rgba(255,240,200,A)', .8); X.fillStyle = '#fff6dc'; X.beginPath(); X.arc(820, 520, 70, 0, TAU); X.fill();
+    // garis cincin tegak lurus melewati zenit (sedikit lengkung lensa lebar)
+    const g = ease((u - .08) * 2.5);
+    X.save(); X.lineCap = 'round';
+    X.strokeStyle = `rgba(255,255,255,${.95 * g})`; X.lineWidth = 9; X.shadowColor = '#fff'; X.shadowBlur = 25;
+    X.beginPath(); X.moveTo(-40, 1180); X.quadraticCurveTo(540, -120 + (1 - g) * 600, 1120, 1180); X.stroke(); X.restore();
+    X.save(); X.globalAlpha = g; X.font = '600 38px Fredoka'; X.fillStyle = '#1b2a5e'; X.textAlign = 'left';
+    X.fillText('← timur', 60, 1040); X.textAlign = 'right'; X.fillText('barat →', 1020, 1040); X.restore();
+    hills(1300, 50, '#3f9a7a', 1, t * 10); hills(1420, 40, '#2a7563', 3, t * 20);
+    for (const [px, ps] of [[150, 1.1], [330, .8], [880, 1.25], [1000, .9]]) palm(px, 1500, ps, '#1d5a4e', Math.sin(t * 1.7 + px));
+    X.fillStyle = '#1d5a4e'; X.fillRect(0, 1480, W, H);
+    pose({ hands: 'point', eyes: 'wide', mouth: 'smile' });
+    flag(900, 1300, t);
+  } },
+  // 4 dari Jepang: jembatan raksasa melengkung
+  { label: 'Langit Jepang', draw(u, t, d) {
+    skyGrad([[0, '#3a3aa8'], [.5, '#9aa8ff'], [.8, '#ffc6d9'], [1, '#ffe3c2']]);
+    const g = easeOut((u - .05) * 2);
+    skyArc(540, 1250, 760, lerp(150, 520, g), g, .95, .5);
+    // gunung kerucut bersalju (generik)
+    X.fillStyle = '#5c58b8'; X.beginPath(); X.moveTo(160, 1420); X.lineTo(540, 900); X.lineTo(920, 1420); X.closePath(); X.fill();
+    X.fillStyle = '#f5f2ff'; X.beginPath(); X.moveTo(540, 900); X.lineTo(450, 1023); X.lineTo(500, 1005); X.lineTo(540, 1040); X.lineTo(585, 1002); X.lineTo(630, 1023); X.closePath(); X.fill();
+    hills(1430, 30, '#4a3f9a', 2, -t * 15, 4);
+    // bunga sakura melayang
+    const R = rng(9); for (let i = 0; i < 26; i++) { const x = (R() * W + t * 60 * (R() + .5)) % W, y = (R() * 1300 + t * 90 * (R() + .4)) % 1400;
+      X.fillStyle = 'rgba(255,190,215,.9)'; X.beginPath(); X.ellipse(x, y, 10, 6, t + i, 0, TAU); X.fill(); }
+    X.fillStyle = '#3a3184'; X.fillRect(0, 1480, W, H);
+    pose({ hands: u > .4 ? 'shrug' : 'point', eyes: 'wide', mouth: 'smile' });
+  } },
+  // 5 malam terang: THE ONE MOMENT (kilat terang saat "tidak akan pernah gelap")
+  { label: 'Malam bercahaya', draw(u, t, d) {
+    const flash = Math.exp(-Math.pow((u - .55) * 9, 2));
+    skyGrad([[0, '#0a0a2e'], [.6, '#26206e'], [1, '#4a2f8a']]);
+    space(t, 'rgba(10,10,46,0)', 'rgba(38,32,110,0)');
+    skyArc(540, 1300, 820, 560, 1, .85 + flash * .15);
+    X.save(); X.globalCompositeOperation = 'lighter'; glowDot(540, 760, 700, 'rgba(255,220,190,A)', .22 + .4 * flash); X.restore();
+    hills(1330, 60, '#2b2a66', 4, t * 8);
+    // kota berkelip
+    const R = rng(4); for (let i = 0; i < 40; i++) { const x = R() * W, y = 1360 + R() * 100; const b = .5 + .5 * Math.sin(t * 3 + i);
+      X.fillStyle = `rgba(255,214,120,${.5 + .5 * b})`; X.fillRect(x, y, 8, 12); }
+    X.fillStyle = '#1e1c4e'; X.fillRect(0, 1460, W, H);
+    // permukaan diterangi perak
+    X.fillStyle = `rgba(200,190,255,${.12 + flash * .3})`; X.fillRect(0, 1300, W, H);
+    pose({ hands: u > .45 ? 'panic' : 'down', eyes: u > .45 ? 'wide' : 'open', mouth: 'smile' });
+    if (flash > .02) { X.fillStyle = `rgba(255,250,235,${flash * .35})`; X.fillRect(0, 0, W, H); }
+  } },
+  // 6 bayangan cincin -> musim dingin
+  { label: 'Musim dingin', draw(u, t, d) {
+    space(t, '#0b1030', '#16305a');
+    const sh = ease((u - .15) * 2.5) * .85;
+    earthScene(t, { cx: 540, cy: 760, r: 300, e: .42, roll: .2, sun: [-1, -.42, .55], shadow: sh, spin: t * .15 + 2.2 });
+    // salju
+    const R = rng(13); X.fillStyle = '#ffffff';
+    for (let i = 0; i < 70; i++) { const x = (R() * W + Math.sin(t + i) * 30), y = (R() * H + t * (60 + R() * 80)) % H; X.globalAlpha = .4 + R() * .5 * sh;
+      X.beginPath(); X.arc(x, y, 3 + R() * 5, 0, TAU); X.fill(); }
+    X.globalAlpha = 1;
+    // termometer clay
+    const tx = 150, ty = 560, lvl = lerp(.75, .12, ease((u - .3) * 2));
+    X.fillStyle = 'rgba(255,255,255,.9)'; rrect(tx - 26, ty, 52, 300, 26); X.fill(); X.beginPath(); X.arc(tx, ty + 320, 44, 0, TAU); X.fill();
+    X.fillStyle = lvl > .4 ? P.coral : P.sky; X.beginPath(); X.arc(tx, ty + 320, 32, 0, TAU); X.fill(); rrect(tx - 13, ty + 300 - 290 * lvl, 26, 290 * lvl + 10, 13); X.fill();
+    pose({ hands: 'hug', eyes: 'open', mouth: 'smile', brow: 'worry', shiver: u > .5 ? 1 : 0 });
+    X.save(); X.translate(860 + Math.sin(t * 40) * 3 * sh, 0); X.restore();
+  } },
+  // 7 hujan meteor indah tapi berbahaya
+  { label: 'Hujan meteor', draw(u, t, d) {
+    skyGrad([[0, '#1a1050'], [.55, '#6a2f8f'], [.85, '#ff8f7a'], [1, '#ffc49a']]);
+    skyArc(540, 1250, 800, 430, .8, .7);
+    X.save(); X.globalCompositeOperation = 'lighter'; const R = rng(17);
+    for (let i = 0; i < 14; i++) { const st = R() * 1.2, dur = .9 + R() * .8, x0 = 200 + R() * 900, y0 = 100 + R() * 300, k = ((t * .9 - st) % 2.4) / dur;
+      if (k < 0 || k > 1) continue; const x = x0 - k * 520, y = y0 + k * 700;
+      const g = X.createLinearGradient(x, y, x + 260, y - 350); g.addColorStop(0, 'rgba(255,240,210,.95)'); g.addColorStop(1, 'rgba(255,107,129,0)');
+      X.strokeStyle = g; X.lineWidth = 9; X.lineCap = 'round'; X.beginPath(); X.moveTo(x, y); X.lineTo(x + 260, y - 350); X.stroke(); glowDot(x, y, 30, 'rgba(255,230,190,A)', .9); }
+    X.restore();
+    // satu meteor besar jatuh ke bukit di akhir (berbahaya)
+    const bk = ease((u - .6) * 3.2);
+    if (bk > 0 && bk < 1) { const x = lerp(900, 380, bk), y = lerp(120, 1330, bk); rock(x, y, 34, 'rock', t * 4);
+      X.save(); X.globalCompositeOperation = 'lighter'; glowDot(x, y, 90, 'rgba(255,120,80,A)', .9); X.restore(); }
+    if (bk >= 1) { const ek = clamp((u - .6 - 1 / 3.2) * 4); X.save(); X.globalCompositeOperation = 'lighter'; glowDot(380, 1330, 260 * (1 - ek * .4), 'rgba(255,150,90,A)', 1 - ek); X.restore(); }
+    hills(1360, 50, '#3a1f5e', 6, 0); X.fillStyle = '#2a1648'; X.fillRect(0, 1450, W, H);
+    pose({ hands: u > .62 ? 'panic' : 'point', eyes: 'wide', mouth: 'smile', brow: u > .62 ? 'worry' : 0, sweat: u > .62 ? 1 : 0 });
+  } },
+  // 8 satelit menghindar
+  { label: 'Satelit awas!', draw(u, t, d) {
+    space(t, '#0c0a2a', '#22124e', t);
+    earthScene(t, { cx: 540, cy: 1250, r: 520, e: .2, roll: .08, spin: t * .1 + 1.6 });
+    // bongkahan lewat
+    const R = rng(31); for (let i = 0; i < 12; i++) { const s = 18 + R() * 40, y = 300 + R() * 650, sp = 200 + R() * 260, ph = R() * 1500;
+      const x = W + 150 - ((ph + t * sp) % (W + 300)); rock(x, y, s, R() < .5 ? 'ice' : 'rock', t * (R() - .5) * 2); }
+    // satelit (panel surya) menghindar dengan anticipation & settle
+    const dodge = Math.sin(clamp((u - .25) * 2.5) * Math.PI) * 170 * (u > .25 ? 1 : 0);
+    satellite(540, 620 - dodge + Math.sin(t * 2) * 8, t);
+    // bongkahan besar yang dihindari
+    const k = clamp((u - .2) * 1.6); if (k > 0 && k < 1) rock(lerp(1250, -200, k), 640, 70, 'rock', t * 2);
+    pose({ hands: u > .3 && u < .65 ? 'chin' : 'point', eyes: u > .3 && u < .65 ? 'wide' : 'open', mouth: 'smile' });
+  } },
+  // 9 CTA -> kembali ke komposisi awal (loop)
+  { label: 'Bumi bercincin?', draw(u, t, d) {
+    space(t);
+    earthScene(t, { grow: 1 });
+    const out = ease((u - .9) * 10);
+    pose({ hands: u < .4 ? 'chin' : 'point', eyes: 'open', mouth: 'smile' });
+    const a = ease((u - .35) * 3) * (1 - out);
+    if (a > 0) { X.save(); X.globalAlpha = a; X.translate(780, 1560 - (1 - a) * 30);
+      X.fillStyle = '#fff'; rrect(-250, -55, 500, 110, 55); X.fill();
+      X.fillStyle = P.coral; X.font = '800 52px Baloo'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText('Komentar  ↓', 0, 4); X.restore(); }
+  } }
+];
+function flag(x, y, t) { X.fillStyle = '#ddd'; X.fillRect(x, y - 160, 6, 160);
+  for (let i = 0; i < 2; i++) { X.fillStyle = i ? '#fff' : '#e8344b'; X.beginPath();
+    for (let k = 0; k <= 10; k++) { const fx = x + 6 + k * 9, fy = y - 160 + i * 30 + Math.sin(t * 5 + k * .6) * 5 * k / 10; k ? X.lineTo(fx, fy) : X.moveTo(fx, fy); }
+    for (let k = 10; k >= 0; k--) { const fx = x + 6 + k * 9, fy = y - 130 + i * 30 + Math.sin(t * 5 + k * .6) * 5 * k / 10; X.lineTo(fx, fy); }
+    X.fill(); } }
+function satellite(x, y, t) {
+  X.save(); X.translate(x, y); X.rotate(Math.sin(t) * .15);
+  for (const s of [-1, 1]) { const g = X.createLinearGradient(s * 60, -40, s * 200, 40); g.addColorStop(0, '#4a6cff'); g.addColorStop(1, '#2a3a9a');
+    X.fillStyle = g; rrect(s > 0 ? 60 : -200, -38, 140, 76, 12); X.fill(); X.strokeStyle = 'rgba(255,255,255,.35)'; X.lineWidth = 3;
+    for (let k = 1; k < 4; k++) { X.beginPath(); X.moveTo((s > 0 ? 60 : -200) + k * 35, -38); X.lineTo((s > 0 ? 60 : -200) + k * 35, 38); X.stroke(); } }
+  const b = X.createRadialGradient(-15, -20, 5, 0, 0, 70); b.addColorStop(0, '#fff6dc'); b.addColorStop(.6, '#ffc36b'); b.addColorStop(1, '#c97a2a');
+  X.fillStyle = b; rrect(-55, -55, 110, 110, 26); X.fill();
+  X.fillStyle = '#eee'; X.beginPath(); X.arc(0, -78, 22, Math.PI, 0); X.fill(); X.restore();
+}
+
+/* ---------- timeline + transisi ---------- */
+let TL = null;
+function setup() {
+  buildTexture();
+  const T = window.TIMES, n = SCENES.length;
+  const sc = T.map((tt, i) => ({ t0: i === 0 ? 0 : tt[0] - .3, t1: i === n - 1 ? window.TOTAL : T[i + 1][0] - .3 }));
+  TL = { sc, total: window.TOTAL };
+  window.TIMELINE = TL;
+}
+const OFF = document.createElement('canvas'); OFF.width = W; OFF.height = H;
+function talkAt(t) { const A = window.AMP || []; const i = Math.floor(t * 30); return clamp((A[i] || 0) * 1.0); }
+function drawScene(i, t) {
+  const s = TL.sc[i], u = clamp((t - s.t0) / (s.t1 - s.t0));
+  X.save(); SCENES[i].draw(u, t, { talk: talkAt(t) }); X.restore();
+  return u;
+}
+window.render = async function (t) {
+  if (!TL) setup();
+  let i = TL.sc.findIndex(s => t < s.t1); if (i < 0) i = TL.sc.length - 1;
+  const s = TL.sc[i];
+  X.clearRect(0, 0, W, H);
+  drawScene(i, t);
+  // transisi: lingkaran membuka (iris) dari adegan sebelumnya, dengan cincin cahaya
+  const TR = .5, k = (t - s.t0) / TR;
+  if (i > 0 && k < 1) {
+    const main = X; const prev = OFF.getContext('2d');
+    // gambar adegan lama ke OFF
+    const save = X.canvas; window._swap = true;
+    X_swap(prev, () => drawScene(i - 1, s.t0 - .001));
+    const rad = easeInOut(k) * 1250;
+    main.save(); main.beginPath(); main.rect(0, 0, W, H); main.arc(540, 820, rad, 0, TAU, true); main.clip('evenodd');
+    main.drawImage(OFF, 0, 0); main.restore();
+    main.save(); main.strokeStyle = `rgba(255,255,255,${.8 * (1 - k)})`; main.lineWidth = 18 * (1 - k) + 2; main.shadowColor = P.mint; main.shadowBlur = 30;
+    main.beginPath(); main.arc(540, 820, rad, 0, TAU); main.stroke(); main.restore();
+  }
+  await drawYons(t);
+  // UI di atas semua
+  const cu = (t - s.t0);
+  topBar(SCENES[i].label, cu);
+  const tt = window.TIMES[i]; caption(window.CHUNKS[i], tt[0], tt[1], t);
+  // progress bar tipis di bawah
+  X.fillStyle = 'rgba(255,255,255,.18)'; X.fillRect(0, H - 10, W, 10); X.fillStyle = P.mint; X.fillRect(0, H - 10, W * t / TL.total, 10);
+};
+function X_swap(ctx2, fn) { const old = X; X = ctx2; X.clearRect(0, 0, W, H); try { fn(); } finally { X = old; } }
+</script></body></html>
