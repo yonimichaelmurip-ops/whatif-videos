@@ -6,6 +6,12 @@
 > layar penuh, Uncle Yons setengah badan di kiri bawah, 7 aturan DIRECTED. Contoh naskah:
 > `videos/2026-12-03_siang.js` (misteri), `contoh/pagi_format_siang.js` (sains), `contoh/malam_format_siang.js` (imajinasi)
 > -- salin helper `icon()`, `line()`, `big()` dari contoh pagi/malam untuk benda non-astronomi.
+> **WARNA MENGIKUTI ISI (3 Des 2026, 13.58 WIB):** latar TIDAK hanya hitam. Setiap naskah wajib mengisi
+> `window.MAP.themes` = satu tema per potongan narasi, dipilih sesuai isi adegan (warna gelap-dalam, transisi otomatis):
+> angkasa (hitam-navy), nebula (ungu), matahari (jingga tua), api (merah tua), malam (gelap total, untuk adegan "gelap"),
+> dingin (teal es), laut (teal laut), samudra (biru dalam), hutan (hijau tua), ladang (zaitun-emas), badai (ungu kelabu),
+> keruh (hijau kelabu), palung (plum). Potongan terakhir sebaiknya bertema sama dengan potongan pertama (perfect loop).
+> Contoh lengkap: `contoh/pagi_format_siang.js`, `contoh/siang_format_siang.js`, `contoh/malam_format_siang.js`.
 > Bedanya antar slot hanya ISI/topik, bukan tampilan. styles/imajinasi.js dan styles/sains.js TIDAK dipakai lagi.
 > Jangan mengganti, menambah, atau menghapus efek/gaya kecuali user memintanya secara eksplisit.
 

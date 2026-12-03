@@ -38,6 +38,7 @@ function big(txt,col,op){return `<text x="540" y="${MI.VY+330}" text-anchor="mid
 const EX=1300,EY=300;
 window.MAP={
  moment:5, // "Bumi gelap gulita"
+ themes:['matahari','matahari','nebula','matahari','nebula','malam','malam','malam','dingin','dingin','hutan','hutan','dingin','badai','matahari'],
  cams:[[60,0,1.35],[0,0,1.6],[650,150,0.5],[0,0,1.2],[650,150,0.55],[EX,EY,1.7],[EX,EY,0.85],[1300,0,0.45],[EX,EY,1.5],[EX,EY,1.9],[EX+180,EY-120,1.5],[EX-180,EY-120,1.5],[EX,EY,1.1],[EX,EY,0.95],[650,150,0.5]],
  draw(t,k,c){let s='';
   // MATAHARI: menyala sampai padam (k3), lalu siluet bertepi jingga

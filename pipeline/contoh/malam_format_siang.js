@@ -36,6 +36,7 @@ function big(txt,col,op){return `<text x="540" y="${MI.VY+330}" text-anchor="mid
 const HX=1200,HY=200,PX=1250,PY=900,FX=1750,FY=650,BX=2250,BY=380,TX=550,TY=1050,VX2=2350,VY2=1500;
 window.MAP={
  moment:2, // "justru makhluk paling kecil"
+ themes:['api','nebula','laut','laut','laut','laut','keruh','samudra','samudra','ladang','palung','palung','nebula'],
  cams:[[0,0,1.35],[HX,HY,1.5],[PX,PY,2.6],[PX,PY,2.2],[PX,PY,3.2],[PX,PY,1.6],[PX,PY,1.6],[FX,FY,1.6],[1700,450,0.55],[TX,TY,1.5],[VX2,VY2,1.4],[1200,750,0.33],[1200,700,0.32]],
  draw(t,k,c){let s='';
   // matahari yang "berubah drastis": warna berdenyut emas <-> merah
