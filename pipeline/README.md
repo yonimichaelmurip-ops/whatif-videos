@@ -8,6 +8,7 @@
 2. `python3 make_video.py videos/X.js ../audio/<tahun-bulan-tanggal>_<slot>[.mp3] out/X.mp4` -> menyelaraskan subtitle dengan jeda audio, render 1080x1920 30fps, kompres < 3,8 MB.
    Tambahkan `--stills 3,9,15` untuk cek beberapa frame dulu.
 3. Karakter Uncle Yons (flat 2D sesuai character bible) ada di engine.html. Jangan diubah tanpa izin user.
+   Sejak 3 Des (atas permintaan user) tampil SETENGAH BADAN di kiri bawah (kepala sampai pinggang, terpotong tepi bawah).
 Suara standar: Gemini TTS voice "Charon" (Arif, Natural) - lihat tts.py.
 
 ## Pengaman agar audio & video tidak tertukar
@@ -36,3 +37,11 @@ Tujuh aturan DIRECTED (detail di `styles/direct.js`), wajib di setiap video:
 
 Cek sebelum render penuh: `node --check videos/X.js`, lalu `--stills` termasuk 0, awal potongan `moment`, dan detik terakhir
 (frame 0 dan frame terakhir harus terlihat sama). Ukuran akhir < 3,8 MB diatur otomatis oleh make_video.py (CRF 27 -> 30 -> 32 -> 34).
+
+## Tata letak LAYAR PENUH (wajib sejak 3 Des 2026)
+Animasi harus memenuhi SELURUH layar 1080x1920, tidak boleh ada setengah layar gelap/kosong.
+- Label adegan: atas (y 160–220).
+- Animasi: seluruh layar; fokus utama di y 250–1150. Latar (warna/peta/langit) harus sampai ke bawah, di belakang subtitle dan karakter.
+- Subtitle: tepi bawahnya di y 1410 (tumbuh ke atas bila lebih dari satu baris).
+- Uncle Yons setengah badan: kiri bawah, kepala mulai ±y 1420.
+- Misteri: pusat kamera MI.VX/MI.VY (540, 720), bukit siluet di y 1640. Imajinasi: gambar di zona desain y 230–860, otomatis diperbesar 1,3x ke y 290–1110 (IM.stage); objek "tanah/dasar" (sawah, dasar laut) harus diperpanjang sampai bawah.
