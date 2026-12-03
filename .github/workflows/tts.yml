@@ -1,0 +1,32 @@
+name: Audio narasi otomatis (Gemini TTS - Arif)
+on:
+  push:
+    paths: ['narasi/**']
+  workflow_dispatch:
+  schedule:
+    - cron: '0 12 * * *'   # 19.00 WIB, cadangan sebelum produksi 20.15
+permissions:
+  contents: write
+concurrency: tts
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpeg
+        run: which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Buat audio
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TTS_VOICE: Charon
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then echo "::error::Secret GEMINI_API_KEY belum diisi"; exit 1; fi
+          python3 pipeline/gen_audio.py
+      - name: Simpan ke repo
+        run: |
+          git config user.name "whatif-tts-bot"
+          git config user.email "whatif-tts-bot@users.noreply.github.com"
+          git add audio
+          git diff --cached --quiet && exit 0
+          git commit -m "audio otomatis (Gemini TTS, Arif)"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
