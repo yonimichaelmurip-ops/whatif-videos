@@ -1,5 +1,10 @@
 # Pipeline video WHAT IF! (Uncle Yons)
 
+> **GAYA TERKUNCI (keputusan user, 3 Des 2026):** semua video berikutnya WAJIB memakai gaya animasi & karakter
+> seperti video 2026-12-03_siang dan 2026-12-03_malam: layar penuh, Uncle Yons setengah badan di kiri bawah,
+> 7 aturan DIRECTED (styles/direct.js), gaya per slot (siang = styles/misteri.js, malam = styles/imajinasi.js).
+> Jangan mengganti, menambah, atau menghapus efek/gaya kecuali user memintanya secara eksplisit.
+
 1. Tulis naskah adegan `videos/YYYY-MM-DD_slot.js` (lihat contoh 2026-12-02_*.js):
    `window.VIDEO_CHUNKS` = potongan narasi persis sesuai kalimat di Sheet (dipotong di koma/titik),
    tiap potongan punya `s` (nomor adegan), `label`, `txt` (kata kunci dalam <b>), `pose`
