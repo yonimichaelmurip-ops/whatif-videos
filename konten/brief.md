@@ -1,8 +1,39 @@
-# Brief konten WHAT IF!
+# Brief konten: WHAT IF! (Bagaimana Jika) bersama Uncle Yons
 
-Brief lengkap belum disusun (pakai langkah S / brief-konten untuk mengisinya).
-Ringkasnya: short vertikal bahasa Indonesia bersama Uncle Yons, 3 slot sehari
-(pagi sains, siang misteri, malam imajinasi). Narasi ada di Google Sheet dan `narasi/*.json`.
+Terakhir diperbarui: 5 Desember 2026
+
+## Brief tetap (berlaku untuk semua video)
+- Niche: skenario "bagaimana jika" berbasis sains dan misteri nyata, dibawakan karakter Uncle Yons
+  (kacamata, rambut cepol, kimono merah; desain karakter tidak diubah tanpa persetujuan Yoni).
+  Tiga slot sehari: pagi 07.00 sains, siang 12.00 misteri, malam 19.00 imajinasi (WIB).
+- Audiens: pelajar SMP–SMA dan anak muda Indonesia (±13–24 tahun) yang suka fakta aneh dan
+  "gimana kalau". Peduli: hal yang bisa dibayangkan di hidupnya sendiri (kamar, sekolah, HP, ujian),
+  angka yang bikin kaget, dan bahan obrolan dengan teman. Sudah tahu sains dasar sekolah
+  (gravitasi, tata surya, otak), belum tahu istilah teknis, jadi istilah wajib dijelaskan dengan
+  benda sehari-hari.
+- Platform: Instagram Reels (utama untuk data), YouTube Shorts (jalur monetisasi utama),
+  TikTok. Vertikal 9:16, ditonton banyak orang tanpa suara, jadi hook selalu tampil juga sebagai teks layar.
+- Durasi default: 35–40 detik, maksimal 40 (≈ 80–88 kata, dihitung 2,2 kata/detik; target 88 kata ±10%).
+- Tujuan: tumbuh views dan followers menuju syarat monetisasi (YouTube Shorts dulu), dengan
+  sinyal utama tonton ulang dan komentar.
+- Nada: penasaran dan dramatis tapi santai, seperti kakak yang cerita fakta gila. Tegang di hook,
+  ada satu twist di tengah, tidak menggurui dan tidak menakut-nakuti berlebihan.
+- Bahasa: Indonesia santai sehari-hari ("kamu", boleh "nggak", "ngeri"), kalimat pendek satu napas
+  (maksimal ±12 kata). Istilah Inggris/ilmiah boleh kalau langsung dijelaskan.
+- CTA default: satu pertanyaan pilihan A/B di akhir ("Mana lebih ngeri, A ... atau B ...?"),
+  teks layar "Jawab A atau B di komentar". Tanpa ajakan like/share/follow berderet.
+- Hal yang dihindari:
+  - Hook abstrak tanpa benda dan angka (contoh gagal: "matahari jadi pusat aktivitas").
+  - Video lebih dari 40 detik dan CTA panjang.
+  - Klaim yang belum dicek; teori disebut "menurut teori/dugaan ilmuwan", bukan fakta.
+  - Clickbait yang tidak ditepati isi video.
+  - Tema yang sama lebih dari 2x seminggu (campur tema, aturan Yoni 5 Des 2026).
+
+## Per video (diisi saat menulis naskah)
+- Topik:
+- Slot: pagi (sains) / siang (misteri) / malam (imajinasi)
+- Wajib masuk:
+- CTA khusus:
 
 ## Aturan dari evaluasi
 
@@ -19,3 +50,7 @@ Dasar: Reels IG 1–4 Des 2026 (9 video, data Windsor 5 Des). TikTok terlalu kec
    (5 Des 2026; "Kembaran matahari/Nemesis" ditonton rata-rata 46 dtk dari 39 dtk = 117%, artinya diulang,
    plus satu-satunya save. Semua video lain: 0 komentar IG walau sudah ada pertanyaan + ajakan like/share/follow
    yang panjang, jadi CTA perlu dipangkas jadi satu pertanyaan.)
+
+## Ide video berikutnya
+- Kalender konten Yoni: https://claude.ai/artifact/1PrKU2QdSh68ZLUykawGjk
+- Narasi 6–12 Des ada di `narasi/*.json`; versi lama masih >100 kata dan CTA panjang, perlu dipangkas ke format brief ini.
