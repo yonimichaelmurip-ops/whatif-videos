@@ -29,7 +29,7 @@ def thumb(m, slot, l1, l2, t_hero=None):
     k = max(i for i in range(len(m.SECTIONS)) if m.SEC_START[i] <= t)
     OUT, RED, PAPER, BG = m.OUT, m.RED, m.PAPER, m.BG
     s = f'<svg xmlns="http://www.w3.org/2000/svg" width="{m.W}" height="{m.H}" viewBox="0 0 {m.W} {m.H}">' + m.defs()
-    s += f'<rect width="{m.W}" height="{m.H}" fill="{BG}"/>'
+    s += m.background() if hasattr(m, 'background') else f'<rect width="{m.W}" height="{m.H}" fill="{BG}"/>'
     # badges
     brand = f'WHAT IF! #{m.EPISODE}' if getattr(m, 'EPISODE', None) else 'WHAT IF!'
     bw = len(brand) * 28 + 50

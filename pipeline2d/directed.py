@@ -531,10 +531,53 @@ def subtitle(t):
             if not part: continue
             spans += f'<tspan fill="{RED}">{part[1:-1]}</tspan>' if part.startswith('[') else part
         s += (f'<text x="540" y="{y0 + j*62}" font-family="DM Sans" font-size="50" font-weight="700" text-anchor="middle" '
-              f'fill="{OUT}" stroke="{BG}" stroke-width="12" paint-order="stroke" stroke-linejoin="round" xml:space="preserve">{spans}</text>')
+              f'fill="{OUT}" stroke="{THEME_BG}" stroke-width="12" paint-order="stroke" stroke-linejoin="round" xml:space="preserve">{spans}</text>')
     return s + '</g>'
 
 # ---------- frame ----------
+# ---------- HOOK 2 DETIK + TEMA PER EPISODE (keputusan user, 5 Des 2026) ----------
+# HOOK: selama potongan narasi pertama (maks. 2,6 dtk) kolase pembuka tampil BESAR, pertanyaan judul digaris bawahi merah,
+#       judul pertanyaan tidak diredupkan; lalu mengendap ke ukuran normal. Frame 0 = frame terakhir (loop tetap utuh).
+# TEMA: warna latar per slot (identitas seri) + pola latar per episode (bergilir), hanya warna LOOK, statis.
+_m = re.search(r'(\d{4}-\d{2}-\d{2})_(pagi|siang|malam)', AUDIO)
+_EP = globals().get('EPISODE')
+SLOT = _m.group(2) if _m else ({1: 'pagi', 2: 'siang', 0: 'malam'}[_EP % 3] if _EP else 'malam')
+THEME_BG = {'pagi': LOOK['sun_lt'], 'siang': LOOK['sea_lt'], 'malam': BG}[SLOT]
+PATTERNS = ['dots', 'grid', 'rays', 'waves', 'plus']
+PATTERN = PATTERNS[(_EP or (sum(map(ord, _m.group(1))) if _m else 0)) % len(PATTERNS)]
+HOOK_END = min(TIMES[0][1], 2.6)
+HOOK_BIG = 1.15                 # skala kolase saat hook (dikali 0.74 normal)
+HOOK_DY = 30                    # kolase sedikit turun saat besar supaya tidak menabrak judul
+
+def background():
+    s = f'<rect width="{W}" height="{H}" fill="{THEME_BG}"/>'
+    g = f'<g opacity="0.07" stroke="{OUT}" fill="none" stroke-width="3">'
+    if PATTERN == 'dots':
+        g = f'<g opacity="0.08" fill="{OUT}">' + ''.join(f'<circle cx="{x}" cy="{y}" r="4"/>' for y in range(40, H, 80) for x in range(40 + (y // 80 % 2) * 40, W, 80))
+    elif PATTERN == 'grid':
+        g += ''.join(f'<path d="M{x} 0 V{H}"/>' for x in range(0, W + 1, 90)) + ''.join(f'<path d="M0 {y} H{W}"/>' for y in range(0, H + 1, 90))
+    elif PATTERN == 'rays':
+        g += ''.join(f'<path d="M540 {690+HOOK_DY} L{540+2400*math.cos(math.radians(a)):.0f} {690+HOOK_DY+2400*math.sin(math.radians(a)):.0f}" stroke-width="10"/>' for a in range(0, 360, 15))
+    elif PATTERN == 'waves':
+        for y in range(60, H, 110):
+            g += f'<path d="M0 {y} ' + ' '.join(f'Q{x+45} {y-24} {x+90} {y} T{x+180} {y}' for x in range(0, W, 180)) + '"/>'
+    else:
+        g += ''.join(f'<path d="M{x-12} {y} H{x+12} M{x} {y-12} V{y+12}"/>' for y in range(60, H, 120) for x in range(60 + (y // 120 % 2) * 60, W, 120))
+    return s + g + '</g>'
+
+def hook_k(t):
+    """0..1: 1 selama hook, turun (ease) setelahnya; naik lagi di fase loop supaya frame terakhir = frame 0"""
+    if t >= T_END - 0.32: return smooth((t - (T_END - 0.32)) / 0.32)
+    if t < HOOK_END: return 1.0
+    return 1 - ease_io(clamp((t - HOOK_END) / 0.45))
+
+def spotlight(t, hk):
+    """hook: garis bawah merah tebal di bawah pertanyaan judul (baris 2) selama hook, lalu memudar"""
+    if hk <= 0.001: return ''
+    w = min(900, len(SECTIONS[0]['l2']) * 52)
+    return (f'<path d="M70 458 Q{70 + w/2:.0f} 446 {70 + w:.0f} 456" stroke="{RED}" stroke-width="12" fill="none" '
+            f'stroke-linecap="round" opacity="{hk:.3f}"/>')
+
 def defs():
     return (f'<defs><pattern id="ht" width="13" height="13" patternUnits="userSpaceOnUse">'
             f'<circle cx="6.5" cy="6.5" r="2.7" fill="{OUT}"/></pattern></defs>')
@@ -565,7 +608,7 @@ def frame(t):
     t = math.floor(t * DRAW_FPS + 1e-6) / DRAW_FPS          # 6. on twos
     t = t % T_END
     s = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">' + defs()
-    s += f'<rect width="{W}" height="{H}" fill="{BG}"/>'
+    s += background()
     looping = t >= TL
     k = 0 if t >= T_END - 0.3 else max(i for i in range(len(SECTIONS)) if SEC_START[i] <= min(t, TL - 1e-6))
     sec = SECTIONS[k]
@@ -592,11 +635,13 @@ def frame(t):
         ex = 0.0 if last else smooth((bt - (slen - 0.3)) / 0.3)
         antx = 0.0 if last else smooth((bt - (slen - 0.45)) / 0.15) * (1 - ex)      # ancang-ancang sebelum keluar
         # 3. mata: judul dibaca dulu, lalu meredup supaya mata pindah ke kolase; saat MOMENT hampir hilang
-        dim = 1 - 0.45 * smooth((bt - 1.8) / 0.5) - 0.35 * mom
+        hk = hook_k(t) if k == 0 else 0.0
+        dim = 1 - 0.45 * smooth((bt - (max(1.8, HOOK_END + 0.2) if k == 0 else 1.8)) / 0.5) - 0.35 * mom
         s += titles(k, bt, 1.0, enter=(k != 0), ex=ex, dim=dim)
         st = smear_k(bt - 0.15) if k else 1.0
-        sc = 0.74 * (1 + 0.035 * antx) * (1 - 0.15 * ex)
-        s += (f'<g opacity="{1-ex:.3f}" transform="translate(540,{690+fl-ex*30:.1f}) rotate({rot:.2f}) scale({sc/math.sqrt(st):.4f},{sc*st:.4f})">'
+        sc = 0.74 * (1 + 0.035 * antx) * (1 - 0.15 * ex) * (1 + (HOOK_BIG - 1) * hk)
+        s += spotlight(t, hk)
+        s += (f'<g opacity="{1-ex:.3f}" transform="translate(540,{690+HOOK_DY*hk+fl-ex*30:.1f}) rotate({rot:.2f}) scale({sc/math.sqrt(st):.4f},{sc*st:.4f})">'
               + collage(k, t) + '</g>')
     else:
         # 7. PERFECT LOOP: CTA ancang-ancang -> keluar, frame pembuka masuk dan mengendap tepat di T_END
@@ -610,7 +655,9 @@ def frame(t):
             a = smooth(w_in)
             s += titles(0, 99, a, enter=False)
             kin = eob(w_in, 1.3)
-            s += (f'<g transform="translate(540,{690+fl:.1f}) rotate({rot:.2f}) scale({0.74*kin:.4f})">' + collage(0, 0.0) + '</g>')
+            hk = hook_k(t)
+            s += spotlight(t, hk)
+            s += (f'<g transform="translate(540,{690+HOOK_DY*hk+fl:.1f}) rotate({rot:.2f}) scale({0.74*kin*(1+(HOOK_BIG-1)*hk):.4f})">' + collage(0, 0.0) + '</g>')
     s += subtitle(t)
     # 6. smear lengan: bayangan pose sebelumnya di belakang karakter saat lengan dilepas
     if arm_release(t):
