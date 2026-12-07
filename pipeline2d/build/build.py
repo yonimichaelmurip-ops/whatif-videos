@@ -20,5 +20,8 @@ assert L[18].startswith('AUDIO') and L[20].startswith('T_END') and L[22].startsw
 L[18] = f"AUDIO = os.environ.get('WHATIF_AUDIO', os.path.join(HERE, '..', '..', 'audio', '{c.AUDIO}'))"
 L[20] = f"T_END = {c.T_END}                                  # = round((durasi audio + 0.47) * 15) / 15 ; 0.47 dtk untuk kembali ke frame pertama"
 L[22] = f"EPISODE = {c.EPISODE}                                  # nomor episode seri: (Hari ke- kolom A) * 3 + slot (pagi 1, siang 2, malam 3)"
-open(out, 'w').write('\n'.join(L))
+src = '\n'.join(L)
+# CTA = bagian terakhir, berapa pun jumlah bagiannya (dulu selalu 6 bagian)
+src = src.replace('titles(5, 99,', 'titles(len(SECTIONS) - 1, 99,').replace('collage(5, TL - 0.001)', 'collage(len(SECTIONS) - 1, TL - 0.001)')
+open(out, 'w').write(src)
 print('ok', out)
