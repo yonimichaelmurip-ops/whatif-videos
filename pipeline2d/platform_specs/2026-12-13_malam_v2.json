@@ -1,0 +1,66 @@
+{
+ "character_t": 40,
+ "style": "v2",
+ "episode": 39,
+ "card_bg_t": 5.5,
+ "character_png": "/tmp/fx/char_13malam/c0700.png",
+ "cover_png": "/tmp/fx/thumb_13malam/thumb_instagram.jpg",
+ "segments": {
+  "yt": [
+   [
+    0,
+    48.9
+   ]
+  ],
+  "tt": [
+   [
+    0,
+    3.6
+   ],
+   [
+    17.6,
+    23.4
+   ],
+   [
+    37.7,
+    48.9
+   ]
+  ],
+  "ig": [
+   [
+    0,
+    7.0
+   ],
+   [
+    23.4,
+    33.4
+   ],
+   [
+    37.7,
+    48.9
+   ]
+  ]
+ },
+ "hook_tt": [
+  "HUJAN METEOR",
+  "100× LEBIH",
+  "DERAS"
+ ],
+ "hook_ig": [
+  "Geminid 100× lebih deras?",
+  "Langit jadi kembang api"
+ ],
+ "next_ep": [
+  "Matahari padam,",
+  "tapi kamu belum tahu?"
+ ],
+ "facts": [
+  "Geminid aktif sekarang,\npuncaknya Senin malam",
+  "Meteornya butiran kecil dari\nasteroid Phaethon, habis terbakar",
+  "1966: badai Leonid mencapai\npuluhan meteor per detik"
+ ],
+ "share_line": "Kirim ke teman begadangmu",
+ "cover": [
+  "HUJAN METEOR 100×"
+ ]
+}
