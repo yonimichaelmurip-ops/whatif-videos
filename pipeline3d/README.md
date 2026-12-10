@@ -8,3 +8,12 @@ Contoh: 11 Des pagi (EP #31). Adegan di `scene.html` masih khusus topik ini.
 2. `python3 charframes.py ../pipeline2d/videos/X.py <char_dir> i n` (frame Uncle Yons transparan, 15 fps).
 3. `python3 shoot.py part i n <frames_dir>` (paralel).
 4. ffmpeg: frames + char overlay + audio -> induk; lalu `pipeline2d/platforms.py` untuk versi YT/TikTok/IG.
+
+## v2 (11 Des): pencahayaan & transisi profesional
+- `scene2.html`: Earth (shader + atmosfer), ponsel 3D "HOAKS", diagram lurus vs melengkung, transisi menyelam ke jalan,
+  jalan Indonesia dengan PBR, bayangan lembut, kabut, DOF, slow-mo gelas pecah, CTA A/B. Caption tenang 1–3 kata.
+- Render: `SCENE=scene2.html python3 shoot.py part <i> 4 <dir>` (±2,5 dtk/frame per proses).
+  Frame bersih untuk thumbnail: `SCENE='scene2.html#clean' python3 shoot.py still 32.6,33.7,10.6`.
+- Uncle Yons hanya di hook (0–3,4 dtk) dan CTA; frame karakter dari `charframes.py`, desain tidak diubah.
+- `thumbs.py`: thumbnail YouTube / TikTok / Instagram dari frame bersih.
+- Versi platform: `python3 ../pipeline2d/platforms.py master.mp4 ../pipeline2d/platform_specs/2026-12-11_pagi_v2.json out/`.

@@ -9,7 +9,7 @@ try:
         pg = b.new_page(viewport={'width': 1080, 'height': 1920})
         pg.on('console', lambda m: print('console:', m.text))
         pg.on('pageerror', lambda e: print('pageerror:', e))
-        pg.goto(f'http://localhost:{PORT}/scene.html'); pg.wait_for_function('window.ready===true', timeout=120000)
+        pg.goto(f'http://localhost:{PORT}/'+os.environ.get('SCENE','scene.html')+''); pg.wait_for_function('window.ready===true', timeout=120000)
         pg.evaluate('document.fonts.ready')
         if mode == 'still':
             for t in sys.argv[2].split(','):

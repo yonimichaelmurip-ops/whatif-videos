@@ -32,8 +32,24 @@ def text_c(d, y, text, font, fill):
     w = d.textlength(text, font=font)
     d.text(((W - w) / 2, y), text, font=font, fill=fill)
 
+STYLE = {'v': 'v1'}   # 'v2' = gaya sinematik 3D: teks putih tanpa kotak, kartu di atas frame video yang diburamkan
+
+def band_v2(lines, path, y0=120, red_idx=(0,)):
+    from PIL import ImageFilter
+    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    g = Image.new('L', (1, 900)); [g.putpixel((0, y), int(190 * (1 - y / 900) ** 1.5)) for y in range(900)]
+    sh = Image.new('RGBA', (W, 900), (0, 0, 0, 255)); sh.putalpha(g.resize((W, 900))); im.alpha_composite(sh)
+    d = ImageDraw.Draw(im)
+    f = min((fit(d, ln, 'black', 112, W - 140) for ln in lines), key=lambda x: x.size); lh = int(f.size * 1.22)
+    blur = Image.new('RGBA', (W, H), (0, 0, 0, 0)); bd = ImageDraw.Draw(blur)
+    for i, ln in enumerate(lines): text_c(bd, y0 + 60 + i * lh + 8, ln, f, (0, 0, 0, 210))
+    im.alpha_composite(blur.filter(ImageFilter.GaussianBlur(12)))
+    for i, ln in enumerate(lines): text_c(d, y0 + 60 + i * lh, ln, f, '#FFD54A' if i in red_idx else '#FFFFFF')
+    im.save(path)
+
 def band(lines, path, y0=120, red_idx=(0,)):
     """teks hook besar di atas pita, transparan di luar pita"""
+    if STYLE['v'] == 'v2': return band_v2(lines, path, y0, red_idx)
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     f = min((fit(d, ln, 'black', 92, W - 160) for ln in lines), key=lambda x: x.size); lh = int(f.size * 1.28)
     h = lh * len(lines) + 70
@@ -73,7 +89,34 @@ def grad_bg(stops=((0, '#FFD45E'), (0.2, '#FFD45E'), (0.45, '#E89B16'), (0.74, C
     img = col[:, None, :] * (1 - spot) + 255 * spot
     return Image.fromarray(img.clip(0, 255).astype('uint8'), 'RGB')
 
+def card_v2(path, title, lines, foot, char_png, sub=None):
+    from PIL import ImageFilter, ImageEnhance
+    im = Image.open(STYLE['bg']).convert('RGB').filter(ImageFilter.GaussianBlur(26))
+    im = ImageEnhance.Brightness(im).enhance(0.42).convert('RGBA'); d = ImageDraw.Draw(im)
+    d.text((70, 90), 'WHAT IF!', font=F('black', 46), fill='#FFFFFF')
+    d.text((70, 160), title, font=fit(d, title, 'black', 64, W - 140), fill='#FFD54A')
+    y = 290
+    if sub:
+        for s_ in sub:
+            d.text((70, y), s_, font=F('sans', 52), fill='#FFFFFF'); y += 70
+        y += 30
+    for i, ln in enumerate(lines):
+        box = Image.new('RGBA', (W - 120, 190), (0, 0, 0, 0)); ImageDraw.Draw(box).rounded_rectangle((0, 0, W - 121, 189), 28, fill=(255, 255, 255, 34), outline=(255, 255, 255, 90), width=2)
+        im.alpha_composite(box, (60, y))
+        d.ellipse((90, y + 55, 170, y + 135), fill='#FFD54A')
+        n = F('black', 50); d.text((130 - d.textlength(str(i + 1), font=n) / 2, y + 62), str(i + 1), font=n, fill='#111111')
+        tx = ln.split('\n')
+        for j, t in enumerate(tx):
+            d.text((200, y + 40 + j * 62 if len(tx) > 1 else y + 66), t, font=F('sans', 46), fill='#FFFFFF')
+        y += 220
+    if foot:
+        d.rounded_rectangle((60, y + 10, W - 60, y + 130), 60, fill='#FFD54A')
+        text_c(d, y + 42, foot, fit(d, foot, 'black', 46, W - 200), '#111111')
+    ch = Image.open(char_png).convert('RGBA'); im.alpha_composite(ch, ((W - ch.width) // 2, H - ch.height))
+    im.convert('RGB').save(path)
+
 def card(path, title, lines, foot, char_png, sub=None):
+    if STYLE['v'] == 'v2': return card_v2(path, title, lines, foot, char_png, sub)
     im = grad_bg(); d = ImageDraw.Draw(im)
     d.text((70, 90), 'WHAT IF!', font=F('black', 46), fill=INK)
     d.text((70, 160), title, font=fit(d, title, 'black', 64, W - 140), fill=RED)
@@ -126,7 +169,14 @@ def main(master, spec_file, outdir):
     sp = json.load(open(spec_file)); os.makedirs(outdir, exist_ok=True)
     tag = os.path.splitext(os.path.basename(master))[0]
     P = lambda s: os.path.join(outdir, s)
-    character(sp.get('character_src', master), sp['character_t'], P('char.png'))
+    if sp.get('style') == 'v2':
+        STYLE['v'] = 'v2'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(sp.get('card_bg_t', 30)), '-i', master, '-frames:v', '1', P('card_bg.png')], check=True)
+        STYLE['bg'] = P('card_bg.png')
+    if sp.get('character_png'):   # Uncle Yons sudah transparan (frame dari charframes.py), dipakai apa adanya
+        c = Image.open(sp['character_png']).convert('RGBA'); c = c.crop(c.getbbox()); c.save(P('char.png'))
+    else:
+        character(sp.get('character_src', master), sp['character_t'], P('char.png'))
     # YouTube: serial + teaser episode berikutnya
     card(P('yt_next.png'), f'EPISODE #{sp["episode"] + 1}', [], 'Subscribe biar nggak ketinggalan', P('char.png'),
          sub=['Besok di WHAT IF!:'] + sp['next_ep'])
@@ -139,7 +189,10 @@ def main(master, spec_file, outdir):
     card(P('ig_end.png'), 'Simpan fakta ini', sp['facts'], sp['share_line'], P('char.png'))
     cut(master, sp['segments']['ig'], P(f'{tag}_ig.mp4'), overlays=[(P('ig_hook.png'), 0, 2.2)],
         tail_png=P('ig_end.png'), tail_s=3.5)
-    card(P(f'{tag}_ig_cover.png'), sp['cover'][0], [], None, P('char.png'), sub=sp['cover'][1:])
+    if sp.get('cover_png'):
+        Image.open(sp['cover_png']).convert('RGB').save(P(f'{tag}_ig_cover.png'))
+    else:
+        card(P(f'{tag}_ig_cover.png'), sp['cover'][0], [], None, P('char.png'), sub=sp['cover'][1:])
     for s in ('yt', 'tt', 'ig'):
         d = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration,size', '-of', 'csv=p=0',
                             P(f'{tag}_{s}.mp4')], capture_output=True, text=True).stdout.strip()
