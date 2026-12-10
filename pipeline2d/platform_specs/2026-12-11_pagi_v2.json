@@ -1,0 +1,72 @@
+{
+ "episode": 31,
+ "character_t": 44.0,
+ "segments": {
+  "yt": [
+   [
+    0,
+    44.75
+   ]
+  ],
+  "tt": [
+   [
+    0,
+    3.45
+   ],
+   [
+    23.3,
+    40.9
+   ],
+   [
+    41.1,
+    44.7
+   ]
+  ],
+  "ig": [
+   [
+    0,
+    3.45
+   ],
+   [
+    7.3,
+    12.6
+   ],
+   [
+    23.3,
+    36.6
+   ],
+   [
+    41.1,
+    44.7
+   ]
+  ]
+ },
+ "hook_tt": [
+  "7 DETIK",
+  "TANPA GRAVITASI",
+  "KAMU NAIK 80 CM"
+ ],
+ "hook_ig": [
+  "Gravitasi hilang 7 detik?",
+  "Ini yang terjadi"
+ ],
+ "next_ep": [
+  "Besi semeter menembus kepala,",
+  "tapi ia selamat?"
+ ],
+ "facts": [
+  "Bumi berputar ±1.600 km/jam\ndi khatulistiwa",
+  "Tanpa gravitasi, dalam 7 detik\nkamu terangkat ±80 cm",
+  "Saat gravitasi kembali,\nsemua jatuh bersamaan"
+ ],
+ "share_line": "Kirim ke teman yang suka melayang",
+ "cover": [
+  "GRAVITASI HILANG",
+  "7 detik melayang,",
+  "lalu semua jatuh."
+ ],
+ "style": "v2",
+ "card_bg_t": 24.5,
+ "character_png": "/tmp/fx/char/c0660.png",
+ "cover_png": "/tmp/fx/thumb/thumb_instagram.jpg"
+}
