@@ -1,0 +1,66 @@
+{
+ "character_t": 40,
+ "style": "v2",
+ "episode": 41,
+ "card_bg_t": 12.0,
+ "character_png": "/tmp/fx/char_14siang/c0690.png",
+ "cover_png": "/tmp/fx/thumb_14siang/thumb_instagram.jpg",
+ "segments": {
+  "yt": [
+   [
+    0,
+    48.2
+   ]
+  ],
+  "tt": [
+   [
+    0,
+    3.6
+   ],
+   [
+    10.8,
+    15.1
+   ],
+   [
+    36.9,
+    48.2
+   ]
+  ],
+  "ig": [
+   [
+    0,
+    3.6
+   ],
+   [
+    7.4,
+    23.2
+   ],
+   [
+    36.9,
+    48.2
+   ]
+  ]
+ },
+ "hook_tt": [
+  "DÉJÀ VU",
+  "= MIMPI",
+  "YANG TERLUPA?"
+ ],
+ "hook_ig": [
+  "Déjà vu itu",
+  "mimpi yang kamu lupa?"
+ ],
+ "next_ep": [
+  "100 hari",
+  "di bawah laut?"
+ ],
+ "facts": [
+  "Sekitar 2 dari 3 orang\npernah merasakan déjà vu",
+  "Ruang virtual yang susunannya mirip\nbikin déjà vu lebih sering",
+  "Pada epilepsi lobus temporal,\ndéjà vu bisa jadi tanda awal kejang"
+ ],
+ "share_line": "Kirim ke teman yang sering déjà vu",
+ "cover": [
+  "DÉJÀ VU = MIMPI?"
+ ]
+}

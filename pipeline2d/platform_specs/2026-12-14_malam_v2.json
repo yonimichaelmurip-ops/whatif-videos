@@ -1,0 +1,66 @@
+{
+ "character_t": 40,
+ "style": "v2",
+ "episode": 42,
+ "card_bg_t": 20.0,
+ "character_png": "/tmp/fx/char_14malam/c0660.png",
+ "cover_png": "/tmp/fx/thumb_14malam/thumb_instagram.jpg",
+ "segments": {
+  "yt": [
+   [
+    0,
+    45.6
+   ]
+  ],
+  "tt": [
+   [
+    0,
+    3.67
+   ],
+   [
+    19.3,
+    34.6
+   ],
+   [
+    42.3,
+    45.6
+   ]
+  ],
+  "ig": [
+   [
+    0,
+    7.95
+   ],
+   [
+    19.3,
+    24.75
+   ],
+   [
+    34.6,
+    45.6
+   ]
+  ]
+ },
+ "hook_tt": [
+  "100 HARI",
+  "DI BAWAH",
+  "LAUT"
+ ],
+ "hook_ig": [
+  "Tinggal 100 hari",
+  "di bawah laut?"
+ ],
+ "next_ep": [
+  "Gravitasi Bumi",
+  "2× lebih kuat?"
+ ],
+ "facts": [
+  "2023: Joseph Dituri tinggal 100 hari\ndi pondok bawah laut Florida",
+  "Tiap turun 10 meter,\ntekanan naik 1 atmosfer",
+  "Di bawah laut lebih tenang\nsaat badai musim hujan"
+ ],
+ "share_line": "Kirim ke teman yang suka laut",
+ "cover": [
+  "100 HARI DI BAWAH LAUT"
+ ]
+}

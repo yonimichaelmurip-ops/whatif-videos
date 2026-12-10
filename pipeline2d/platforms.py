@@ -161,7 +161,7 @@ def cut(master, segs, out, overlays=(), tail_png=None, tail_s=0.0):
         fc.append(f'[{last}][{base + j}:v]overlay=0:0:enable=\'between(t,{t0},{t1})\'[o{j}];'); last = f'o{j}'
     fc.append(f'[{last}]format=yuv420p[vo]')
     cmd = ['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', ''.join(fc), '-map', '[vo]', '-map', '[ac]',
-           '-c:v', 'libx264', '-crf', '30', '-preset', 'medium', '-r', '30', '-c:a', 'aac', '-b:a', '96k',
+           '-c:v', 'libx264', '-crf', os.environ.get('PLATFORM_CRF', '30'), '-preset', 'medium', '-r', '30', '-c:a', 'aac', '-b:a', '96k',
            '-ar', '44100', '-movflags', '+faststart', out]
     subprocess.run(cmd, check=True)
 
