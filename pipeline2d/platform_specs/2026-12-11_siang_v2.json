@@ -1,0 +1,75 @@
+{
+ "episode": 32,
+ "character_t": 46.5,
+ "style": "v2",
+ "card_bg_t": 43.5,
+ "character_png": "/tmp/fx/char_siang/c0700.png",
+ "cover_png": "/tmp/fx/thumb_siang/thumb_instagram.jpg",
+ "segments": {
+  "yt": [
+   [
+    0,
+    50.3
+   ]
+  ],
+  "tt": [
+   [
+    0,
+    4.35
+   ],
+   [
+    15.6,
+    21.0
+   ],
+   [
+    41.6,
+    45.8
+   ],
+   [
+    46.2,
+    50.3
+   ]
+  ],
+  "ig": [
+   [
+    0,
+    4.35
+   ],
+   [
+    9.0,
+    14.95
+   ],
+   [
+    15.6,
+    24.4
+   ],
+   [
+    46.2,
+    50.3
+   ]
+  ]
+ },
+ "hook_tt": [
+  "BESI 1 METER",
+  "TEMBUS KEPALA",
+  "DAN IA SELAMAT"
+ ],
+ "hook_ig": [
+  "Besi tembus kepala?",
+  "Ia tetap hidup"
+ ],
+ "next_ep": [
+  "Melompat ke lubang hitam:",
+  "tubuhmu jadi seperti mi?"
+ ],
+ "facts": [
+  "1848: batang besi ±1 m menembus\npipi kiri sampai ubun-ubun",
+  "Phineas Gage selamat dan\nhidup ±12 tahun lagi",
+  "Belakangan ia jadi sopir\nkereta kuda di Chili"
+ ],
+ "share_line": "Kirim ke teman yang suka misteri",
+ "cover": [
+  "BESI TEMBUS KEPALA",
+  "Phineas Gage, 1848"
+ ]
+}

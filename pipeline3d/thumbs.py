@@ -26,27 +26,31 @@ def yons(im,cf,scale=1.0,dx=0,dy=0):
     c=Image.open(cf).convert('RGBA');bb=c.getbbox();c=c.crop(bb)
     if scale!=1: c=c.resize((int(c.width*scale),int(c.height*scale)),Image.LANCZOS)
     im.alpha_composite(c,(1080-c.width+dx,1920-c.height+dy))
-fr=sys.argv[1]; out=sys.argv[2]
-yt,tt,ig,cf=fr.split(',')
-# YouTube Shorts: hero mass-float, text in top third, series badge
-im=base(yt);grad(im,True,820,215);d=ImageDraw.Draw(im)
-d.rounded_rectangle((60,96,400,166),18,fill=(255,213,74,255));text(d,(230,131),'WHAT IF! #31',AB(40),(17,17,17))
-shadow_text(im,(540,300),'GRAVITASI',AB(150),(255,255,255));shadow_text(im,(540,450),'HILANG',AB(150),(255,255,255))
-shadow_text(im,(540,620),'7 DETIK',AB(190),(255,213,74))
+import json
+cfg=json.load(open(sys.argv[1]));out=sys.argv[2];cf=cfg['char'];ep=cfg['ep']
+c=cfg['yt'];im=base(c['frame']);grad(im,True,820,215);d=ImageDraw.Draw(im)
+d.rounded_rectangle((60,96,400,166),18,fill=(255,213,74,255));text(d,(230,131),f'WHAT IF! #{ep}',AB(40),(17,17,17))
+y=300
+for i,ln in enumerate(c['lines']):
+    big=i==len(c['lines'])-1;f=AB(190 if big else 150)
+    while d.textlength(ln,font=f)>1000:f=AB(f.size-8)
+    shadow_text(im,(540,y),ln,f,(255,213,74) if big else (255,255,255));y+=int(f.size*1.0)
 yons(im,cf,1.0,0,0);im.convert('RGB').save(out+'/thumb_youtube.jpg',quality=92)
-# TikTok: shock moment, red block words, keep clear of right rail + bottom UI
-im=base(tt,boost=1.18);grad(im,True,900,225);d=ImageDraw.Draw(im)
-def block(y,s,font,bg,fg):
-    w=d.textlength(s,font=font);x0=470-w/2
-    d.rounded_rectangle((x0-30,y-font.size*0.62,x0+w+30,y+font.size*0.62),16,fill=bg);text(d,(x0+w/2,y),s,font,fg)
-block(300,'SEMUA JATUH',AB(100),(230,40,40,255),(255,255,255))
-block(460,'BERSAMAAN',AB(100),(255,255,255,255),(17,17,17))
-shadow_text(im,(470,620),'setelah 7 detik melayang',DM(58),(255,255,255))
+c=cfg['tt'];im=base(c['frame'],boost=1.18);grad(im,True,900,225);d=ImageDraw.Draw(im)
+def block(y,s_,font,bg,fg):
+    while d.textlength(s_,font=font)>840:font=AB(font.size-6)
+    w=d.textlength(s_,font=font);x0=470-w/2
+    d.rounded_rectangle((x0-30,y-font.size*0.62,x0+w+30,y+font.size*0.62),16,fill=bg);text(d,(x0+w/2,y),s_,font,fg)
+block(300,c['lines'][0],AB(100),(230,40,40,255),(255,255,255));block(460,c['lines'][1],AB(100),(255,255,255,255),(17,17,17))
+shadow_text(im,(470,620),c['sub'],DM(58),(255,255,255))
 yons(im,cf,0.85,-20,0);im.convert('RGB').save(out+'/thumb_tiktok.jpg',quality=92)
-# Instagram cover: calm, centred inside 4:5 / 3:4 grid crop (y 240..1680)
-im=base(ig,boost=1.05);d=ImageDraw.Draw(im)
+c=cfg['ig'];im=base(c['frame'],boost=1.05);d=ImageDraw.Draw(im)
 v=Image.new('RGBA',im.size,(0,0,0,0));ImageDraw.Draw(v).rectangle((0,560,1080,1060),fill=(0,0,0,120));im.alpha_composite(v.filter(ImageFilter.GaussianBlur(60)))
-shadow_text(im,(540,700),'Gravitasi hilang',DM(104),(255,255,255),blur=18)
-shadow_text(im,(540,830),'7 detik?',AB(150),(255,213,74),blur=18)
-shadow_text(im,(540,960),'Ini yang terjadi padamu',DM(56),(255,255,255))
+f=DM(104)
+while d.textlength(c['lines'][0],font=f)>980:f=DM(f.size-6)
+shadow_text(im,(540,700),c['lines'][0],f,(255,255,255),blur=18)
+f=AB(150)
+while d.textlength(c['lines'][1],font=f)>980:f=AB(f.size-8)
+shadow_text(im,(540,830),c['lines'][1],f,(255,213,74),blur=18)
+shadow_text(im,(540,960),c['lines'][2],DM(56),(255,255,255))
 yons(im,cf,0.7,-20,0);im.convert('RGB').save(out+'/thumb_instagram.jpg',quality=92)
