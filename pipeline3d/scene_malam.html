@@ -134,13 +134,13 @@ window.renderFrame=function(t){document.getElementById('ov').innerHTML='';
   if(t>=7.9&&t<10.3)L(540,520,'Bumi ➜ lubang hitam terdekat',sm((t-7.95)/0.3)*(1-sm((t-10.0)/0.3)),{s:54});
   if(t>=10.5&&t<12.5)L(540,520,'baru diumumkan',sm((t-10.55)/0.3)*(1-sm((t-12.2)/0.3)),{s:60,c:'#FFD54A'});
   if(t>=12.65)L(540,500,'± 650 tahun cahaya',sm((t-12.7)/0.3)*(1-sm((t-15.0)/0.3)),{s:76,c:'#FFD54A'});}
- else if(t<S[4]){const u=sm((t-S[3])/(S[4]-S[3]));cp=V3(lerp(6,5,u),lerp(1.4,0.9,u),lerp(36,32,u));lk=V3(5,0,0);
-  astroW.rotation.set(0,0.2,-Math.PI/2);const st=sm((t-24.1)/1.2);astroW.position.set(lerp(9.0,8.0,u)-st*0.8,0.2,3.5);astro.scale.set(lerp(1,0.55,st),lerp(1,2.6,st),lerp(1,0.55,st));swim(-0.4);
+ else if(t<S[4]){const u=sm((t-S[3])/(S[4]-S[3]));cp=V3(lerp(6,5,u),lerp(1.4,0.9,u),lerp(36,32,u));lk=V3(6.8,0,0);
+  astroW.rotation.set(0,0.2,-Math.PI/2);const st=sm((t-24.1)/1.2);astroW.position.set(lerp(8.4,7.6,u)-st*0.8,0.2,3.5);astro.scale.set(lerp(1,0.55,st),lerp(1,2.6,st),lerp(1,0.55,st));swim(-0.4);
   if(t<21.0){astroW.visible=t>=17.0;}
   if(t>=17.3&&t<21.0)L(540,470,t<19.0?'kecil':'± 10× massa Matahari',sm((t-17.35)/0.3)*(1-sm((t-20.7)/0.3)),{s:t<19?70:66,c:'#FFD54A'});
   if(t>=21.2){arFeet.visible=arHead.visible=true;arFeet.position.set(0,-1.35,0);arHead.position.set(0,1.0,0);const a=sm((t-21.3)/0.4);arrM.opacity=a;arrM2.opacity=sm((t-22.8)/0.4);
    arFeet.scale.y=1+st*0.6;const pf=proj(astroW.localToWorld(V3(0,-2.4,0)),camB),ph=proj(astroW.localToWorld(V3(0,1.7,0)),camB);
-   L(pf.x,pf.y+110,'kaki: tarikan kuat',a,{s:44,c:'#ff8a7a'});L(ph.x,ph.y-100,'kepala: lebih lemah',arrM2.opacity,{s:44,c:'#9fd8ff'});}
+   L(clamp(pf.x,230,850),pf.y+110,'kaki: tarikan kuat',a,{s:48,c:'#ff8a7a'});L(clamp(ph.x,230,850),ph.y-110,'kepala: lebih lemah',arrM2.opacity,{s:48,c:'#9fd8ff'});}
   flash=t<S[3]+0.3?0.6*(1-(t-S[3])/0.3):0;}
  else if(t<S[5]){bhU.sc.value=3.2;
   if(t<34.1){const u=sm((t-S[4])/(34.1-S[4]));cp=V3(lerp(-6,-3,u),lerp(5,3,u),lerp(85,70,u));lk=V3(0,0,0);
@@ -150,7 +150,7 @@ window.renderFrame=function(t){document.getElementById('ov').innerHTML='';
    if(t>=30.5&&t<TM){L(540,470,'cakrawala peristiwa',sm((t-30.55)/0.3)*(1-sm((t-TM+0.3)/0.3)),{s:62,c:'#9fd8ff'});}
    flash=(t<S[4]+0.3?0.6*(1-(t-S[4])/0.3):0)+(t>=TM&&t<TM+0.35?0.4*(1-(t-TM)/0.35):0);zb=t>=TM&&t<TM+0.3?0.8*(1-(t-TM)/0.3):0;}
   else{const u=sm((t-34.1)/(S[5]-34.1));cp=V3(lerp(-4,-3.4,u),lerp(1.2,1.4,u),lerp(86,84,u));lk=V3(0,0.5,0);
-   friend.visible=true;friend.position.set(-4.3,-2.2,80.5);friend.rotation.set(0,Math.PI+0.3,0);
+   friend.visible=true;friend.position.set(-2.0,-2.9,76.5);friend.rotation.set(0,Math.PI+0.3,0);
    const k=1-Math.exp(-(t-34.1)*0.5);astroW.position.set(lerp(1.2,0.6,k),lerp(1.2,0.9,k),lerp(30,24,k));astroW.rotation.set(0.2,0.4,0.3);astro.scale.setScalar(1.6);swim(0.1*Math.exp(-(t-34.1)));
    const red=sm((t-37.2)/0.6),fade=sm((t-38.0)/0.8);tint(red,1-fade);
    const p=proj(astroW.position.clone().add(V3(0,1.6,0)),camB);
