@@ -1,0 +1,70 @@
+{
+ "episode": 36,
+ "character_t": 40,
+ "style": "v2",
+ "card_bg_t": 20.0,
+ "character_png": "/tmp/fx/char_12malam/c0700.png",
+ "cover_png": "/tmp/fx/thumb_12malam/thumb_instagram.jpg",
+ "segments": {
+  "yt": [
+   [
+    0,
+    44.85
+   ]
+  ],
+  "tt": [
+   [
+    0,
+    6.6
+   ],
+   [
+    17.8,
+    25.4
+   ],
+   [
+    36.0,
+    44.85
+   ]
+  ],
+  "ig": [
+   [
+    0,
+    6.6
+   ],
+   [
+    6.8,
+    15.9
+   ],
+   [
+    25.4,
+    33.9
+   ],
+   [
+    42.2,
+    44.85
+   ]
+  ]
+ },
+ "hook_tt": [
+  "BULAN KITA",
+  "DITUKAR",
+  "BULAN JUPITER"
+ ],
+ "hook_ig": [
+  "Bulan diganti Europa",
+  "atau Ganymede?"
+ ],
+ "next_ep": [
+  "Lubang hitam lewat",
+  "di dekat Pluto?"
+ ],
+ "facts": [
+  "Europa: lebih kecil, tapi esnya\nmemantulkan cahaya lebih kuat",
+  "Di bawah es Europa diduga ada lautan\ndengan air 2× lautan Bumi",
+  "Ganymede: 1,5× lebih lebar,\n2× massa, pasang lebih kuat"
+ ],
+ "share_line": "Kirim ke teman yang suka langit malam",
+ "cover": [
+  "BULAN JUPITER"
+ ]
+}

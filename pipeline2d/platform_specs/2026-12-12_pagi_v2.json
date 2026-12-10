@@ -1,0 +1,70 @@
+{
+ "episode": 34,
+ "character_t": 40,
+ "style": "v2",
+ "card_bg_t": 28.0,
+ "character_png": "/tmp/fx/char_12pagi/c0700.png",
+ "cover_png": "/tmp/fx/thumb_12pagi/thumb_instagram.jpg",
+ "segments": {
+  "yt": [
+   [
+    0,
+    44.0
+   ]
+  ],
+  "tt": [
+   [
+    0,
+    4.1
+   ],
+   [
+    24.6,
+    35.4
+   ],
+   [
+    40.5,
+    43.9
+   ]
+  ],
+  "ig": [
+   [
+    0,
+    4.1
+   ],
+   [
+    13.5,
+    24.2
+   ],
+   [
+    26.7,
+    32.3
+   ],
+   [
+    40.5,
+    43.9
+   ]
+  ]
+ },
+ "hook_tt": [
+  "BERHENTI",
+  "BERMIMPI",
+  "SELAMANYA?"
+ ],
+ "hook_ig": [
+  "Tanpa mimpi selamanya?",
+  "Ternyata ada yang mengalami"
+ ],
+ "next_ep": [
+  "Sinyal Wow tahun 1977:",
+  "pesan alien?"
+ ],
+ "facts": [
+  "Tiap malam kamu bermimpi\nbeberapa kali",
+  "Mimpi diduga membantu mengolah\nemosi dan merapikan ingatan",
+  "Cedera otak langka bisa menghentikan\nmimpi: sindrom Charcot-Wilbrand"
+ ],
+ "share_line": "Kirim ke teman yang suka mimpi aneh",
+ "cover": [
+  "BERHENTI BERMIMPI"
+ ]
+}
