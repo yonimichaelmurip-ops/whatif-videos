@@ -46,10 +46,35 @@ def character(master, t, path):
     """potong Uncle Yons dari frame induk (gambar terkunci, tidak digambar ulang)"""
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(t), '-i', master, '-frames:v', '1', path + '.full.png'], check=True)
     im = Image.open(path + '.full.png').convert('RGB')
-    im.crop((240, 1150, 1080, 1920)).save(path)
+    im = im.crop((240, 1150, 1080, 1920))
+    # latar krem polos dibuat transparan (isi dari tepi saja, karakter tidak berubah)
+    key = (255, 0, 255); w, h = im.size
+    for x in list(range(0, w, 6)):
+        for y in (0,):
+            if max(abs(a - b) for a, b in zip(im.getpixel((x, y)), (236, 231, 223))) < 18:
+                ImageDraw.floodfill(im, (x, y), key, thresh=22)
+    for y in range(0, h, 6):
+        for x in (0, w - 1):
+            if max(abs(a - b) for a, b in zip(im.getpixel((x, y)), (236, 231, 223))) < 18:
+                ImageDraw.floodfill(im, (x, y), key, thresh=22)
+    rgba = im.convert('RGBA'); px = [(0, 0, 0, 0) if p[:3] == key else p for p in rgba.getdata()]
+    rgba.putdata(px); rgba.save(path)
+
+def grad_bg(stops=((0, '#FFD45E'), (0.2, '#FFD45E'), (0.45, '#E89B16'), (0.74, CREAM), (1, CREAM))):
+    """latar sinematik seperti cinema.py: warna di atas, krem di bawah (tempat Uncle Yons)"""
+    import numpy as np
+    hx = lambda c: np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], float)
+    y = np.linspace(0, 1, H); col = np.zeros((H, 3))
+    for (a, ca), (b, cb) in zip(stops, stops[1:]):
+        m = (y >= a) & (y <= b); u = ((y[m] - a) / max(b - a, 1e-6))[:, None]; u = u * u * (3 - 2 * u)
+        col[m] = hx(ca) * (1 - u) + hx(cb) * u
+    yy, xx = np.mgrid[0:H, 0:W]
+    spot = np.clip(1 - np.hypot((xx - 540) / 600, (yy - 640) / 560), 0, 1)[..., None] ** 1.5 * 0.6
+    img = col[:, None, :] * (1 - spot) + 255 * spot
+    return Image.fromarray(img.clip(0, 255).astype('uint8'), 'RGB')
 
 def card(path, title, lines, foot, char_png, sub=None):
-    im = Image.new('RGB', (W, H), CREAM); d = ImageDraw.Draw(im)
+    im = grad_bg(); d = ImageDraw.Draw(im)
     d.text((70, 90), 'WHAT IF!', font=F('black', 46), fill=INK)
     d.text((70, 160), title, font=fit(d, title, 'black', 64, W - 140), fill=RED)
     y = 290
@@ -68,7 +93,7 @@ def card(path, title, lines, foot, char_png, sub=None):
     if foot:
         d.rounded_rectangle((60, y + 10, W - 60, y + 130), 60, fill=INK)
         text_c(d, y + 42, foot, fit(d, foot, 'black', 46, W - 200), PAPER)
-    ch = Image.open(char_png); im.paste(ch, ((W - ch.width) // 2, H - ch.height))
+    ch = Image.open(char_png).convert('RGBA'); im.paste(ch, ((W - ch.width) // 2, H - ch.height), ch)
     im.save(path)
 
 def cut(master, segs, out, overlays=(), tail_png=None, tail_s=0.0):
@@ -93,7 +118,7 @@ def cut(master, segs, out, overlays=(), tail_png=None, tail_s=0.0):
         fc.append(f'[{last}][{base + j}:v]overlay=0:0:enable=\'between(t,{t0},{t1})\'[o{j}];'); last = f'o{j}'
     fc.append(f'[{last}]format=yuv420p[vo]')
     cmd = ['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', ''.join(fc), '-map', '[vo]', '-map', '[ac]',
-           '-c:v', 'libx264', '-crf', '26', '-preset', 'medium', '-r', '30', '-c:a', 'aac', '-b:a', '96k',
+           '-c:v', 'libx264', '-crf', '30', '-preset', 'medium', '-r', '30', '-c:a', 'aac', '-b:a', '96k',
            '-ar', '44100', '-movflags', '+faststart', out]
     subprocess.run(cmd, check=True)
 
@@ -101,7 +126,7 @@ def main(master, spec_file, outdir):
     sp = json.load(open(spec_file)); os.makedirs(outdir, exist_ok=True)
     tag = os.path.splitext(os.path.basename(master))[0]
     P = lambda s: os.path.join(outdir, s)
-    character(master, sp['character_t'], P('char.png'))
+    character(sp.get('character_src', master), sp['character_t'], P('char.png'))
     # YouTube: serial + teaser episode berikutnya
     card(P('yt_next.png'), f'EPISODE #{sp["episode"] + 1}', [], 'Subscribe biar nggak ketinggalan', P('char.png'),
          sub=['Besok di WHAT IF!:'] + sp['next_ep'])
