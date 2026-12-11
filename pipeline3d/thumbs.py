@@ -6,7 +6,7 @@ AB=lambda s:F('ArchivoBlack-Regular.ttf',s)
 def DM(s):
     f=F('DMSans-VF.ttf',s)
     try: f.set_variation_by_name('Bold')
-    except Exception as e: print(e, f.get_variation_names())
+    except Exception: pass
     return f
 def base(fr,crop_y=0,boost=1.12):
     im=Image.open(fr).convert('RGB')

@@ -1,0 +1,78 @@
+{
+ "episode": 33,
+ "character_t": 40,
+ "style": "v2",
+ "card_bg_t": 29.0,
+ "character_png": "/tmp/fx/char_malam/c0600.png",
+ "cover_png": "/tmp/fx/thumb_malam/thumb_instagram.jpg",
+ "segments": {
+  "yt": [
+   [
+    0,
+    41.7
+   ]
+  ],
+  "tt": [
+   [
+    0,
+    2.6
+   ],
+   [
+    5.7,
+    7.5
+   ],
+   [
+    21.1,
+    25.45
+   ],
+   [
+    30.4,
+    41.7
+   ]
+  ],
+  "ig": [
+   [
+    0,
+    7.5
+   ],
+   [
+    10.5,
+    12.4
+   ],
+   [
+    17.2,
+    25.45
+   ],
+   [
+    27.4,
+    33.9
+   ],
+   [
+    39.1,
+    41.7
+   ]
+  ]
+ },
+ "hook_tt": [
+  "LOMPAT KE",
+  "LUBANG HITAM",
+  "TUBUHMU JADI MI"
+ ],
+ "hook_ig": [
+  "Lompat ke lubang hitam?",
+  "Tergantung ukurannya"
+ ],
+ "next_ep": [
+  "Berhenti bermimpi selamanya?",
+  "Ada yang benar-benar mengalaminya"
+ ],
+ "facts": [
+  "Lubang hitam kecil (±10× Matahari):\ntubuhmu memanjang seperti mi",
+  "Lubang hitam raksasa: lewat cakrawala\nperistiwa tanpa terasa apa-apa",
+  "Temanmu melihatmu melambat,\nmemerah, lalu memudar"
+ ],
+ "share_line": "Kirim ke teman yang suka antariksa",
+ "cover": [
+  "LOMPAT KE LUBANG HITAM"
+ ]
+}

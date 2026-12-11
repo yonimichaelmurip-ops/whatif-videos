@@ -17,3 +17,9 @@ Contoh: 11 Des pagi (EP #31). Adegan di `scene.html` masih khusus topik ini.
 - Uncle Yons hanya di hook (0–3,4 dtk) dan CTA; frame karakter dari `charframes.py`, desain tidak diubah.
 - `thumbs.py`: thumbnail YouTube / TikTok / Instagram dari frame bersih.
 - Versi platform: `python3 ../pipeline2d/platforms.py master.mp4 ../pipeline2d/platform_specs/2026-12-11_pagi_v2.json out/`.
+
+## CGI (11 Des malam, EP #33)
+- `mkcgi_2026-12-11_malam.py` menambal `scene_malam.html` jadi `scene_2026-12-11_malam_cgi.html`: astronot PBR (kain bertekstur + normal map, visor emas reflektif, ransel, lampu helm),
+  environment map ruang angkasa (pantulan piringan), cahaya key hangat dari lubang hitam + rim biru + fill, piringan bergejolak dengan Doppler, cincin foton, Bima Sakti, chromatic aberration + grain.
+- Uncle Yons juga tampil di momen kopi (10,0–14,0 dtk), selain hook dan CTA. `compose_yons.py i n` menggabung frame 3D + frame karakter dengan fade.
+- Render: `SCENE='scene_cgi.html?ep=33' TEND=50.53333333 python3 shoot.py part i 4 /tmp/fx/fr` (±20 menit di 4 core).
