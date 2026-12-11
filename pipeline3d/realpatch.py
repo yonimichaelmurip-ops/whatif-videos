@@ -54,7 +54,7 @@ if X=='13malam':
     s=rep(s,"watcher.userData.arms.forEach((a,j)=>{a.position.y=1.15;a.rotation.x=0.6;a.rotation.z=(j?-1:1)*0.35;});","watcher.userData.arms.forEach((a,j)=>{a.position.y=1.15;a.rotation.x=0.6;a.rotation.z=(j?-1:1)*0.35;});realize(watcher,'michelle','floor',{hip:0.42});")
     s=rep(s,RF,RF+"updReals(t);")
 if X=='14siang':
-    s=ins(s,['soldier','michelle'])
+    s=ins(s,['soldier','michelle','head'])
     s=rep(s,"h.userData.legs.forEach(l=>l.rotation.x=-1.4);kids.push(h);}","h.userData.legs.forEach(l=>l.rotation.x=-1.4);realize(h,'michelle','sit');kids.push(h);}")
     s=rep(s,"const you=human(2.6,2.6,0xd84b3e,-2.4);you.scale.setScalar(0.72);","const you=human(2.6,2.6,0xd84b3e,-2.4);you.scale.setScalar(0.72);const ghosts0=null;")
     s=rep(s,"return g;});","return g;});realize(you,'michelle','idle');",) if "return g;});" in s else s
@@ -63,6 +63,12 @@ if X=='14malam':
     s=ins(s,['soldier'])
     s=rep(s,"hB.scale.setScalar(0.985);","hB.scale.setScalar(0.985);realize(hA,'soldier','idle');realize(hB,'soldier','idle',{off:0.7});")
     s=rep(s,RF,RF+"updReals(t);")
+
+if X=='14siang':
+    s=rep(s,"st.rotation.x=0.3;brain.add(st);}","st.rotation.x=0.3;brain.add(st);}\nbrain.children.forEach(c=>c.visible=false);const RB=realBrain();RB.scale.setScalar(1.12);brain.add(RB);br.add(new THREE.HemisphereLight(0xfff0ea,0x302430,1.3));{const kB=new THREE.DirectionalLight(0xffe2d2,2.4);kB.position.set(2,4,6);br.add(kB);const rB=new THREE.DirectionalLight(0x9a80ff,1.2);rB.position.set(-4,1,-4);br.add(rB);}")
+    s=rep(s,"brain.rotation.x=0.1;","brain.rotation.x=0.1;RB.userData.U.pulse.value=brainMat.uniforms.pulse.value;RB.userData.U.bt.value=t;")
+    s=rep(s,"hd.castShadow=true;bs.add(hd);","hd.castShadow=true;bs.add(hd);hd.visible=false;{const hh=realHead();const bb=new THREE.Box3().setFromObject(hh);hh.scale.setScalar(0.28/bb.getSize(V3()).y);hh.rotation.set(-1.45,0,0.5);hh.position.set(0,0.92,-1.08);bs.add(hh);}")
+    s=rep(s,"hr.rotation.x=-2.3;","hr.rotation.x=-2.3;hr.scale.setScalar(0.7);hr.position.set(0,0.9,-1.16);")
 
 if X in('13pagi','14pagi','13malam'):s=s.replace('void main(){vP=position;','varying vec2 vUv;void main(){vUv=uv;vP=position;')
 open(W+f'scene_{X}_r.html','w').write(s)
