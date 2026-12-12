@@ -39,7 +39,7 @@ const TJ=await (await fetch(new URLSearchParams(location.search).get('timing')||
 await document.fonts.load('800 60px MON');await document.fonts.load('26px MONO');await document.fonts.load('italic 100px SER');
 const W=1080,H=1920,S=TJ.sec_start,TM=TJ.TM,T_END=TJ.T_END;
 const R=new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
-R.setSize(W,H,false);R.setPixelRatio(1);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
+const PR=+(new URLSearchParams(location.search).get('ss')||2);R.setPixelRatio(PR);R.setSize(W,H,false);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.VSMShadowMap;
 const pmrem=new THREE.PMREMGenerator(R);const ENV=pmrem.fromScene(new RoomEnvironment(R),0.04).texture;
 let seed=777;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
@@ -49,7 +49,7 @@ function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c
 
 // ================= post chain factory =================
 function chain(scene,cam,{bloom=0.5,focus=0,aperture=0,grade=[1,1,1]}={}){
- const c=new EffectComposer(R,new THREE.WebGLRenderTarget(W,H,{samples:4,type:THREE.HalfFloatType}));c.setPixelRatio(1);c.setSize(W,H);c.addPass(new RenderPass(scene,cam));
+ const c=new EffectComposer(R);c.setPixelRatio(PR);c.setSize(W,H);c.addPass(new RenderPass(scene,cam));
  let bok=null;if(aperture>0){bok=new BokehPass(scene,cam,{focus,aperture,maxblur:0.012});c.addPass(bok);}
  const b=new UnrealBloomPass(new THREE.Vector2(W/2,H/2),bloom,0.7,0.85);c.addPass(b);
  const fx=new ShaderPass({uniforms:{gt:{value:0},tDiffuse:{value:null},flash:{value:0},fcol:{value:V3(1,1,1)},fade:{value:0},vig:{value:0.75},sat:{value:0.85},lift:{value:V3(...grade)},zb:{value:0}},
