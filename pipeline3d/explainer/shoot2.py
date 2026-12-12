@@ -13,7 +13,7 @@ try:
         pg.evaluate('document.fonts.ready')
         if mode == 'still':
             for t in sys.argv[2].split(','):
-                t0 = time.time(); pg.evaluate('window.DBG=1');pg.evaluate(f'renderFrame({t})'); pg.screenshot(path=f'/tmp/fx/st_{t}.jpg', type='jpeg', quality=90); print(t, round(time.time() - t0, 2))
+                t0 = time.time(); pg.evaluate('window.DBG=1;window.NOCAP='+os.environ.get('NOCAP','0'));pg.evaluate(f'renderFrame({t})'); pg.screenshot(path=f'/tmp/fx/st_{t}.jpg', type='jpeg', quality=90); print(t, round(time.time() - t0, 2))
         else:
             i, n, out = int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; os.makedirs(out, exist_ok=True)
             FPS=int(os.environ.get('FPS','15'));total = int(round(float(os.environ.get('TEND','53.53333333')) * FPS))
