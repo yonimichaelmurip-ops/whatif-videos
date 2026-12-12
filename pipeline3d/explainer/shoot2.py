@@ -20,6 +20,7 @@ try:
             fl=list(range(total * i // n, total * (i + 1) // n))
             if os.environ.get('RANGE'):
                 rr=[tuple(map(int,x.split('-'))) for x in os.environ['RANGE'].split(',')];fl=[f for f in fl if any(a<=f<=b for a,b in rr)]
+            fl=[f for f in fl if not os.path.exists(f'{out}/s{f:04d}.jpg')]
             for f in fl:
                 pg.evaluate(f'renderFrame({f/FPS})'); pg.screenshot(path=f'{out}/s{f:04d}.jpg', type='jpeg', quality=97)
         b.close()

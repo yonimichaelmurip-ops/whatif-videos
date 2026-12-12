@@ -7,7 +7,7 @@ TE=$(python3 -c "print($T0+3.5)");CUP=$(python3 -c "print(round($P+0.03,3))")
 SR=$(ffprobe -v error -select_streams a:0 -show_entries stream=sample_rate -of csv=p=0 $A);CHL=$(ffprobe -v error -select_streams a:0 -show_entries stream=channel_layout -of csv=p=0 $A)
 ffmpeg -y -loglevel error -i $A -filter_complex "[0:a]atrim=0:$P,asetpts=PTS-STARTPTS[a];[0:a]atrim=start=$P,asetpts=PTS-STARTPTS[b];anullsrc=r=$SR:cl=${CHL:-mono},atrim=0:3.5[s];[a][s][b]concat=n=3:v=0:a=1[o]" -map "[o]" -b:a 128k aud_${X}_ex.mp3
 echo "P=$P TE=$TE"
-if [ -z "$SKIPF" ]; then rm -rf frames_${X}_ex; mkdir -p frames_${X}_ex
+if [ -z "$SKIPF" ]; then mkdir -p frames_${X}_ex
 for i in 0 1 2 3; do SS=2 FPS=30 SCENE="scene_${X}_ex.html?timing=timing_$X.json&ep=$EP" TEND=$TE python3 shoot2.py part $i 4 frames_${X}_ex > xlog_${X}_$i.txt 2>&1 & done; wait; fi
 grep -h pageerror xlog_${X}_*.txt | head -3 || true
 if [ -z "$SKIPC" ]; then rm -rf char_${X}_ex char2_${X}_ex
