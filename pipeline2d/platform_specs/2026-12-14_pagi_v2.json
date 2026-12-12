@@ -1,0 +1,66 @@
+{
+ "character_t": 40,
+ "style": "v2",
+ "episode": 40,
+ "card_bg_t": 17.0,
+ "character_png": "/tmp/fx/char_14pagi/c0630.png",
+ "cover_png": "/tmp/fx/thumb_14pagi/thumb_instagram.jpg",
+ "segments": {
+  "yt": [
+   [
+    0,
+    42.7
+   ]
+  ],
+  "tt": [
+   [
+    0,
+    3.05
+   ],
+   [
+    20.8,
+    32.0
+   ],
+   [
+    36.5,
+    42.7
+   ]
+  ],
+  "ig": [
+   [
+    0,
+    6.6
+   ],
+   [
+    11.8,
+    20.8
+   ],
+   [
+    28.55,
+    42.7
+   ]
+  ]
+ },
+ "hook_tt": [
+  "MATAHARI",
+  "PADAM",
+  "8 MENIT"
+ ],
+ "hook_ig": [
+  "Matahari padam,",
+  "tapi kamu belum tahu"
+ ],
+ "next_ep": [
+  "Déjà vu =",
+  "mimpi yang terlupa?"
+ ],
+ "facts": [
+  "Cahaya terakhir matahari butuh\n8 menit 20 detik ke Bumi",
+  "Gravitasi juga merambat secepat\ncahaya: Bumi tetap mengorbit",
+  "Dalam seminggu di bawah 0 °C,\ntapi laut dalam tetap cair"
+ ],
+ "share_line": "Kirim ke teman yang suka sains",
+ "cover": [
+  "MATAHARI PADAM"
+ ]
+}

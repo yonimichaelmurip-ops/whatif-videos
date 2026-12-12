@@ -1,0 +1,70 @@
+{
+ "episode": 35,
+ "character_t": 40,
+ "style": "v2",
+ "card_bg_t": 16.5,
+ "character_png": "/tmp/fx/char_12siang/c0760.png",
+ "cover_png": "/tmp/fx/thumb_12siang/thumb_instagram.jpg",
+ "segments": {
+  "yt": [
+   [
+    0,
+    50.9
+   ]
+  ],
+  "tt": [
+   [
+    0,
+    7.6
+   ],
+   [
+    16.2,
+    18.1
+   ],
+   [
+    26.1,
+    31.45
+   ],
+   [
+    46.1,
+    50.9
+   ]
+  ],
+  "ig": [
+   [
+    0,
+    7.6
+   ],
+   [
+    8.9,
+    18.1
+   ],
+   [
+    36.6,
+    46.1
+   ]
+  ]
+ },
+ "hook_tt": [
+  "SINYAL 72 DETIK",
+  "DARI LUAR ANGKASA",
+  "LALU HILANG"
+ ],
+ "hook_ig": [
+  "Sinyal Wow 1977",
+  "pesan alien?"
+ ],
+ "next_ep": [
+  "Bulan kita ditukar",
+  "dengan bulan Jupiter?"
+ ],
+ "facts": [
+  "Agustus 1977: sinyal radio kuat\ndari arah Sagitarius, 72 detik",
+  "Frekuensinya dekat frekuensi\nhidrogen (±1420 MHz)",
+  "2024: diduga awan hidrogen menyala\noleh magnetar, belum terbukti"
+ ],
+ "share_line": "Kirim ke teman yang percaya alien",
+ "cover": [
+  "SINYAL WOW"
+ ]
+}

@@ -17,3 +17,8 @@ Contoh: 11 Des pagi (EP #31). Adegan di `scene.html` masih khusus topik ini.
 - Uncle Yons hanya di hook (0–3,4 dtk) dan CTA; frame karakter dari `charframes.py`, desain tidak diubah.
 - `thumbs.py`: thumbnail YouTube / TikTok / Instagram dari frame bersih.
 - Versi platform: `python3 ../pipeline2d/platforms.py master.mp4 ../pipeline2d/platform_specs/2026-12-11_pagi_v2.json out/`.
+
+## Gaya explainer (contoh 12 Des pagi, EP #34)
+- `scene_2026-12-12_pagi_explainer.html`: caption karaoke per kata (Montserrat 800), label HUD mono dengan garis penunjuk, satu kata aksen serif miring, grain halus, satu cahaya dominan; terang-gelap latar mengikuti suasana naskah (kamar malam gelap, adegan otak studio abu-biru).
+- Font di folder web: `Mont800.woff2`, `SerifI.woff2` (@fontsource montserrat / instrument-serif), `Mono.ttf` (JetBrains Mono).
+- Jeda kopi Uncle Yons 3,5 dtk di awal CTA: audio diberi jeda di 39,42 dtk, timing di `timing_2026-12-12_pagi_explainer.json`, frame karakter lewat `charframes_explainer.py`.

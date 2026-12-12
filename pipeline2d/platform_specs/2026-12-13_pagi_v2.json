@@ -1,0 +1,74 @@
+{
+ "character_t": 40,
+ "style": "v2",
+ "episode": 37,
+ "card_bg_t": 25.8,
+ "character_png": "/tmp/fx/char_13pagi/c0675.png",
+ "cover_png": "/tmp/fx/thumb_13pagi/thumb_instagram.jpg",
+ "segments": {
+  "yt": [
+   [
+    0,
+    46.3
+   ]
+  ],
+  "tt": [
+   [
+    0,
+    3.4
+   ],
+   [
+    21.0,
+    28.6
+   ],
+   [
+    31.4,
+    40.5
+   ],
+   [
+    43.3,
+    46.3
+   ]
+  ],
+  "ig": [
+   [
+    0,
+    3.4
+   ],
+   [
+    7.4,
+    12.2
+   ],
+   [
+    15.7,
+    20.6
+   ],
+   [
+    31.4,
+    46.3
+   ]
+  ]
+ },
+ "hook_tt": [
+  "LUBANG HITAM",
+  "LEWAT",
+  "DEKAT PLUTO"
+ ],
+ "hook_ig": [
+  "Lubang hitam lewat dekat Pluto?",
+  "Ini yang terjadi"
+ ],
+ "next_ep": [
+  "Dinosaurus terbesar",
+  "hilang jadi debu?"
+ ],
+ "facts": [
+  "Lubang hitam tidak bercahaya:\nkita baru sadar saat orbit kacau",
+  "Tarikannya bisa menyeret Pluto\ndan Neptunus, lalu melempar komet",
+  "Orbit Bumi bisa jadi lonjong:\npanas ekstrem dan dingin ekstrem"
+ ],
+ "share_line": "Kirim ke teman yang suka luar angkasa",
+ "cover": [
+  "LUBANG HITAM DEKAT PLUTO"
+ ]
+}

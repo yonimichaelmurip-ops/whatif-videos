@@ -13,11 +13,14 @@ try:
         pg.evaluate('document.fonts.ready')
         if mode == 'still':
             for t in sys.argv[2].split(','):
-                t0 = time.time(); pg.evaluate(f'renderFrame({t})'); pg.screenshot(path=f'/tmp/fx/st_{t}.jpg', type='jpeg', quality=90); print(t, round(time.time() - t0, 2))
+                t0 = time.time(); pg.evaluate('window.DBG=1');pg.evaluate(f'renderFrame({t})'); pg.screenshot(path=f'/tmp/fx/st_{t}.jpg', type='jpeg', quality=90); print(t, round(time.time() - t0, 2))
         else:
             i, n, out = int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; os.makedirs(out, exist_ok=True)
-            total = int(round(53.53333333 * 15))
-            for f in range(total * i // n, total * (i + 1) // n):
+            total = int(round(float(os.environ.get('TEND','53.53333333')) * 15))
+            fl=list(range(total * i // n, total * (i + 1) // n))
+            if os.environ.get('RANGE'):
+                rr=[tuple(map(int,x.split('-'))) for x in os.environ['RANGE'].split(',')];fl=[f for f in fl if any(a<=f<=b for a,b in rr)]
+            for f in fl:
                 pg.evaluate(f'renderFrame({f/15})'); pg.screenshot(path=f'{out}/s{f:04d}.jpg', type='jpeg', quality=92)
         b.close()
 finally:

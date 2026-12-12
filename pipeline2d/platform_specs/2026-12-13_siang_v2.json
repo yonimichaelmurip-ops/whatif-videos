@@ -1,0 +1,70 @@
+{
+ "character_t": 40,
+ "style": "v2",
+ "episode": 38,
+ "card_bg_t": 22.0,
+ "character_png": "/tmp/fx/char_13siang/c0720.png",
+ "cover_png": "/tmp/fx/thumb_13siang/thumb_instagram.jpg",
+ "segments": {
+  "yt": [
+   [
+    0,
+    51.1
+   ]
+  ],
+  "tt": [
+   [
+    0,
+    3.5
+   ],
+   [
+    14.55,
+    25.8
+   ],
+   [
+    35.0,
+    41.9
+   ],
+   [
+    46.6,
+    51.1
+   ]
+  ],
+  "ig": [
+   [
+    0,
+    7.4
+   ],
+   [
+    25.8,
+    33.0
+   ],
+   [
+    35.0,
+    51.1
+   ]
+  ]
+ },
+ "hook_tt": [
+  "DINOSAURUS",
+  "TERBESAR",
+  "HILANG"
+ ],
+ "hook_ig": [
+  "Dinosaurus terbesar",
+  "tinggal gambar & catatan"
+ ],
+ "next_ep": [
+  "Hujan meteor Geminid",
+  "100× lebih deras?"
+ ],
+ "facts": [
+  "1878: Edward Cope menggambar\nsatu tulang punggung raksasa",
+  "Tulangnya sangat rapuh\ndan sekarang hilang",
+  "2018: dihitung ulang,\npanjangnya ±30–35 meter"
+ ],
+ "share_line": "Kirim ke teman pecinta dinosaurus",
+ "cover": [
+  "DINOSAURUS YANG HILANG"
+ ]
+}
