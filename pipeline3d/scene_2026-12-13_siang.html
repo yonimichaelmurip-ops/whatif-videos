@@ -255,7 +255,7 @@ const chI=chain(is,camI,{bloom:0.4,aperture:0.0006,focus:3});
 SC=ds;
 // ================= captions & labels =================
 const words=[];TJ.chunks.forEach((txt,i)=>{const [a,b]=TJ.times[i];const toks=[];let key=false;
- for(const m of txt.matchAll(/\[|\]|[^\s\[\]]+/g)){if(m[0]==='[')key=true;else if(m[0]===']')key=false;else toks.push({w:m[0],k:key});}
+ for(const m of txt.matchAll(/\[|\]|[^\s\[\]]+/g)){if(m[0]==='[')key=true;else if(m[0]===']')key=false;else if(/^[,.?!:;]+$/.test(m[0])&&toks.length)toks[toks.length-1].w+=m[0];else toks.push({w:m[0],k:key});}
  const groups=[];let cur=[];for(const tk of toks){cur.push(tk);const n=cur.map(x=>x.w).join(' ').length;if(n>=11||/[,.?!]$/.test(tk.w)){groups.push(cur);cur=[];}}if(cur.length)groups.push(cur);
  const L=groups.map(g=>g.map(x=>x.w).join(' ').length+3),tot=L.reduce((s,x)=>s+x,0);let acc=a;groups.forEach((g,j)=>{const d=(b-a)*L[j]/tot;words.push({t0:acc,t1:acc+d,g});acc+=d;});});
 const capEl=document.getElementById('cap');
