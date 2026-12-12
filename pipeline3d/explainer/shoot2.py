@@ -6,7 +6,7 @@ srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '-d', '/
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-        pg = b.new_page(viewport={'width': 1080, 'height': 1920})
+        pg = b.new_page(viewport={'width': 1080, 'height': 1920}, device_scale_factor=int(os.environ.get('SS','2')))
         pg.on('console', lambda m: print('console:', m.text))
         pg.on('pageerror', lambda e: print('pageerror:', e))
         pg.goto(f'http://localhost:{PORT}/'+os.environ.get('SCENE','scene.html')+''); pg.wait_for_function('window.ready===true', timeout=120000)

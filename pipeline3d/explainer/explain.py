@@ -9,8 +9,10 @@ P=min(a for a,b in tj['times'] if a>=cta-0.05)-0.03
 h=ex[:ex.index('const NOISE0')].replace("url(Mono.ttf)","url(Mono.woff2)")
 h=h.replace('<svg id="ov" width="1080" height="1920" style="position:absolute;left:0;top:0"></svg>','<svg id="ov" width="1080" height="1920" style="position:absolute;left:0;top:0"></svg><svg id="hov" width="1080" height="1920" style="position:absolute;left:0;top:0"></svg>')
 assert 'id="hov"' in h
-h=h.replace("const c=new EffectComposer(R);","const c=new EffectComposer(R,new THREE.WebGLRenderTarget(W,H,{samples:4,type:THREE.HalfFloatType}));")
-assert 'samples:4' in h
+# locked quality (Yoni 12 Des): 2x supersampling via ?ss=2, grain 0.012
+h=h.replace("R.setSize(W,H,false);R.setPixelRatio(1);","const PR=+(new URLSearchParams(location.search).get('ss')||2);R.setPixelRatio(PR);R.setSize(W,H,false);")
+h=h.replace("const c=new EffectComposer(R);c.setPixelRatio(1);","const c=new EffectComposer(R);c.setPixelRatio(PR);")
+assert 'setPixelRatio(PR)' in h and 'c.setPixelRatio(PR)' in h
 h=h.replace("c+=(gn-0.5)*0.035","c+=(gn-0.5)*0.012")
 s=h+s[s.index('const NOISE0'):]
 # 2 captions+labels
