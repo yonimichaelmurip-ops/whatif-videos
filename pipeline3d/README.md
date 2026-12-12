@@ -22,3 +22,13 @@ Contoh: 11 Des pagi (EP #31). Adegan di `scene.html` masih khusus topik ini.
 - `scene_2026-12-12_pagi_explainer.html`: caption karaoke per kata (Montserrat 800), label HUD mono dengan garis penunjuk, satu kata aksen serif miring, grain halus, satu cahaya dominan; terang-gelap latar mengikuti suasana naskah (kamar malam gelap, adegan otak studio abu-biru).
 - Font di folder web: `Mont800.woff2`, `SerifI.woff2` (@fontsource montserrat / instrument-serif), `Mono.ttf` (JetBrains Mono).
 - Jeda kopi Uncle Yons 3,5 dtk di awal CTA: audio diberi jeda di 39,42 dtk, timing di `timing_2026-12-12_pagi_explainer.json`, frame karakter lewat `charframes_explainer.py`.
+
+## Pengaturan kualitas terkunci (Yoni, 12 Des 2026)
+Berlaku untuk semua upload berikutnya. Jangan diturunkan tanpa persetujuan Yoni.
+- Gaya: explainer (caption karaoke Montserrat 800, label HUD mono, satu kata aksen serif miring, jeda kopi Uncle Yons 3,5 dtk di awal CTA). Uncle Yons tidak berubah.
+- Supersampling 2x: scene dibuka dengan `?ss=2` (bawaan 2), Playwright `device_scale_factor=2`, frame 2160×3840 lalu diperkecil ke 1080×1920 (lanczos) saat composite.
+- 30 fps untuk adegan 3D (`FPS=30`), karakter 15 fps di-overlay.
+- Grain film 0,012 (dulu 0,035), flash dikurangi ke 45%.
+- Frame JPEG kualitas 97, tanpa denoise hqdn3d.
+- Encode master: x264 crf 19, maxrate 3M, preset slow, tune film. Potongan YT/TT/IG: `PLATFORM_CRF=21 PLATFORM_MAXRATE=3M`. Ukuran file kira-kira 7–20 MB (batas lama 3,8 MB dihapus karena membuat gambar pecah).
+- Alur: `pipeline3d/explainer/ex.sh <X> <tanggal> <slot> <EP>` (explain.py mengubah scene v2 ke gaya explainer; kata aksen di acc.json).

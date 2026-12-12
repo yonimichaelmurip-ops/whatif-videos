@@ -9,13 +9,15 @@ P=min(a for a,b in tj['times'] if a>=cta-0.05)-0.03
 h=ex[:ex.index('const NOISE0')].replace("url(Mono.ttf)","url(Mono.woff2)")
 h=h.replace('<svg id="ov" width="1080" height="1920" style="position:absolute;left:0;top:0"></svg>','<svg id="ov" width="1080" height="1920" style="position:absolute;left:0;top:0"></svg><svg id="hov" width="1080" height="1920" style="position:absolute;left:0;top:0"></svg>')
 assert 'id="hov"' in h
-h=h.replace("const c=new EffectComposer(R);","const c=new EffectComposer(R,new THREE.WebGLRenderTarget(W,H,{samples:4,type:THREE.HalfFloatType}));")
-assert 'samples:4' in h
+# locked quality (Yoni 12 Des): 2x supersampling via ?ss=2, grain 0.012
+h=h.replace("R.setSize(W,H,false);R.setPixelRatio(1);","const PR=+(new URLSearchParams(location.search).get('ss')||2);R.setPixelRatio(PR);R.setSize(W,H,false);")
+h=h.replace("const c=new EffectComposer(R);c.setPixelRatio(1);","const c=new EffectComposer(R);c.setPixelRatio(PR);")
+assert 'setPixelRatio(PR)' in h and 'c.setPixelRatio(PR)' in h
 h=h.replace("c+=(gn-0.5)*0.035","c+=(gn-0.5)*0.012")
 s=h+s[s.index('const NOISE0'):]
 # 2 captions+labels
 a=ex.index('// ================= captions & labels');b=ex.index("document.getElementById('ov').innerHTML=svg;}",a)+len("document.getElementById('ov').innerHTML=svg;}")
-cl=ex[a:b].replace("document.getElementById('ov').innerHTML=svg;}","document.getElementById('hov').innerHTML=svg;}")
+cl=ex[a:b].replace("else toks.push({w:m[0],k:key});","else if(/^[,.?!:;]+$/.test(m[0])&&toks.length)toks[toks.length-1].w+=m[0];else toks.push({w:m[0],k:key});").replace("document.getElementById('ov').innerHTML=svg;}","document.getElementById('hov').innerHTML=svg;}")
 legacy="""  if(l.b===undefined&&l.kind===undefined&&l.lx===undefined){const m=/<span[^>]*>([AB])<\\/span>/.exec(l.t);
    if(m)return `<div class="ch" style="top:${l.y-30}px;opacity:${a}"><i>${m[1]}</i>${l.t.replace(m[0],'')}</div>`;
    return `<div class="hud" style="left:${l.x}px;top:${l.y}px;opacity:${a};transform:translate(-50%,-50%);text-align:center"><div class="b" style="margin:0;${l.c?'color:#F2D9A6':''}">${l.t}</div></div>`;}
