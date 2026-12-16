@@ -32,3 +32,13 @@ Berlaku untuk semua upload berikutnya. Jangan diturunkan tanpa persetujuan Yoni.
 - Frame JPEG kualitas 97, tanpa denoise hqdn3d.
 - Encode master: x264 crf 19, maxrate 3M, preset slow, tune film. Potongan YT/TT/IG: `PLATFORM_CRF=21 PLATFORM_MAXRATE=3M`. Ukuran file kira-kira 7–20 MB (batas lama 3,8 MB dihapus karena membuat gambar pecah).
 - Alur: `pipeline3d/explainer/ex.sh <X> <tanggal> <slot> <EP>` (explain.py mengubah scene v2 ke gaya explainer; kata aksen di acc.json).
+
+## Gaya baku semua video WHAT IF! (Yoni, 16 Des 2026)
+Semua video memakai gaya 16 Des siang (EP #47, `scene_2026-12-16_siang.html`): tata letak explainer + adegan 3D khusus per naskah dengan tekstur HD
+(tekstur kanvas 4K + bump map, logam PBR dengan pantulan lingkungan, objek realistis), supersampling 2x 30 fps, caption karaoke sinkron per kata,
+dan momen kopi Uncle Yons tanpa jeda suara (menyatu dengan adegan, bayangan lembut). Uncle Yons tidak diubah.
+
+## Sinkron audio per kata (16 Des siang, EP #47)
+- `sync/wordalign.py <audio> <teks> <out.json>`: waktu tiap kata dari jeda audio asli (akhir kalimat dan koma dicocokkan ke jeda, lalu dibagi per suku kata). Caption karaoke memakai waktu kata ini (`groups` di timing json), jadi kata menyala tepat saat diucapkan.
+- `sync/mktiming.py`: membuat `timing_*.json` (groups, sec_start, T_END) dari hasil wordalign.
+- Yoni 16 Des: momen kopi Uncle Yons TANPA jeda suara. Narasi jalan terus; Uncle Yons masuk ~3,6 dtk sebelum CTA dan minum kopi sambil narasi (mulut diam = voice-over), lalu bicara di CTA. Ada bayangan lembut di belakang karakter agar menyatu dengan adegan. CUP0 = awal CTA - 3,6; charmask t_in = CUP0 - 0,35.
