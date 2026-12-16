@@ -320,7 +320,7 @@ function seismo(t,t0,t1,y0,label,clock){const u=clamp((t-t0)/(t1-t0));const N=26
  return s+'</g>';}
 const ACC=(t,w,a0,a1,y=700)=>{if(t>=a0&&t<a1)labs.push({kind:'acc',x:540,y,t:w,a:fin(t,a0,a1,0.35)});};
 let labs=[];
-window.renderFrame=function(t){let svg='';labs=[];let capY=1440;const yonsOn=t<S[1]-0.2||t>=CTA+0.2;if(yonsOn)capY=930;
+window.renderFrame=function(t){let svg='';labs=[];let capY=1440;const yonsOn=t<S[1]-0.2||t>=40.45;if(yonsOn)capY=930;
  const L=(x,y,txt,a,o={})=>labs.push(Object.assign({x,y,t:txt,a},o));let flash=0,zb=0,ch,fcol=[1,1,1];
  const mode=t<S[1]?'hook':t<18.4?'surf':t<S[2]?'ring':t<S[3]?'hollow':t<31.62?'rock':t<S[4]?'gong':t<CTA?'core':'cta';
  if(mode==='hook'||mode==='ring'||mode==='hollow'||mode==='core'||mode==='cta'){ch=chM;
@@ -350,12 +350,12 @@ window.renderFrame=function(t){let svg='';labs=[];let capY=1440;const yonsOn=t<S
    const cp=proj(core.getWorldPosition(V3()),camM);
    if(t>=33.3&&t<35.5)L(540,330,'BUKTI TERKUAT',fin(t,33.35,35.6),{c:1});
    if(t>=35.6&&t<38.4)L(540,330,'STUDI 2023 · NATURE',fin(t,35.65,38.4));
-   if(t>=37.5&&t<42.3)L(170,cp.y+170,'inti dalam',fin(t,37.6,42.3),{b:'PADAT ±258 KM',lx:cp.x,ly:cp.y,c:'#FFD54A'});
+   if(t>=37.5&&t<40.45)L(170,cp.y+170,'inti dalam',fin(t,37.6,40.45),{b:'PADAT ±258 KM',lx:cp.x,ly:cp.y,c:'#FFD54A'});
    if(t>=39.4&&t<42.3)L(540,330,'kepadatan ≈ BESI',fin(t,39.45,42.3));
    if(t>=40.6&&t<42.35)L(540,440,'TIDAK KOSONG ✓',fin(t,40.7,42.35),{c:1});
    quakes.forEach((q,i)=>{q.position.copy(qPos[i]);const on=t>=42.4?(Math.sin(t*9+i*2.1)*0.5+0.5)*sm((t-42.45-i*0.18)/0.25):0;q.material.opacity=on;q.scale.setScalar(0.1+0.12*on);});
    if(t>=42.4){const qp=proj(cut.localToWorld(qPos[0].clone()),camM);L(qp.x+60,qp.y-150,'gempa dangkal',sm((t-42.45)/0.3),{b:'MASIH ???',lx:qp.x,ly:qp.y,c:'#ff9a7a'});}
-   ACC(t,'misteri…',43.55,44.4,1200);
+   ACC(t,'misteri…',43.55,44.4,720);
    flash=t<S[4]+0.3?0.5*(1-(t-S[4])/0.3):0;}
   if(mode==='cta'){const u=sm((t-CTA)/(T_END-CTA));camM.position.set(0,0.2,lerp(7.6,7.0,u));camM.lookAt(0,-0.55,0);moon.rotation.y=1.2+t*0.03;
    if(t>=CTA+0.3){L(540,470,'<span style="background:#FFD54A;color:#111;border-radius:14px;padding:2px 18px;margin-right:14px">A</span>bulan padat 🌕',sm((t-44.45)/0.4),{s:60});
@@ -401,6 +401,6 @@ window.renderFrame=function(t){let svg='';labs=[];let capY=1440;const yonsOn=t<S
  document.getElementById('ov').innerHTML=svg;
  ch.fx.gt.value=t;ch.fx.flash.value=(Math.min(flash,0.6))*0.45;ch.fx.fcol.value.set(...fcol);ch.fx.zb.value=zb;ch.fx.fade.value=t>T_END-0.5?sm((t-(T_END-0.5))/0.45):0;
  caption(t,capY);labels(labs);ch.render();return true;};
-{const RF0=window.renderFrame;const P=44.382,DP=1.6;window.renderFrame=function(t){const tt=t<P?t:(t<P+DP?P+(t-P)*0.06:t-DP);const r=RF0(tt);if(t>=P&&t<P+DP)capEl.innerHTML='';return r;};}
+{const RF0=window.renderFrame;const P=9999,DP=0;window.renderFrame=function(t){const tt=t<P?t:(t<P+DP?P+(t-P)*0.06:t-DP);const r=RF0(tt);if(t>=P&&t<P+DP)capEl.innerHTML='';return r;};}
 if(location.hash=='#clean'){for(const id of ['cap','labels','ov','hov','tag'])document.getElementById(id).style.visibility='hidden';}window.ready=true;
 </script></body></html>

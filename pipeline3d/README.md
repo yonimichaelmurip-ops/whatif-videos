@@ -36,4 +36,4 @@ Berlaku untuk semua upload berikutnya. Jangan diturunkan tanpa persetujuan Yoni.
 ## Sinkron audio per kata (16 Des siang, EP #47)
 - `sync/wordalign.py <audio> <teks> <out.json>`: waktu tiap kata dari jeda audio asli (akhir kalimat dan koma dicocokkan ke jeda, lalu dibagi per suku kata). Caption karaoke memakai waktu kata ini (`groups` di timing json), jadi kata menyala tepat saat diucapkan.
 - `sync/mktiming.py`: membuat `timing_*.json` (groups, sec_start, T_END) dari hasil wordalign.
-- Jeda kopi Uncle Yons dipendekkan ke 1,6 dtk (dulu 3,5 dtk audio kosong); gerakan kopi Uncle Yons tidak diubah, hanya diputar lebih cepat saat jeda.
+- Yoni 16 Des: momen kopi Uncle Yons TANPA jeda suara. Narasi jalan terus; Uncle Yons masuk ~3,6 dtk sebelum CTA dan minum kopi sambil narasi (mulut diam = voice-over), lalu bicara di CTA. Ada bayangan lembut di belakang karakter agar menyatu dengan adegan. CUP0 = awal CTA - 3,6; charmask t_in = CUP0 - 0,35.
