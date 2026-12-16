@@ -32,3 +32,8 @@ Berlaku untuk semua upload berikutnya. Jangan diturunkan tanpa persetujuan Yoni.
 - Frame JPEG kualitas 97, tanpa denoise hqdn3d.
 - Encode master: x264 crf 19, maxrate 3M, preset slow, tune film. Potongan YT/TT/IG: `PLATFORM_CRF=21 PLATFORM_MAXRATE=3M`. Ukuran file kira-kira 7–20 MB (batas lama 3,8 MB dihapus karena membuat gambar pecah).
 - Alur: `pipeline3d/explainer/ex.sh <X> <tanggal> <slot> <EP>` (explain.py mengubah scene v2 ke gaya explainer; kata aksen di acc.json).
+
+## Sinkron audio per kata (16 Des siang, EP #47)
+- `sync/wordalign.py <audio> <teks> <out.json>`: waktu tiap kata dari jeda audio asli (akhir kalimat dan koma dicocokkan ke jeda, lalu dibagi per suku kata). Caption karaoke memakai waktu kata ini (`groups` di timing json), jadi kata menyala tepat saat diucapkan.
+- `sync/mktiming.py`: membuat `timing_*.json` (groups, sec_start, T_END) dari hasil wordalign.
+- Jeda kopi Uncle Yons dipendekkan ke 1,6 dtk (dulu 3,5 dtk audio kosong); gerakan kopi Uncle Yons tidak diubah, hanya diputar lebih cepat saat jeda.
