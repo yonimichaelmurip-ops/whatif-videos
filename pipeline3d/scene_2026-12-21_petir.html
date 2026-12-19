@@ -318,7 +318,7 @@ window.renderFrame=function(t){let svg='';labs=[];let capY=1440;const yonsOn=t<S
   TEN.forEach((o,i)=>{o.p.userData.P.update(t+i*0.37);const on=sm((t-tSem+0.1-i*0.05)/0.5);const bad=i===6;o.ring.material.opacity=on*(bad?0.8:0.9);o.ring.scale.setScalar(1+0.06*Math.sin(t*4+i));o.sp.intensity=on*(bad?60:90);});
   L(540,230,'TERSAMBAR PETIR',fin(t,T0+0.05,tSem-0.1),{c:1});L(540,320,'apa pasti tewas?',fin(t,T0+0.5,tSem-0.1));
   if(t>=tSem-0.15){L(540,230,'9 DARI 10',fin(t,tSem-0.1,T1+0.1),{c:1});L(540,320,'selamat',fin(t,tSel-0.2,T1+0.1),{c:'#7CF2A2'});
-   const bp=proj(TEN[6].p.position.clone().add(V3(0,2.0,0)),camT);L(clamp(bp.x+40,60,760),bp.y-200,'± 1 dari 10',fin(t,tSel,T1+0.1),{b:'TIDAK SELAMAT',lx:bp.x,ly:bp.y,c:'#FF9A8B'});}
+   const bp=proj(TEN[6].p.position.clone().add(V3(0,2.0,0)),camT);L(clamp(bp.x+40,60,700),Math.max(bp.y-200,470),'± 1 dari 10',fin(t,tSel,T1+0.1),{b:'TIDAK SELAMAT',lx:bp.x,ly:bp.y,c:'#FF9A8B'});}
  } else if(mode==='skin'){ch=chK;const T0=S[3],T1=S[4];const u=sm((t-T0)/(T1-T0));
   camK.position.set(lerp(-1.2,1.0,u),lerp(-0.6,0.4,u),lerp(15,12.5,u));camK.lookAt(0,lerp(-0.4,0.3,u),0);chK.bok.uniforms.focus.value=camK.position.distanceTo(V3(0,0,2.2));
   const cur=t>=tMeng-0.3&&t<tPola+0.6?1:0;const prog=t<tMeng-0.3?0:eo((t-tMeng+0.3)/(tPola+0.6-tMeng+0.3));LMAT.uniforms.prog.value=prog*1.0;LMAT.uniforms.cur.value=cur*(t<tPola+0.3?1:sm((tPola+0.6-t)/0.3));
