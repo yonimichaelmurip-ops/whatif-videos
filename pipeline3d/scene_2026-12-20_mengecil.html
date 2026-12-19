@@ -214,7 +214,7 @@ const ANT2=ant();ANT2.scale.setScalar(0.006);ANT2.position.set(0.05,0,-0.09);ANT
 const COIN=coin();COIN.scale.setScalar(0.012);COIN.position.set(0.022,0.00045,-0.034);COIN.rotation.set(0,0.4,0);WG.add(COIN);
 const PEN=pencil();PEN.scale.setScalar(0.0036);PEN.position.set(-0.02,0.0036,-0.075);PEN.rotation.y=0.35;WG.add(PEN);
 // rice grains (food)
-const RICE=[];{const rm=new THREE.MeshPhysicalMaterial({color:0xf6f2ea,roughness:0.35,transmission:0.0,sheen:1,clearcoat:0.6});for(let i=0;i<7;i++){const r=new THREE.Mesh(new THREE.CapsuleGeometry(0.0011,0.0032,8,16),rm);r.rotation.set(Math.PI/2,rnd()*3,0);r.position.set(0.006+rnd()*0.01,0.0011,-0.004-rnd()*0.008);shadowAll(r);WG.add(r);RICE.push(r);}}
+const RICE=[];{const rm=new THREE.MeshPhysicalMaterial({color:0xcfc6b6,roughness:0.55,clearcoat:0.3,clearcoatRoughness:0.4,bumpMap:noiseTex([1,1]),bumpScale:0.4});for(let i=0;i<7;i++){const r=new THREE.Mesh(new THREE.CapsuleGeometry(0.0008,0.004,8,16),rm);r.rotation.set(Math.PI/2,rnd()*3,0);r.position.set(0.006+rnd()*0.01,0.0011,-0.004-rnd()*0.008);shadowAll(r);WG.add(r);RICE.push(r);}}
 const ME=person('michelle','stand');ds.add(ME);
 // heat particles leaving the body
 const HEAT=(()=>{const N=500,P=new Float32Array(N*3),C=new Float32Array(N*3);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));
@@ -336,7 +336,7 @@ window.renderFrame=function(t){let svg='';labs=[];let capY=1440;const yonsOn=t<S
    flash=t<0.3?0.5*(1-t/0.3):0;
   } else if(t<S[2]){// HEAT
    setWorld(K);const T0=S[1],T1=S[2];const u=sm((t-T0)/(T1-T0));const food=sm((t-tMakan+0.3)/1.2);
-   const ang=lerp(0.35,-0.25,u),dist=lerp(4.2,3.4,u);const tgt=V3(lerp(0,1.3,food),lerp(0.95,0.55,food),lerp(0,-1.0,food));
+   const ang=lerp(0.35,-0.25,u)+food*0.35,dist=lerp(4.2,3.4,u)+food*3.8;const tgt=V3(lerp(0,0.8,food),lerp(0.95,0.75,food),lerp(0,-0.6,food));
    camD.position.set(tgt.x+Math.sin(ang)*dist,lerp(1.25,0.95,u),tgt.z+Math.cos(ang)*dist);camD.lookAt(tgt);
    ANT.position.set(-0.009,0,-0.009);antWalk(ANT,t,0.3);
    const sh=t>tGig?0.012*Math.sin(t*55)*(1-food*0.5):0;ME.rotation.z=sh;ME.position.x=sh*2;
@@ -345,7 +345,7 @@ window.renderFrame=function(t){let svg='';labs=[];let capY=1440;const yonsOn=t<S
    L(540,230,'PANAS TUBUH KABUR',fin(t,tKeh-0.2,tMakan),{c:1});L(540,320,'luas kulit ÷ volume  ×170',fin(t,tKeh+0.3,tMakan));
    if(t>=tGig-0.1&&t<tMakan){const mp=proj(V3(0,1.5,0),camD);L(clamp(mp.x+90,60,720),mp.y-170,'suhu tubuh',fin(t,tGig,tMakan),{b:'TERUS TURUN',lx:mp.x,ly:mp.y,c:'#9fd8ff'});}
    if(t>=tMakan-0.2){L(540,230,'HARUS MAKAN TERUS',fin(t,tMakan-0.15,T1+0.1),{c:1});const rp=proj(RICE[2].getWorldPosition(new THREE.Vector3()),camD);
-    L(clamp(rp.x-120,60,700),rp.y-260,'sebutir nasi',fin(t,tMakan+0.2,T1+0.1),{b:'= PORSI BESAR',lx:rp.x,ly:rp.y,c:'#F2D9A6'});
+    L(clamp(rp.x-120,60,520),rp.y-260,'sebutir nasi',fin(t,tMakan+0.2,T1+0.1),{b:'= PORSI BESAR',lx:rp.x,ly:rp.y,c:'#F2D9A6'});
     if(t>=tCec-0.2)L(540,320,'seperti cecurut',fin(t,tCec-0.15,T1+0.1));}
    flash=t<T0+0.3?0.5*(1-(t-T0)/0.3):0;
   } else {// CTA + teaser
