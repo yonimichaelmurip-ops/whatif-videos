@@ -1,7 +1,7 @@
 # word-level alignment: sentence ends -> pauses (rate-consistency DP), then commas inside, then syllable-proportional speech time
 import sys,re,json,subprocess,math
 audio,txtf,out=sys.argv[1],sys.argv[2],sys.argv[3]
-SPOK={'1969':'seribu sembilan ratus enam puluh sembilan','2023':'dua ribu dua puluh tiga','2017':'dua ribu tujuh belas','Doomsday':'dumsdei','Avengers:':'avenjers','12':'dua belas','NASA':'nasa','WHAT':'wat','IF!':'if'}
+SPOK={'1969':'seribu sembilan ratus enam puluh sembilan','2023':'dua ribu dua puluh tiga','2017':'dua ribu tujuh belas','Doomsday':'dumsdei','Avengers:':'avenjers','12':'dua belas','NASA':'nasa','WHAT':'wat','IF!':'if','Ant-Man':'enmen','Doomsday:':'dumsdei','Lichtenberg':'lihtenberg','Thor':'tor'}
 def syl(w):
     w0=re.sub(r'[^\w!]','',w); s=SPOK.get(w0) or SPOK.get(w) or w0
     return max(1,len(re.findall(r'(ai|au|oi|[aiueoé])',s.lower())))
