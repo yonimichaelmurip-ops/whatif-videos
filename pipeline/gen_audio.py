@@ -23,7 +23,7 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'narasi', '*.json'))):
     tgl = os.path.basename(f)[:10]
     if tgl < today: continue
     data = json.load(open(f, encoding='utf-8'))
-    for slot in ('pagi', 'siang', 'malam', 'teaser'):
+    for slot in ('pagi', 'siang', 'malam', 'teaser', 'lengkap'):
         text = (data.get(slot) or '').strip()
         if not text: continue
         h = hashlib.sha256(text.encode()).hexdigest()
