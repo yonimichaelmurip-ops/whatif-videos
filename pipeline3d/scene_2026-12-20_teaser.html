@@ -152,7 +152,7 @@ function noiseTex(rep,base=128,amp=90,n=140000,col=false){const t=ctex(2048,2048
 function smoothstepJ(a,b,x){const u=clamp((x-a)/(b-a));return u*u*(3-2*u);}
 
 // ===== Teaser 20 Des: satu orang memegang kendali penuh atas hukum fisika =====
-await loadReal(['soldier','earth']);ASSET.eDay=await loadT('assets/earth_atmos_4096.jpg');ASSET.eCloud=await loadT('assets/earth_clouds_2048.png');
+await loadReal(['earth']);ASSET.eDay=await loadT('assets/earth_atmos_4096.jpg');ASSET.eCloud=await loadT('assets/earth_clouds_2048.png');
 document.getElementById('tag').innerHTML='◎ WHAT IF! · TEASER';
 // ================= CONTROL ROOM IN ORBIT (hook, list, CTA) =================
 const cs=new THREE.Scene();cs.background=new THREE.Color(0x02040a);const camC=new THREE.PerspectiveCamera(34,W/H,0.1,4000);cs.environment=ENV;
@@ -170,7 +170,77 @@ const PLAT=new THREE.Group();{const top=new THREE.Mesh(new THREE.CylinderGeometr
  const edge=new THREE.Mesh(new THREE.TorusGeometry(3.05,0.035,8,6),new THREE.MeshBasicMaterial({color:0x9fd0ff}));edge.rotation.x=Math.PI/2;edge.rotation.z=Math.PI/6;edge.position.y=0.01;PLAT.add(edge);PLAT.userData.edge=edge;
  const core=glowSpr(glowTex(120,180,255),3.2);core.position.y=-2.8;PLAT.add(core);PLAT.userData.core=core;shadowAll(PLAT);}
 cs.add(PLAT);
-const LORD=realPerson('soldier','idle');LORD.position.set(0,0,0);LORD.rotation.y=Math.PI-0.35;cs.add(LORD);
+// ===== Pengendali: karakter jubah hijau bertudung, topeng perak, ornamen emas (desain dari Yoni, 20 Des) =====
+function hoodedLord(){const G=new THREE.Group();let s2=4242;const rr=()=>{s2=(s2*16807)%2147483647;return (s2-1)/2147483646;};
+ const fab=(base,dark,rep)=>ctex(1024,1024,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);
+  for(let i=0;i<90000;i++){const v=rr()>0.5;g.fillStyle=v?'rgba(255,255,230,0.035)':'rgba(0,0,0,0.05)';g.fillRect(rr()*w,rr()*h,1+rr()*2,1);}   // weave
+  for(let y=0;y<h;y+=3){g.fillStyle=`rgba(0,0,0,${0.03+rr()*0.03})`;g.fillRect(0,y,w,1);}
+  for(let i=0;i<260;i++){g.fillStyle=`rgba(${dark},${0.05+rr()*0.1})`;g.beginPath();g.ellipse(rr()*w,h*(0.4+rr()*0.6),20+rr()*90,10+rr()*50,rr()*3,0,7);g.fill();}   // grime toward the hem
+  const gr=g.createLinearGradient(0,h*0.6,0,h);gr.addColorStop(0,'rgba(40,30,15,0)');gr.addColorStop(1,'rgba(40,30,15,0.55)');g.fillStyle=gr;g.fillRect(0,0,w,h);},rep);
+ const fabB=noiseTex([3,3],128,70,120000);
+ const GREEN=new THREE.MeshPhysicalMaterial({color:0xc3d0b6,envMapIntensity:0.35,map:fab('#34452c','30,25,12',[2,1]),bumpMap:fabB,bumpScale:0.8,roughness:0.92,sheen:0.25,sheenColor:new THREE.Color(0x4d6a40),side:THREE.DoubleSide});
+ const GREEN2=new THREE.MeshPhysicalMaterial({color:0xb0bca4,envMapIntensity:0.35,map:fab('#2c3a26','20,18,10',[1,1]),bumpMap:fabB,bumpScale:0.6,roughness:0.9,sheen:0.2,sheenColor:new THREE.Color(0x4d6a40),side:THREE.DoubleSide});
+ const LEATH=new THREE.MeshStandardMaterial({color:0xffffff,map:fab('#3a2a1e','10,6,2',[2,2]),bumpMap:noiseTex([2,2],128,90,100000),bumpScale:1.2,roughness:0.7});
+ const DLEATH=new THREE.MeshStandardMaterial({color:0x2a211b,bumpMap:fabB,bumpScale:0.6,roughness:0.75});
+ const goldT=ctex(512,512,(g,w,h)=>{g.fillStyle='#c9a24e';g.fillRect(0,0,w,h);g.strokeStyle='rgba(70,45,10,0.75)';g.lineWidth=5;for(let x=0;x<w;x+=32){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}
+  g.strokeStyle='rgba(255,230,150,0.5)';g.lineWidth=2;for(let x=8;x<w;x+=32){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke();}},[4,1]);
+ const GOLD=new THREE.MeshPhysicalMaterial({color:0xe8cf8a,map:goldT,metalness:1,roughness:0.32,clearcoat:0.3,envMapIntensity:1.3});
+ const trimT=ctex(128,1024,(g,w,h)=>{g.fillStyle='#3a2a12';g.fillRect(0,0,w,h);g.strokeStyle='#d7a64a';g.lineWidth=6;g.strokeRect(10,-10,w-20,h+20);g.lineWidth=5;
+  for(let y=30;y<h;y+=64){g.beginPath();g.moveTo(w/2,y);g.bezierCurveTo(w-18,y+10,w-18,y+40,w/2,y+32);g.bezierCurveTo(18,y+24,18,y+54,w/2,y+64);g.stroke();}},[1,2]);
+ const TRIM=new THREE.MeshStandardMaterial({map:trimT,metalness:0.6,roughness:0.45});
+ const maskT=ctex(1024,1024,(g,w,h)=>{const gr=g.createRadialGradient(w*0.5,h*0.4,40,w*0.5,h*0.5,w*0.6);gr.addColorStop(0,'#e6e6e2');gr.addColorStop(1,'#8e8f8f');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  for(let i=0;i<4000;i++){g.fillStyle=`rgba(40,40,40,${rr()*0.08})`;g.fillRect(rr()*w,rr()*h,2+rr()*6,1);}
+  g.fillStyle='#050505';for(const sx of [-1,1]){g.beginPath();g.moveTo(w/2+sx*40,h*0.43);g.quadraticCurveTo(w/2+sx*150,h*0.36,w/2+sx*210,h*0.42);g.quadraticCurveTo(w/2+sx*150,h*0.52,w/2+sx*55,h*0.5);g.closePath();g.fill();}
+  g.strokeStyle='rgba(20,20,20,0.85)';g.lineWidth=7;g.beginPath();g.moveTo(w/2,h*0.18);g.lineTo(w/2,h*0.62);g.stroke();
+  for(let i=0;i<7;i++){const x=w/2-120+i*40;g.beginPath();g.moveTo(x,h*0.7);g.lineTo(x+(i-3)*4,h*0.86);g.stroke();}
+  g.lineWidth=4;g.beginPath();g.moveTo(w/2-150,h*0.68);g.quadraticCurveTo(w/2,h*0.64,w/2+150,h*0.68);g.stroke();
+  g.strokeStyle='rgba(30,30,30,0.6)';g.lineWidth=3;for(const sx of [-1,1]){g.beginPath();g.moveTo(w/2+sx*230,h*0.3);g.lineTo(w/2+sx*120,h*0.62);g.lineTo(w/2+sx*150,h*0.9);g.stroke();}});
+ const MASK=new THREE.MeshPhysicalMaterial({map:maskT,bumpMap:maskT,bumpScale:-1.5,color:0xb8b8b4,metalness:0.8,roughness:0.34,clearcoat:0.4,envMapIntensity:0.9});
+ const add=(geo,mat,x,y,z,o={})=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(o.r)m.rotation.set(...o.r);if(o.s)m.scale.set(...o.s);m.castShadow=m.receiveShadow=true;(o.p||G).add(m);return m;};
+ // boots + trousers
+ for(const sx of [-1,1]){add(new THREE.CylinderGeometry(0.075,0.085,0.42,20),LEATH,sx*0.12,0.25,0.0);add(new THREE.BoxGeometry(0.15,0.09,0.27,2,1,2),LEATH,sx*0.12,0.045,0.05);
+  add(new THREE.TorusGeometry(0.082,0.012,6,24),DLEATH,sx*0.12,0.36,0,{r:[Math.PI/2,0,0]});add(new THREE.CylinderGeometry(0.08,0.075,0.5,16),GREEN2,sx*0.12,0.68,0);}
+ // torso (dark leather jerkin) + belt
+ add(new THREE.CapsuleGeometry(0.2,0.42,8,24),GREEN2,0,1.28,0,{s:[1,1,0.72]});
+ add(new THREE.TorusGeometry(0.205,0.035,10,48),LEATH,0,1.0,0,{r:[Math.PI/2,0,0],s:[1,0.75,1]});add(new THREE.TorusGeometry(0.2,0.022,8,48),LEATH,0,0.95,0.005,{r:[Math.PI/2-0.15,0,0],s:[1,0.75,1]});
+ // inner tunic: flared skirt + front tabard panel with gold trims
+ {const pts=[];for(let i=0;i<=12;i++){const y=1.02-i*0.06;pts.push(new THREE.Vector2(0.2+i*0.016+(i>9?0.01:0),y));}const geo=new THREE.LatheGeometry(pts,64);const p=geo.attributes.position;
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=p.getY(i);const a=Math.atan2(z,x);const k=1+0.05*Math.sin(a*9)*(1.02-y);p.setX(i,x*k);p.setZ(i,z*k*0.85);if(y<0.36)p.setY(i,y+0.04*Math.sin(a*13)+(rr()-0.5)*0.03);}geo.computeVertexNormals();add(geo,GREEN2,0,0,0);}
+ add(new THREE.PlaneGeometry(0.24,0.66,4,8),GREEN,0,0.72,0.215,{r:[-0.06,0,0]});
+ for(const sx of [-1,1]){add(new THREE.BoxGeometry(0.035,0.66,0.012),TRIM,sx*0.105,0.72,0.225,{r:[-0.06,0,0]});add(new THREE.BoxGeometry(0.03,0.75,0.012),TRIM,sx*0.15,1.32,0.15,{r:[-0.2,0,sx*0.05]});}
+ // cloak: open-front cylinder flaring from shoulders to the floor, folds + torn hem
+ {const pts=[];for(let i=0;i<=24;i++){const u=i/24;pts.push(new THREE.Vector2(0.27+u*0.33+Math.pow(u,3)*0.05,1.6-u*1.5));}
+  const geo=new THREE.LatheGeometry(pts,120,Math.PI*0.14,Math.PI*1.72);const p=geo.attributes.position;
+  for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i),y=p.getY(i);const a=Math.atan2(z,x);const u=(1.6-y)/1.5;const fold=1+u*(0.06*Math.sin(a*11+1.3)+0.035*Math.sin(a*23));
+   x*=fold;z*=fold*0.86;if(u>0.9){y+=-(rr()*0.09)*((u-0.9)/0.1)+0.05*Math.sin(a*17);}p.setXYZ(i,x,y,z);}
+  geo.computeVertexNormals();const m=add(geo,GREEN,0,0,-0.02);G.userData.cloak=m;}
+ // shoulder mantle (capelet) and hood
+ {const geo=new THREE.SphereGeometry(0.34,64,32,Math.PI*0.5+0.55,Math.PI*2-1.1,Math.PI*0.32,Math.PI*0.3);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i));p.setY(i,p.getY(i)+0.03*Math.sin(a*9)+(p.getY(i)<-0.05?(rr()-0.5)*0.03:0));}geo.computeVertexNormals();
+  add(geo,GREEN,0,1.62,0,{s:[1.12,1.1,0.82]});}
+ {const geo=new THREE.SphereGeometry(0.17,64,48,-Math.PI*0.2,Math.PI*1.4,0,Math.PI*0.78);const p=geo.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i);if(y>0.1){p.setY(i,y+(y-0.1)*0.9);p.setZ(i,p.getZ(i)-(y-0.1)*0.6);}}geo.computeVertexNormals();
+  const hood=add(geo,GREEN,0,1.86,-0.01,{r:[0,Math.PI,0],s:[1.15,1.15,1.15]});
+  add(new THREE.SphereGeometry(0.12,32,32),new THREE.MeshStandardMaterial({color:0x060606,roughness:1}),0,1.85,-0.04,{s:[0.95,1.05,0.95]});   // shadowed head inside the hood
+  // face mask (silver, eye cut-outs, grille)
+  const mg=new THREE.SphereGeometry(0.13,64,48,Math.PI*0.08,Math.PI*0.84,Math.PI*0.18,Math.PI*0.66);add(mg,MASK,0,1.84,0.0,{r:[0,0,0],s:[0.95,1.15,1.0]});
+  }   // scarf wrapping the chin
+ // gold collar: stacked arcs on the chest
+ for(let k=0;k<6;k++){const r=0.1+k*0.03;add(new THREE.TorusGeometry(r,0.016,10,64,Math.PI),GOLD,0,1.66,0.05+k*0.006,{r:[-0.55,0,Math.PI],s:[1.25,1,1]});}
+ // shoulder pauldrons: layered gold shells
+ for(const sx of [-1,1]){for(let k=0;k<4;k++){add(new THREE.SphereGeometry(0.13-k*0.025,40,20,0,Math.PI*2,0,Math.PI*0.5),GOLD,sx*(0.29+k*0.008),1.64+k*0.03,0.0,{r:[0,0,-sx*0.45],s:[1,0.6,1]});}
+  add(new THREE.TorusGeometry(0.128,0.011,8,40),GOLD,sx*0.29,1.64,0,{r:[Math.PI/2,0,-sx*0.45]});}
+ // arms: sleeve, leather bracer, glove; pivot at shoulder so an arm can lift
+ const arms=[];for(const sx of [-1,1]){const A=new THREE.Group();A.position.set(sx*0.31,1.55,0);G.add(A);
+  add(new THREE.CapsuleGeometry(0.065,0.32,6,16),GREEN2,0,-0.2,0,{p:A});
+  add(new THREE.CylinderGeometry(0.068,0.058,0.24,24),LEATH,0,-0.5,0,{p:A});for(const yy of [-0.42,-0.58])add(new THREE.TorusGeometry(0.066,0.008,6,24),GOLD,0,yy,0,{p:A,r:[Math.PI/2,0,0]});
+  add(new THREE.SphereGeometry(0.055,20,16),DLEATH,0,-0.66,0.01,{p:A,s:[0.9,1.3,0.7]});for(let f=0;f<4;f++)add(new THREE.CapsuleGeometry(0.011,0.05,4,8),DLEATH,-0.03+f*0.02,-0.73,0.02,{p:A});
+  A.rotation.z=sx*0.12;arms.push(A);}
+ // hanging cords from the shoulders
+ for(const sx of [-1,1]){const c=new THREE.CatmullRomCurve3([V3(sx*0.28,1.58,0.12),V3(sx*0.3,1.3,0.16),V3(sx*0.27,1.05,0.15)]);add(new THREE.TubeGeometry(c,20,0.008,6),LEATH,0,0,0);}
+ G.userData.arms=arms;G.userData.update=function(t,lift=0){const br=1+0.008*Math.sin(t*1.6);G.children.forEach(()=>{});G.scale.set(1,br,1);
+  const c=G.userData.cloak;c.rotation.y=0.03*Math.sin(t*0.7);c.scale.set(1+0.015*Math.sin(t*0.9),1,1+0.02*Math.sin(t*0.8+1));
+  arms[1].rotation.z=lerp(0.12,1.9,lift);arms[1].rotation.x=lerp(0,-0.5,lift);arms[0].rotation.z=-0.12-0.05*Math.sin(t);};
+ G.scale.setScalar(1.0);return G;}
+const LORD=hoodedLord();LORD.position.set(0,0,0);LORD.rotation.y=0.3;cs.add(LORD);
 // three control rings: gravity (gold), time (cyan), day-night (white)
 const RING=[];const RCOL=[0xffc46b,0x6fe0ff,0xf4f0ff];
 [[2.2,1.3],[2.75,1.05],[3.3,0.85]].forEach(([r,y],i)=>{const g=new THREE.Group();
@@ -225,7 +295,7 @@ function spinAng(t){const T0=S[2];if(t<stopT-0.35)return (t-T0)*SPIN0;const t1=s
 window.renderFrame=function(t){let svg='';labs=[];let capY=1440;const yonsOn=t<S[1]-0.2||t>=CUP0;if(yonsOn)capY=930;
  const L=(x,y,txt,a,o={})=>labs.push(Object.assign({x,y,t:txt,a},o));let flash=0,zb=0,ch,fcol=[1,1,1];
  const mode=t<S[2]?'ctrl':t<CTA?'earth':'ctrl';
- if(mode==='ctrl'){ch=chC;const cta=t>=CTA;LORD.userData.P.update(t);EC.userData.cl.rotation.y=t*0.01;EC.rotation.y=-0.6+t*0.012;
+ if(mode==='ctrl'){ch=chC;const cta=t>=CTA;LORD.userData.update(t,cta?0:(t<S[1]?sm((t-tKen)/0.8):1)*(1-sm((t-S[2]+0.6)/0.5)));EC.userData.cl.rotation.y=t*0.01;EC.rotation.y=-0.6+t*0.012;
   // day-night: sun swings around while "siang dan malam" is spoken
   const dn=t>=tSia-0.2&&t<S[2]?sm((t-tSia+0.2)/2.2):0;const sa=dn*Math.PI*2;const sd=V3(Math.cos(sa)*cSunD.x-Math.sin(sa)*cSunD.z,cSunD.y,Math.sin(sa)*cSunD.x+Math.cos(sa)*cSunD.z).normalize();
   EC.userData.setSun(sd);cSun.position.copy(sd.clone().multiplyScalar(40));
