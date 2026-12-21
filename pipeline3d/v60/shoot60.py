@@ -17,12 +17,14 @@ try:
         else:
             i, n, out = int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; os.makedirs(out, exist_ok=True)
             FPS=int(os.environ.get('FPS','15'));total = int(round(float(os.environ.get('TEND','53.53333333')) * FPS))
-            fl=list(range(total * i // n, total * (i + 1) // n))
+            fl=list(range(i,total,n)) if os.environ.get('CONTIG','0')=='0' else list(range(total * i // n, total * (i + 1) // n))
+            if os.environ.get('REV'):fl=fl[::-1]
             if os.environ.get('RANGE'):
                 rr=[tuple(map(int,x.split('-'))) for x in os.environ['RANGE'].split(',')];fl=[f for f in fl if any(a<=f<=b for a,b in rr)]
             fl=[f for f in fl if not os.path.exists(f'{out}/s{f:04d}.jpg')]
             for f in fl:
-                pg.evaluate(f'renderFrame({f/FPS})'); pg.screenshot(path=f'{out}/tmp{i}.jpg', type='jpeg', quality=97); os.replace(f'{out}/tmp{i}.jpg',f'{out}/s{f:04d}.jpg')
+                if os.path.exists(f'{out}/s{f:04d}.jpg'): continue
+                pg.evaluate(f'renderFrame({f/FPS})'); tp=f'{out}/tmp{os.getpid()}.jpg'; pg.screenshot(path=tp, type='jpeg', quality=97); os.replace(tp,f'{out}/s{f:04d}.jpg')
         b.close()
 finally:
     srv.terminate()
