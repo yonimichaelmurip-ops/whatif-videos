@@ -38,18 +38,30 @@ function follow(p,bone,obj,restC){p.updateMatrixWorld(true);const pq=p.getWorldQ
  return ()=>{bone.updateWorldMatrix(true,false);const pq2=p.getWorldQuaternion(new THREE.Quaternion()).invert();const q=pq2.multiply(bone.getWorldQuaternion(new THREE.Quaternion()));obj.quaternion.copy(q).multiply(qOff);obj.position.copy(p.worldToLocal(bone.getWorldPosition(V3(0,0,0)))).add(off.clone().applyQuaternion(q));};}
 function silverHero(p){const B=p.userData.P.bones;p.traverse(o=>{if(o.isSkinnedMesh&&o.material){o.material.needsUpdate=true;}});
  if(!puffDone){p.traverse(o=>{if(o.isSkinnedMesh&&!puffDone){const pa=o.geometry.attributes.position;const c=PUFF.c;for(const i of PUFF.idx){const x=pa.getX(i)-c[0],y=pa.getY(i)-c[1],z=pa.getZ(i)-c[2];const d=Math.hypot(x,y,z);const nd=Math.min(d,0.1+(d-0.1)*0.1);pa.setXYZ(i,c[0]+x/d*nd,c[1]+y/d*nd,c[2]+z/d*nd);}for(const i of (PUFF.hide||[]))pa.setXYZ(i,0,1.48,-0.03);for(const i of PUFF.side){const x=pa.getX(i);pa.setX(i,Math.sign(x)*Math.min(Math.abs(x),0.092));}pa.needsUpdate=true;o.geometry.computeBoundingSphere();puffDone=true;}});}
- const hg=new THREE.Group();const cap=new THREE.Mesh(new THREE.SphereGeometry(0.103,32,20,0,Math.PI*2,0,Math.PI*0.55),hairM);cap.scale.set(1,1.05,1.1);cap.position.set(0,0.01,-0.01);hg.add(cap);
- const cone=new THREE.ConeGeometry(1,1,7,1);cone.translate(0,0.5,0);const r2=rnd;
- for(let i=0;i<90;i++){const th=r2()*Math.PI*2;const bk=Math.sin(th)<-0.2;const ph=r2()*Math.PI*(bk?0.62:0.42);let dir=V3(Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th));const front=dir.z>0.3;if(front&&dir.y<0.5)continue;
-  const m=new THREE.Mesh(cone,hairM);const L=front?0.045+r2()*0.03:0.05+r2()*0.045;m.scale.set(0.024+r2()*0.012,L,0.016+r2()*0.008);
-  const tgt=dir.clone().add(V3(0,front?-1.1:-0.45,front?0.25:-0.7)).normalize();m.position.copy(dir.clone().multiplyScalar(0.09)).add(V3(0,0.01,-0.01));m.quaternion.setFromUnitVectors(V3(0,1,0),tgt.lerp(dir,0.35).normalize());hg.add(m);}
+ const hg=new THREE.Group();const cap=new THREE.Mesh(new THREE.SphereGeometry(0.106,32,20,0,Math.PI*2,0,Math.PI*0.6),hairM);cap.scale.set(1.02,1.05,1.1);cap.position.set(0,0.01,-0.01);hg.add(cap);
+ const lock=(pts,r0,flat=0.6)=>{const cv=new THREE.CatmullRomCurve3(pts.map(a=>V3(...a)));const TS=18,RS=8;const ge=new THREE.TubeGeometry(cv,TS,r0,RS,false);const pa=ge.attributes.position;
+  for(let a=0;a<=TS;a++){const u=a/TS;const c=cv.getPointAt(u);const k=Math.max(0.05,1-Math.pow(u,1.4))*(0.75+0.25*Math.sin(Math.min(1,u*4)*Math.PI/2));for(let b=0;b<=RS;b++){const id=a*(RS+1)+b;const v=V3(pa.getX(id),pa.getY(id),pa.getZ(id)).sub(c).multiplyScalar(k);pa.setXYZ(id,c.x+v.x,c.y+v.y*1.0,c.z+v.z*flat+ (v.z*(1-flat))*0);}}
+  ge.computeVertexNormals();const m=new THREE.Mesh(ge,hairM);hg.add(m);return m;};
+ const r2=rnd;
+ // crown locks sweeping back to the tie
+ for(let i=0;i<22;i++){const a=(i/21-0.5)*2.6;const sx=Math.sin(a),cz=Math.cos(a);const y0=0.02+r2()*0.02;
+  lock([[sx*0.1,y0,cz*0.085],[sx*0.095,0.085,cz*0.02],[sx*0.04,0.118,-0.06],[sx*0.012,0.1,-0.1]],0.03,0.55);}
+ // bangs framing the face
+ for(const [sx,len,w] of [[-0.075,0.16,0.026],[0.075,0.16,0.026],[-0.095,0.2,0.024],[0.095,0.2,0.024],[-0.045,0.11,0.022],[0.05,0.1,0.02],[-0.105,0.23,0.02],[0.105,0.23,0.02]]){
+  lock([[sx*0.6,0.095,0.06],[sx*1.0,0.06,0.1],[sx*1.15,0.06-len*0.5,0.095],[sx*1.2+Math.sign(sx)*0.01,0.06-len,0.07]],w,0.5);}
+ // high ponytail
+ const tie=new THREE.Mesh(new THREE.TorusGeometry(0.026,0.011,8,20),strapM);tie.position.set(0,0.105,-0.105);tie.rotation.x=0.9;hg.add(tie);
+ const TG=new THREE.Group();const hgSave=hg;
+ for(let i=0;i<16;i++){const a=r2()*Math.PI*2,rr=r2()*0.018;const ox=Math.cos(a)*rr,oz=Math.sin(a)*rr;const L=0.3+r2()*0.12;const sw=(r2()-0.5)*0.08;
+  const m=lock([[ox,0.0,oz],[ox*1.5+sw*0.3,0.05,-0.05+oz],[ox*2+sw,0.01,-0.12+oz],[ox*2.4+sw*1.5,-L*0.6,-0.12+oz],[ox*2+sw*2,-L,-0.08+oz]],0.03,0.75);hg.remove(m);TG.add(m);}
+ TG.traverse(o=>{if(o.isMesh){o.castShadow=true;}});p.add(TG);const tieP=V3(0,0.112,-0.1);
  hg.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
  const u1=follow(p,B.Head,hg,[0,1.5,-0.02]);
  const belt=new THREE.Group();const band=new THREE.Mesh(new THREE.TorusGeometry(0.1,0.016,10,48),strapM);band.rotation.x=Math.PI/2;band.scale.set(1.08,0.82,1);belt.add(band);
  const knot=new THREE.Mesh(new RoundedBoxGeometry(0.06,0.05,0.035,3,0.012),strapM);knot.position.set(0,0,0.085);belt.add(knot);
  for(const sx of[-1,1]){const tail=new THREE.Mesh(new RoundedBoxGeometry(0.045,0.2,0.012,2,0.005),strapM);tail.position.set(sx*0.022,-0.11,0.09);tail.rotation.z=sx*0.12;belt.add(tail);}
  belt.traverse(o=>{if(o.isMesh)o.castShadow=true;});const u2=follow(p,B.Hips,belt,[0,0.965,0.0]);
- p.userData.hoodUpd=()=>{u1();u2();};p.userData.hoodUpd();return p;}
+ p.userData.hoodUpd=()=>{u1();u2();TG.position.copy(tieP).applyQuaternion(hg.quaternion).add(hg.position);};p.userData.hoodUpd();return p;}
 const nfmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 function cloudLayer(y,size,col,dens=0.6){const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size,1,1),new THREE.ShaderMaterial({uniforms:{gt:{value:0},col:{value:new THREE.Color(col)},sun:{value:new THREE.Color(0xffc890)},d:{value:dens}},transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false,
  vertexShader:`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
