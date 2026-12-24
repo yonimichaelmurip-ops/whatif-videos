@@ -1,6 +1,6 @@
 #!/bin/bash
 # compose60.sh X DATE NAME : Uncle Yons 30 fps overlay + 60 fps 3D frames (2x supersampled) + narration -> /tmp/fx/out/<DATE>_<NAME>.mp4
-set -e;X=$1;D=$2;N=$3;cd /tmp/fx;A=/home/user/whatif-videos/audio/${D}_siang.mp3
+set -e;X=$1;D=$2;N=$3;cd /tmp/fx;A=${AUD:-/home/user/whatif-videos/audio/${D}_siang.mp3}
 read TE S1 CTA <<<$(python3 -c "import json;d=json.load(open('web/timing_$X.json'));print(d['T_END'],d['sec_start'][1],d['sec_start'][-1])")
 CUP=$(python3 -c "print(round($CTA-3.6,3))");TIN=$(python3 -c "print(round($CTA-3.6-0.35,3))")
 NF=$(python3 -c "print(int(round($TE*30)))")
