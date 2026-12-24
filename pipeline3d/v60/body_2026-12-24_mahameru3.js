@@ -85,13 +85,13 @@ const chV=chain(vs,camV,{bloom:0.5,aperture:0.00008,focus:10,grade:[1.03,1.0,0.9
 
 // ================= BEACH (0 mdpl, teal world) =================
 const es=new THREE.Scene();const camE=new THREE.PerspectiveCamera(34,W/H,0.1,5000);es.fog=new THREE.FogExp2(0xa6d2cf,0.0035);es.environment=ENV;
-const eSunD=V3(0.85,0.3,0.12).normalize();es.add(new THREE.Mesh(new THREE.SphereGeometry(3000,48,24),skyMat(0x2f86aa,0xd8efe9,eSunD,0xfff4d8,0.7)));
-es.add(new THREE.HemisphereLight(0xd2f0ff,0x6a5a4a,0.45));const eSun=sunLight(es,0xffe6c8,4.4,eSunD.clone().multiplyScalar(60),10);
+const eSunD=V3(0.7,0.62,0.35).normalize();es.add(new THREE.Mesh(new THREE.SphereGeometry(3000,48,24),skyMat(0x2f86aa,0xd8efe9,eSunD,0xfff4d8,0.7)));
+es.add(new THREE.HemisphereLight(0xd2f0ff,0x6a5a4a,0.8));const eSun=sunLight(es,0xffe6c8,4.4,eSunD.clone().multiplyScalar(60),10);eSun.shadow.radius=3;eSun.shadow.bias=-0.001;window._eSun=eSun;
 const EFOAM=[];const FOAMMAT=()=>new THREE.MeshBasicMaterial({map:ctex(1024,64,(g,w,h)=>{for(let i=0;i<3000;i++){g.fillStyle=`rgba(255,255,255,${0.1+rnd()*0.4})`;g.fillRect(rnd()*w,h*0.3+rnd()*h*0.4,2+rnd()*8,1+rnd()*3);}},[8,1]),transparent:true,depthWrite:false,opacity:0.5});
 const beachH=(x,z)=>(z+5)*0.07+fbmJ(x*0.08,5,z*0.08,3)*0.12-0.02;
 {const g=new THREE.PlaneGeometry(240,240,220,220);g.rotateX(-Math.PI/2);g.translate(0,0,60);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,beachH(p.getX(i),p.getZ(i)));g.computeVertexNormals();
  const col=[];for(let i=0;i<p.count;i++){const z=p.getZ(i),x=p.getX(i);const wet=1-smoothstepJ(-5.2,-1.2,z+Math.sin(x*0.7)*0.4);const n=fbmJ(x*0.3,1,z*0.3,3)*0.08;col.push(lerp(0.86,0.5,wet)+n,lerp(0.78,0.46,wet)+n,lerp(0.62,0.4,wet)+n);}g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
- const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xd6c6a0,vertexColors:true,map:noiseTex([50,50],150,60,140000),bumpMap:scoriaB,bumpScale:0.35,roughness:0.92}));m.material.bumpMap=scoriaB.clone();m.material.bumpMap.repeat.set(90,90);m.receiveShadow=true;es.add(m);}
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xd6c6a0,vertexColors:true,map:noiseTex([50,50],150,60,140000),bumpMap:scoriaB,bumpScale:0.35,roughness:0.92}));m.material.bumpMap=scoriaB.clone();m.material.bumpMap.repeat.set(90,90);m.material.envMapIntensity=0.15;m.receiveShadow=true;m.castShadow=false;es.add(m);}
 {const rm=new THREE.MeshStandardMaterial({color:0x4a4540,map:scoria,bumpMap:scoriaB,bumpScale:3,roughness:0.9});rm.map=scoria.clone();rm.map.repeat.set(3,3);rm.bumpMap=scoriaB.clone();rm.bumpMap.repeat.set(3,3);
  for(const [x,z,sc] of [[1.6,3.3,0.32],[0.9,3.9,0.18],[2.9,2.6,0.22],[-7,-5.5,2.2],[-4.6,-6.5,1.3],[-9.5,-3.5,1.7],[-5.8,-3.2,0.7],[6,-7,1.1],[-14,-8,3.5],[-60,-260,40],[-110,-300,55],[-48,-150,16],[-20,-185,24],[-75,-170,12]]){const r=new THREE.Mesh(rockGeo,rm);r.position.set(x,beachH(x,z)-sc*0.2,z);r.scale.set(sc*1.2,sc,sc);r.rotation.y=x;r.castShadow=r.receiveShadow=true;es.add(r);}
  for(let k=0;k<3;k++){const f=new THREE.Mesh(new THREE.PlaneGeometry(240,0.9),FOAMMAT());f.rotation.x=-Math.PI/2;f.position.set(0,0.02,-7-k*2.5);f.userData.k=k;es.add(f);EFOAM.push(f);}
@@ -102,7 +102,7 @@ for(let i=0;i<22;i++){const x=-7+rnd()*5.5,z=-4+rnd()*4;rock(es,x,beachH(x,z),z,
 const GIRLB=realPerson('michelle','idle');GIRLB.position.set(0,beachH(0,0),0);GIRLB.rotation.y=0.55;dressHero(GIRLB);es.add(GIRLB);window._GB=GIRLB;const GBM=[];GIRLB.traverse(o=>{if(o.isMesh&&o.material&&o.material.map===ORANGE){o.material.emissive=new THREE.Color(0xff7a2a);o.material.emissiveMap=ORANGE;o.material.emissiveIntensity=0;GBM.push(o.material);}});window._GR=GIRL;
 const ECOL=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.7,80,32,1,true),new THREE.MeshBasicMaterial({map:ctex(64,512,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'rgba(255,170,90,0)');q.addColorStop(0.7,'rgba(255,120,40,0.7)');q.addColorStop(1,'rgba(255,160,80,1)');g.fillStyle=q;g.fillRect(0,0,w,h);}),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.BackSide,opacity:0}));ECOL.material.blending=THREE.NormalBlending;ECOL.position.set(0,40,0);es.add(ECOL);window._ECOL=ECOL;const EPL=new THREE.PointLight(0xff8a3a,0,9,2);EPL.position.set(0.3,2.6,-0.6);es.add(EPL);
 const ESP=(()=>{const N=400,P=new Float32Array(N*3);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));const Sd=[];for(let i=0;i<N;i++)Sd.push([rnd()*6.283,rnd(),rnd()]);
- const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xffa060,size:0.11,map:GW,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));es.add(m);window._ESP=m;return {m,P,Sd,g,N};})();
+ const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xffa060,size:0.16,map:GW,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));es.add(m);window._ESP=m;return {m,P,Sd,g,N};})();
 const chE=chain(es,camE,{bloom:0.45,aperture:0.0007,focus:5,grade:[0.97,1.02,1.03]});chE.fx.vig.value=0.55;
 
 // hero light streak for the rise (the teleporting girl as an orange light)
@@ -157,10 +157,10 @@ window.renderFrame=function(t){let svg='';labs=[];let capY=1440;const yonsOn=t<S
  const mode=t<S[1]?'hook':t<S[2]?'rise':t<S[3]?'summit':t<S[4]?'air':t<S[5]?'blood':'answer';R.toneMappingExposure=1.0;
  const mbv=whip(t,CUTS,[0,1],0.18,0.06);
  if(mode==='hook'){ch=chE;const G=GIRLB.position;GIRLB.userData.P.update(t);GIRLB.userData.hoodUpd&&GIRLB.userData.hoodUpd();SEA.material.bumpMap.offset.set(t*0.004,t*0.009);FOAM.material.opacity=0.55+0.3*Math.sin(t*1.3);FOAM.position.z=-5.2+Math.sin(t*1.3)*0.35;EFOAM.forEach(f=>{f.position.z=-7-f.userData.k*2.5+Math.sin(t*1.1+f.userData.k)*0.6;f.material.opacity=0.3+0.2*Math.sin(t*1.1+f.userData.k*2);});
-  const T1=S[1];const tel=sm((t-(T1-1.3))/1.0);ECOL.material.opacity=tel*0.45;chE.fx.vig.value=0.55+0.5*tel;chE.fx.sat.value=1+0.25*tel;ECOL.scale.set(1.1,1,1.1);R.toneMappingExposure=1.0-0.22*tel;EPL.intensity=tel*30;GBM.forEach(m=>m.emissiveIntensity=tel*0.9);ESP.m.material.opacity=tel;
+  const T1=S[1];const tel=sm((t-(T1-1.3))/1.0);ECOL.material.opacity=tel*0.3;chE.fx.vig.value=0.55+0.5*tel;chE.fx.sat.value=1+0.25*tel;ECOL.scale.set(0.75,1,0.75);R.toneMappingExposure=1.0-0.22*tel;EPL.intensity=tel*30;GBM.forEach(m=>m.emissiveIntensity=tel*tel*2.4);ESP.m.material.opacity=tel;
   for(let i=0;i<ESP.N;i++){const s=ESP.Sd[i];const a=s[0]+t*3;const y=((s[1]*2.4+t*2.2)%2.4);ESP.P.set([G.x+Math.cos(a)*(0.35+s[2]*0.4),G.y+y,G.z+Math.sin(a)*(0.35+s[2]*0.4)],i*3);}ESP.g.attributes.position.needsUpdate=true;
   GIRLB.visible=t<T1-0.08;
-  rig(camE,[[0,[2.6,0.7,7.0],[0.55,1.1,0],34,0.02],[tBer||1.5,[2.9,0.75,6.6],[0.5,1.1,0],34,0],[T1-1.0,[2.7,0.85,6.0],[0.45,1.15,0],35,-0.01],[T1+0.2,[1.8,2.4,3.8],[0.3,3.5,0],42,-0.03]],t,0.012,21);
+  rig(camE,[[0,[2.6,1.45,7.0],[0.55,1.25,0],34,0.02],[tBer||1.5,[2.9,1.45,6.6],[0.5,1.25,0],34,0],[T1-1.0,[2.7,1.5,6.0],[0.45,1.3,0],35,-0.01],[T1+0.2,[1.8,2.4,3.8],[0.3,3.5,0],42,-0.03]],t,0.012,21);
   chE.bok.uniforms.focus.value=camE.position.distanceTo(G.clone().add(V3(0,1,0)));
   flash=Math.max(t<0.25?0.5*(1-t/0.25):0,sm((t-(T1-0.2))/0.2)*0.95);fcol=[1,0.97,0.92];
   H={q:Q,qa:fin(t,0.05,T1-0.2,0.3),n:0,na:sm((t-0.6)/0.4)*(1-sm((t-T1+0.2)/0.2)),sub:'pantai',sa:sm((t-(tPan||1)+0.1)/0.3)};
@@ -169,8 +169,8 @@ window.renderFrame=function(t){let svg='';labs=[];let capY=1440;const yonsOn=t<S
   if(mode==='rise'){const T0=S[1],T1=S[2];GIRL.visible=false;const u=clamp((t-T0)/(T1-T0-0.25));const ue=1-Math.pow(1-u,1.6);
    HSTREAK.forEach((s,i)=>{const uu=Math.max(0,ue-i*0.02);const p=riseP(uu);s.visible=true;s.position.copy(p);s.scale.setScalar((i?14:22)*(1-i*0.04)*lerp(0.1,1,1-Math.pow(ue,3)));s.material.opacity=(i?0.85:lerp(1,0.6,sm((ue-0.6)/0.15)))*(1-i*0.045);s.material.color.set(i?HERO:'#ff9a4a');});
    const hp=riseP(ue);const back=riseP(Math.max(0,ue-0.06));const dir=hp.clone().sub(back).normalize();GIRLR.visible=ue>0.6;GIRLR.userData.P.update(t*1.6);GIRLR.position.copy(hp).add(V3(0,-2.15,0));GIRLR.rotation.set(0.35,Math.atan2(dir.x,dir.z),0);
-   const rad=V3(hp.x,0,hp.z).normalize(),side=V3(-rad.z,0,rad.x);const fa=Math.pow(1-Math.pow(ue,3),2.2);const cp=hp.clone().add(rad.clone().multiplyScalar(lerp(4.5,300,fa))).add(side.multiplyScalar(lerp(2.2,170,fa))).add(V3(0,lerp(1.5,70,fa),0));const gy=volH(cp.x,cp.z)+2.5;if(cp.y<gy)cp.y=gy;
-   camV.position.copy(cp);camV.up.set(Math.sin(lerp(-0.06,0,ue)),1,0);camV.fov=lerp(48,36,ue);camV.updateProjectionMatrix();camV.lookAt(hp.clone().lerp(V3(0,340,0),lerp(0,0.45,fa)).add(V3(0,lerp(-1.1,30,fa),0)));
+   const rad=V3(hp.x,0,hp.z).normalize(),side=V3(-rad.z,0,rad.x);const fa=Math.pow(1-Math.pow(ue,3),2.2);const cp=hp.clone().add(rad.clone().multiplyScalar(lerp(2.0,300,fa))).add(side.multiplyScalar(lerp(4.2,170,fa))).add(V3(0,lerp(-1.3,70,fa),0));const gy=volH(cp.x,cp.z)+lerp(0.7,2.5,Math.min(1,fa*8));if(cp.y<gy)cp.y=gy;
+   camV.position.copy(cp);camV.up.set(Math.sin(lerp(-0.06,0,ue)),1,0);camV.fov=lerp(48,36,ue);camV.updateProjectionMatrix();camV.lookAt(hp.clone().lerp(V3(0,340,0),lerp(0,0.45,fa)).add(V3(0,lerp(-1.0,30,fa),0)).add(rad.clone().multiplyScalar(lerp(0.8,0,Math.min(1,fa*8)))));
    const mist=Math.exp(-Math.pow((cp.y-140)/12,2));flash=Math.max(sm(1-(t-T0)/0.25)*0.95,mist*0.85);fcol=[1,0.98,0.96];
    const ua=clamp((t-T0)/(T1-T0-0.3));const alt=3676*(1-Math.pow(1-ua,2.2));const sub=t<tSek-0.1?'tanpa mendaki':t<tHut-0.1?'dalam sekejap':t<tAwan-0.1?'menembus hutan':'menembus awan';
    H={n:alt,na:1,sub,sa:1};chV.bok.uniforms.focus.value=camV.position.distanceTo(hp);
