@@ -36,7 +36,12 @@ const SHOCK=new THREE.Mesh(new THREE.SphereGeometry(1,64,32,0,6.283,0,Math.PI/2)
 const DUSTR=new THREE.Mesh(new THREE.TorusGeometry(1,0.25,16,96),new THREE.MeshStandardMaterial({color:0x8a7060,roughness:1,transparent:true,opacity:0}));DUSTR.rotation.x=Math.PI/2;DUSTR.position.copy(IMPACT);cs.add(DUSTR);
 const impL=new THREE.PointLight(0xffc890,0,6000,1.2);impL.position.copy(IMPACT).add(V3(0,80,0));cs.add(impL);
 const ROOF=new THREE.Mesh(new THREE.BoxGeometry(40,2,40),new THREE.MeshStandardMaterial({color:0x6a6460,roughness:0.85,map:noiseTex([4,4],128,90,60000,true)}));ROOF.position.set(0,60,45);ROOF.receiveShadow=true;cs.add(ROOF);
-const GIRL=realPerson('michelle','idle');GIRL.position.set(-3.5,61,50);GIRL.rotation.y=Math.PI;cs.add(GIRL);const LAMP=new THREE.PointLight(0xffb070,40,30,1.6);LAMP.position.set(-8.5,64.5,49);LAMP.castShadow=true;LAMP.shadow.mapSize.set(1024,1024);LAMP.shadow.radius=4;cs.add(LAMP);const LBULB=glowSpr(FIRE,1.2);LBULB.position.copy(LAMP.position);cs.add(LBULB);const LPOLE=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.08,3.5,12),new THREE.MeshStandardMaterial({color:0x222222,metalness:0.6,roughness:0.4}));LPOLE.position.set(-8.5,62.75,49);cs.add(LPOLE);
+const GIA=await loadG('assets/gi_putih.glb');
+function giPerson(){const root=SkU.clone(GIA.scene);root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.material){o.material=o.material.clone();o.material.envMapIntensity=0.6;}}});
+ const mixer=new THREE.AnimationMixer(root);const clip=GIA.animations.find(a=>a.name==='Idle')||GIA.animations[0];if(clip)mixer.clipAction(clip).play();mixer.setTime(0);root.updateMatrixWorld(true);
+ const bb=new THREE.Box3().setFromObject(root,true);const h=bb.max.y-bb.min.y;console.log('GI height',h.toFixed(3),bb.min.y.toFixed(3));const k=(h<1.4||h>2.0)?1.65/h:1;root.scale.setScalar(k);root.position.y=-bb.min.y*k;
+ const g=new THREE.Group();g.add(root);g.userData.P={update(t){mixer.setTime(t);}};return g;}
+const GIRL=giPerson();GIRL.position.set(-3.5,61,50);GIRL.rotation.y=Math.PI;cs.add(GIRL);const LAMP=new THREE.PointLight(0xffb070,45,30,1.6);LAMP.position.set(-5.2,64.5,44);LAMP.castShadow=true;LAMP.shadow.mapSize.set(1024,1024);LAMP.shadow.radius=4;cs.add(LAMP);const LBULB=glowSpr(FIRE,1.2);LBULB.position.copy(LAMP.position);cs.add(LBULB);const LPOLE=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.08,3.5,12),new THREE.MeshStandardMaterial({color:0x222222,metalness:0.6,roughness:0.4}));LPOLE.position.set(-5.2,62.75,44);cs.add(LPOLE);
 const chC=chain(cs,camC,{bloom:0.8,grade:[0.97,1.0,1.06]});chC.fx.vig.value=0.65;
 
 // ================= LAKE TOWN (anime reference, generic) =================
