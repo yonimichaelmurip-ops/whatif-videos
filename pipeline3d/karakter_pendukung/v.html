@@ -1,0 +1,17 @@
+<!doctype html><style>body{margin:0;background:#000}</style><script type="importmap">{"imports":{"three":"./build/three.module.js","three/addons/":"./jsm/"}}</script>
+<script type="module">
+import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});document.body.append(R.domElement);
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;
+const env=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;
+// o: {items:[{f,x,z,ry}],cam,tgt,fov,w,h,bg,env,key,rim}
+window.shot=async o=>{const S=new T.Scene();S.environment=env;R.setSize(o.w,o.h,false);R.toneMappingExposure=o.exp||1;
+ const bg=new T.Color(o.bg||'#6f8b96');S.background=bg;S.fog=new T.Fog(bg,7,16);
+ const fl=new T.Mesh(new T.CircleGeometry(30,64),new T.MeshStandardMaterial({color:o.floor||'#7d969f',roughness:.85,envMapIntensity:.15}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
+ const k=new T.DirectionalLight(o.key||'#ffe2bd',o.ki||3.6);k.position.set(...(o.kp||[-2.6,3,4.2]));k.castShadow=true;k.shadow.mapSize.set(4096,4096);Object.assign(k.shadow.camera,{left:-2.6,right:2.6,top:2.6,bottom:-1,near:.1,far:14});k.shadow.bias=-.0004;k.shadow.normalBias=.006;k.shadow.radius=4;S.add(k);
+ const r=new T.DirectionalLight(o.rim||'#8fd0ff',o.ri??3);r.position.set(2.5,2.6,-3);S.add(r);
+ for(const i of o.items){const g=await new GLTFLoader().loadAsync(i.f+'?'+Math.random());const m=g.scene;m.position.set(i.x||0,i.y||0,i.z||0);m.rotation.y=i.ry||0;
+  m.traverse(q=>{if(i.only&&q.isMesh&&!i.only.some(n=>q.name.startsWith(n)))q.visible=false;if(q.isMesh){q.castShadow=q.receiveShadow=true;q.frustumCulled=false;for(const z of [].concat(q.material)){z.envMapIntensity=o.env??.35;if(z.map)z.map.anisotropy=8}}});
+  if(g.animations.length&&i.t!=null){const x=new T.AnimationMixer(m);x.clipAction(g.animations.find(a=>a.name==(i.clip||'Idle'))).play();x.setTime(i.t)}S.add(m)}
+ const c=new T.PerspectiveCamera(o.fov||28,o.w/o.h,.05,60);c.position.set(...o.cam);c.lookAt(...o.tgt);R.render(S,c);return R.domElement.toDataURL('image/jpeg',.95)};window.ok=1;
+</script>
