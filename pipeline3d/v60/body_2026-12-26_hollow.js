@@ -6,16 +6,17 @@ const fin=(t,a,b,f=0.3)=>sm((t-a)/f)*(1-sm((t-b+f)/f));
 let labs=[];const CUP0=CTA-3.6;
 const wT=(s,after=0)=>{for(const g of WT)for(const x of g.w)if(x.t>=after&&x.w.startsWith(s))return x.t;return null;};
 const tNam=wT('Namanya'),tMas=wT('massanya'),tGoj=wT('Gojo'),tBiru=wT('biru'),tMer=wT('merah'),tLalu=wT('lalu'),tHap=wT('menghapus'),tSel=wT('selalu'),tCah=wT('cahaya'),
- tMasa=wT('Masalahnya'),tTer=wT('terdeteksi'),tFis=wT('Fisika'),tRuang=wT('ruang'),tTid=wT('tidak',tRuang),tPil=wT('pilih'),tB2=wT('biru',tPil),tM2=wT('merah',tPil);
+ tMasa=wT('Masalahnya'),tTer=wT('terdeteksi'),tFis=wT('Fisika'),tRuang=wT('ruang'),tTid=wT('tidak',tRuang),tPil=wT('pilih'),tB2=wT('biru',tPil),tM2=wT('merah',tPil),tEp=wT('Episode')||T_END+1,tFol=wT('Follow')||T_END+1;
 
 // ---------- big main text (one per scene, thick stroke) ----------
-{const st=document.createElement('style');st.textContent=`#cnt{position:absolute;left:0;width:1080px;top:170px;text-align:center;font-family:'MON';font-weight:800;pointer-events:none}
+{const st=document.createElement('style');st.textContent=`#cnt{position:absolute;left:0;width:1080px;top:150px;text-align:center;font-family:'MON';font-weight:800;pointer-events:none}
 #cnt .b{display:inline-block;font-size:38px;color:#111;background:#FFD54A;border-radius:14px;padding:8px 22px;margin-bottom:22px;letter-spacing:.03em}
 #cnt .q{font-size:64px;line-height:1.1;color:#fff;-webkit-text-stroke:11px #120d18;paint-order:stroke fill}
 #cnt .a{font-size:118px;line-height:1.0;color:#FFD54A;-webkit-text-stroke:15px #120d18;paint-order:stroke fill}
 #cnt .ab{font-size:70px;line-height:1.05;color:#fff;-webkit-text-stroke:13px #120d18;paint-order:stroke fill;margin:16px 0;white-space:nowrap}
 #cnt .ab i{font-style:normal;display:inline-block;width:90px;height:90px;line-height:90px;border-radius:20px;margin-right:18px;color:#fff;-webkit-text-stroke:0;font-size:62px;vertical-align:middle}`;document.head.appendChild(st);const d=document.createElement('div');d.id='cnt';document.body.appendChild(d);}
 const CNT=document.getElementById('cnt');
+{const st=document.createElement('style');st.textContent=`#ser{position:absolute;left:0;width:1080px;top:64px;text-align:center;pointer-events:none}#ser span{display:inline-block;font-family:'MON';font-weight:800;font-size:34px;letter-spacing:.04em;color:#111;background:#FFD54A;border-radius:14px;padding:8px 22px;border:4px solid #120d18}#cnt .s{font-size:44px;color:${'#c99bff'};-webkit-text-stroke:9px #120d18;paint-order:stroke fill;margin-top:8px}`;document.head.appendChild(st);const d=document.createElement('div');d.id='ser';d.innerHTML='<span>SAINS DI BALIK ANIME · EP 2</span>';document.body.appendChild(d);document.getElementById('tag').style.display='none';}
 const BLUE='#6fc3ff',RED='#ff6a5a',PURP='#c99bff';
 const SERIES='<div class="b">SAINS DI BALIK ANIME #2</div>';
 
@@ -111,7 +112,7 @@ window.renderFrame=function(t){labs=[];let capY=1440;const yonsOn=t<S[1]-0.2||t>
    const u=clamp(t/S[1]);const z=-60+Math.pow(u,1.8)*64;SPK.visible=true;SPK.position.set(Math.sin(u*5)*1.5,lerp(3.2,2.4,u)+Math.sin(u*3)*0.4,z);const br=1.25-0.75*u;TRAIL.visible=true;{const z0=-210,len=z-z0;TRAIL.scale.set(1.6*br,len,1);TRAIL.position.set(SPK.position.x*0.5,SPK.position.y-0.3,z0+len/2);TRAIL.material.opacity=0.9;}SPK.userData.hd.scale.setScalar(7*br);SPK.userData.cr.scale.setScalar(1.6*br);SPK.userData.tl.visible=SPK.userData.t2.visible=false;SPK.userData.sl.intensity=20*br;
    rig(camW,[[0,[4,9,22],[0,2.5,-60],36,0.02],[S[1]*0.6,[3,6,14],[0,2.5,-30],38,-0.02],[S[1]+0.3,[2.5,2.4,7],[0,1.6,-6],40,0.03]],t,0.2+u*0.3,31);
    HERO.visible=t>S[1]*0.55;
-   cnt=SERIES+`<div class="q">PARTIKEL INI</div><div class="a">MAKIN CEPAT</div><div class="q">SAAT ENERGINYA HABIS</div>`;
+   cnt=`<div class="q">PARTIKEL INI</div><div class="a">MAKIN CEPAT</div><div class="q">SAAT ENERGINYA HABIS</div><div class="s">RAHASIA HOLLOW PURPLE</div>`;
   } else if(mode==='tak'){HERO.visible=true;SPK.visible=true;const u=(t-S[1])/(S[2]-S[1]);SPK.position.set(Math.cos(t*2.2)*0.7,2.1+Math.sin(t*3.1)*0.25,-2.4+Math.sin(t*2.2)*0.8);SPK.userData.hd.scale.setScalar(1.6);SPK.userData.cr.scale.setScalar(0.5);SPK.userData.tl.visible=SPK.userData.t2.visible=false;SPK.userData.sl.intensity=6;
    rig(camW,[[S[1],[2.4,1.2,6.2],[0,1.7,-2.4],40,0.02],[S[2]+0.3,[-2.4,1.1,5.6],[0,1.8,-2.4],38,-0.02]],t,0.12,32);
    cnt=t<tMas-0.15?`<div class="a">TAKION</div><div class="q">partikel teoretis</div>`:`<div class="q">MASSANYA</div><div class="a" style="color:${PURP}">IMAJINER</div>`;
@@ -135,11 +136,11 @@ window.renderFrame=function(t){labs=[];let capY=1440;const yonsOn=t<S[1]-0.2||t>
    cnt=t<tMer-0.1?`<div class="a" style="color:${BLUE}">BIRU</div><div class="q">MENARIK</div>`:t<tLalu-0.1?`<div class="a" style="color:${RED}">MERAH</div><div class="q">MENDORONG</div>`:`<div class="a" style="color:${PURP}">UNGU</div><div class="q">MENGHAPUS</div>`;
    if(t<tBiru-0.1)cnt='';
   } else {// CTA: hero front-lit by both orbs, big A/B
-   HERO.visible=true;wave=0;HERO.rotation.y=0;const T0=CTA;
+   HERO.visible=true;wave=fin(t,tEp-0.1,T_END+1,0.5);HERO.rotation.y=0;const T0=CTA;
    OB.position.set(-0.7,1.2,0.9);OR.position.set(0.7,1.2,0.9);orbTick(OB,t,1.15*sm((t-T0)/0.5),0.3);orbTick(OR,t,1.15*sm((t-T0-0.3)/0.5),0.3);OB.userData.core.scale.multiplyScalar(0.3);OR.userData.core.scale.multiplyScalar(0.25);
    PATH.forEach((p,i)=>{const m4=new THREE.Matrix4();m4.compose(V3(p.x,-400,p.z),p.q,V3(p.s,p.s,p.s));PATHM.setMatrixAt(i,m4);});PATHM.instanceMatrix.needsUpdate=true;TRENCH.visible=false;
    rig(camW,[[T0,[0.4,0.7,9.4],[0.35,0.15,0],34,0.02],[T_END,[0.38,0.7,8.7],[0.33,0.15,0],33,-0.02]],t,0.05,34);
-   cnt=`<div class="ab" style="opacity:${sm((t-T0-0.2)/0.35)}"><i style="background:#2f7fd8">A</i><span style="color:${BLUE}">BIRU</span> MENARIK</div><div class="ab" style="opacity:${sm((t-T0-0.6)/0.35)}"><i style="background:#d8402f">B</i><span style="color:${RED}">MERAH</span> MENDORONG</div><div class="q" style="font-size:44px;opacity:${sm((t-T0-1.2)/0.4)}">JAWAB DI KOMENTAR</div>`;
+   if(t>=tEp-0.15){const e=sm((t-tEp+0.15)/0.35);cnt=`<div class="q" style="font-size:58px;opacity:${e}">EPISODE 3 <span style="color:#FFD54A">KAMU YANG PILIH</span></div><div class="ab" style="font-size:54px;margin:12px 0;opacity:${sm((t-tEp-0.3)/0.35)}"><i style="background:#2f7fd8;width:66px;height:66px;line-height:66px;font-size:46px;margin-right:10px">1</i>RASENGAN&nbsp;&nbsp;<i style="background:#e07a1f;width:66px;height:66px;line-height:66px;font-size:46px;margin-right:10px">2</i>KAMEHAMEHA</div><div class="q" style="font-size:44px;color:#FFD54A;opacity:${sm((t-tFol+0.1)/0.35)}">FOLLOW BIAR NGGAK KETINGGALAN</div>`;}else cnt=`<div class="ab" style="opacity:${sm((t-T0-0.2)/0.35)}"><i style="background:#2f7fd8">A</i><span style="color:${BLUE}">BIRU</span> MENARIK</div><div class="ab" style="opacity:${sm((t-T0-0.6)/0.35)}"><i style="background:#d8402f">B</i><span style="color:${RED}">MERAH</span> MENDORONG</div><div class="q" style="font-size:44px;opacity:${sm((t-T0-1.2)/0.4)}">JAWAB DI KOMENTAR</div>`;
   }
   if(mode!=='cta')HERO.rotation.y=Math.PI;
   HERO.userData.P.update(t,wave);
@@ -157,7 +158,7 @@ window.renderFrame=function(t){labs=[];let capY=1440;const yonsOn=t<S[1]-0.2||t>
   const p=GRID.geometry.attributes.position;const a=p.array;const amp=6+u*14;
   for(let i=0;i<p.count;i++){const x=GP0[i*3],y=GP0[i*3+1];const r=Math.hypot(x,y);const sag=-amp*Math.exp(-r*r/260);const rip=Math.sin(r*0.35-t*6)*Math.exp(-r/40)*(0.6+u*1.6);const crack=u>0.5?(Math.sin(x*0.9)*Math.cos(y*1.1)>0.92?-(u-0.5)*12:0):0;a[i*3+2]=GP0[i*3+2]+sag+rip+crack;}
   p.needsUpdate=true;
-  rig(camS,[[T0,[-26,7,46],[-9,-1,8],34,0.02],[T1+0.3,[-22,5,40],[-10,-1,6],32,-0.03]],t,0.1+u*0.3,37);
+  rig(camS,[[T0,[-26,7,46],[-9,-4.5,8],34,0.02],[T1+0.3,[-22,5,40],[-10,-4.5,6],32,-0.03]],t,0.1+u*0.3,37);
   cnt=`<div class="q">RUANG</div><div class="a" style="color:${PURP}">TIDAK STABIL</div>`;
  }
  if(mode!=='ftl'){LBEAM.visible=PBEAM.visible=false;}else{LBEAM.visible=PBEAM.visible=true;}
@@ -165,4 +166,4 @@ window.renderFrame=function(t){labs=[];let capY=1440;const yonsOn=t<S[1]-0.2||t>
  for(const c of [camW,camS,camD])c.updateMatrixWorld();
  ch.fx.gt.value=t;ch.fx.flash.value=(Math.min(flash,0.9))*0.45;ch.fx.fcol.value.set(...fcol);ch.fx.zb.value=zb;ch.fx.mb.value.set(mbv[0],mbv[1]);ch.fx.fade.value=t>T_END-0.5?sm((t-(T_END-0.5))/0.45):0;
  caption(t,capY);labels(labs);ch.render();return true;};
-window._TH={camW,chW,camS,chS,camD,chD,SPK,V3,OB,OR};if(location.hash=='#clean'){for(const id of ['cap','labels','ov','hov','tag','cnt'])document.getElementById(id).style.visibility='hidden';}window.ready=true;
+window._TH={camW,chW,camS,chS,camD,chD,SPK,V3,OB,OR};if(location.hash=='#clean'){for(const id of ['cap','labels','ov','hov','tag','cnt','ser'])document.getElementById(id).style.visibility='hidden';}window.ready=true;
