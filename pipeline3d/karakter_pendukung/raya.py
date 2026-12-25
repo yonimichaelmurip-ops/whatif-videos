@@ -37,25 +37,32 @@ C.sdf('Lamp',lambda x,y,z:ell(x,y,z,(0,LC[1]+.001,.1175),(.0100,.0100,.0045)),(-
 # --- jacket
 TR=[(.88,.186,.144,.002),(.95,.178,.138,.006),(1.02,.150,.114,.010),(1.10,.142,.108,.010),(1.20,.153,.116,.010),(1.27,.158,.112,.008),(1.33,.146,.093,.0),(1.38,.105,.074,-.006),(1.43,.068,.062,-.006),(1.50,.064,.062,-.004)]
 def torso(x,y,z):return rings(x,y,z,TR,2.2)
-def core(x,y,z):
+def core(x,y,z,mode=0):
     a=np.arctan2(x,z);n=noise(x,y,z,8.)
     d=torso(x,y,z)-.0045*ridge(y*36+np.cos(a*2)*1.6+n*2.6)*np.clip((1.24-y)/.1,0,1)-.004*n
-    s,t=sleeve(x,y,z,J,(.061,.054,.046),.0075,fr=1.1);sl=s<d;return smin(d,s,.03),t,sl,d
+    s,t=sleeve(x,y,z,J,(.061,.054,.046),.0075,fr=1.1);sl=s<d
+    if mode==1:return d,t*0-9,sl&False,d
+    if mode==2:return s,t,sl|True,s
+    return smin(d,s,.03),t,sl,d
 HEM=.895
 def flat(d,y,z):return np.where(z>0,d,9)
 def strapr(x,y,z):   # backpack strap region in front/back
     X=np.abs(x);c=np.where(z>-.02,np.interp(y,[1.04,1.18,1.34,1.42],[.128,.104,.088,.084]),.086);return np.maximum(np.abs(X-c)-.0165,np.where(z>-.02,1.05-y,1.20-y)).astype(f)
-def jacket(x,y,z,raw=0):
-    d,t,sl,dt=core(x,y,z);dc=d;X=np.abs(x);F=lambda r:np.where(z>0,r,1)
+def jacket(x,y,z,raw=0,mode=1):
+    d,t,sl,dt=core(x,y,z,0 if raw else mode);
+    if mode==2:
+        d=d-.004*np.clip((t-.86)/.02,0,1);return np.maximum(shell(d,.008),(t-1.0)*.24)
+    dc=d;X=np.abs(x);F=lambda r:np.where(z>0,r,1)
     d=raise_(d,F(np.maximum(np.abs(x)-.013,1.215-y-.33)),.0028)      # placket
     d=d+.0025*np.where(sl,0,1)*(gauss(y-1.275+.10*X,.0016)*(z>0)+gauss(y-1.29,.0016)*(z<0))
     for c,h in(((.092,1.205),(.034,.037)),((.098,.985),(.042,.042))):
         q=F(rect(X,y,c,h,.007));d=raise_(d,q,.0065,.003);fl=F(rect(X,y,(c[0],c[1]+h[1]-.012),(h[0]+.003,.014),.005));d=raise_(d,fl,.0035)
     d=np.where(sl,d-.004*np.clip((t-.86)/.02,0,1),d-.0045*np.clip((HEM+.034-y)/.004,0,1))
     if raw:return d,t,sl
-    s=opencut(d,dt+d-dc,t,y,.008,1.0);s=np.maximum(s,HEM-y);s=np.maximum(s,y-1.40-.10*np.minimum(z,0)*0)
+    s=shell(d,.008);s=np.maximum(s,HEM-y);s=np.maximum(s,y-1.40-.10*np.minimum(z,0)*0)
     v=X-(y-1.215)*.36;return np.maximum(s,np.where(z>.0,np.minimum(-np.maximum(v,1.215-y),1),-1))
-C.sdf('Jacket',jacket,(-.32,.86,-.2),(.32,1.48,.2),.0027,'jacket',TOR+ARM[:3]+ARM[4:7],dec=.24,us=7,wk=.022)
+C.sleeves(lambda x,y,z:jacket(x,y,z,0,2),'jacket',us=7)
+C.sdf('Jacket',jacket,(-.32,.86,-.2),(.32,1.48,.2),.0027,'jacket',TOR,dec=.24,us=7,wk=.022)
 def collar(x,y,z):   # stand-up open collar / hood roll
     d=rings(x,y,z,[(1.34,.100,.080,-.004),(1.385,.080,.074,-.004),(1.43,.078,.076,-.002),(1.47,.086,.084,-.004)],2.);d=shell(d-.006-.002*noise(x,y,z,22),.011)
     d=smax(d,np.abs(y-1.408)-.044-.14*np.minimum(z,0)*-.0,.005);X=np.abs(x);return smax(d,np.where(z>0,(.028+(y-1.36)*.42)-X,-1),.004)
@@ -86,7 +93,7 @@ C.sdf('PackStrap',pstrap,(-.08,1.01,-.3),(.08,1.34,-.09),.0022,'dark',['Chest','
 def roll(x,y,z):
     r=ln(0,y-1.345,z+.182);a=np.arctan2(y-1.345,z+.182);d=smax(r-.046-.0025*noise(x,y,z,16)+.004*gauss(np.sin((r*95+a/2)),.25)*(np.abs(x)>.138),np.abs(x)-.150,.008);return d+.006*gauss(np.abs(x)-.055,.013)
 C.sdf('Roll',roll,(-.17,1.28,-.25),(.17,1.41,-.12),.0024,'roll',['Chest','Spine'],dec=.35,us=7,wk=.05)
-C.sdf('RollStrap',lambda x,y,z:smax(shell(ln(0,y-1.345,z+.182)-.0445,.006),np.abs(np.abs(x)-.055)-.009,.002),(-.08,1.28,-.25),(.08,1.41,-.12),.002,'dark',['Chest','Spine'],dec=.35,wk=.05)
+C.sdf('RollStrap',lambda x,y,z:smax(shell(ln(0,y-1.345,z+.182)-.0445,.006),np.abs(np.abs(x)-.055)-.009,.002),(-.08,1.27,-.26),(.08,1.42,-.11),.002,'dark',['Chest','Spine'],dec=.35,wk=.05)
 # --- trousers + belt + boots
 hip=[(.80,.135,.106,.0),(.88,.152,.116,.002),(.94,.140,.108,.006),(1.0,.13,.10,.008)]
 def pants(x,y,z):
@@ -105,4 +112,4 @@ def lace(x,y,z):
     return smax(np.maximum(np.maximum(a-.0045,-(a+.001)),w*.8),np.maximum(np.maximum(np.abs(X)-.021,.045-Z),np.maximum(.06-y,y-.178)),.001)
 C.sdf('Lace',lace,(-.2,.05,-.04),(.2,.19,.14),.0013,'lace',['LeftLowerLeg','LeftFoot','RightLowerLeg','RightFoot'],dec=.4)
 C.arms(.012)
-C.save({'Pose':{'LeftUpperArm':[((0,0,1),12),((1,0,0),10)],'LeftLowerArm':[((1,0,0),-70),((0,1,0),-35)],'RightUpperArm':[((0,0,1),-8),((1,0,0),-20)],'RightLowerArm':[((1,0,0),-85),((0,1,0),20)],'Head':[((0,1,0),10),((1,0,0),-3)]}})
+C.save({})

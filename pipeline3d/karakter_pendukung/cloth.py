@@ -69,13 +69,16 @@ class Char:
         root=k.pop('root',None);sh=None if root is None else root+(1-root)*np.clip(tt/.55,0,1)**.8
         s.parts.append(dict(n=n,v=v.astype(f),t=t,uv=uv,m=m,b=b or ['Head'],sh=sh,noflip=1,**k))
     def sdf(s,n,fn,lo,hi,h,m,b,**k):s.jobs.append((n,fn,lo,hi,h,m,b,k))
-    def head(s,P,fc,ic,h=.0016,dec=.35,browkw={},lashw=1.,rs=np.random.RandomState(1)):
+    def head(s,P,fc,ic,h=.0016,dec=.5,browkw={},lashw=1.,rs=np.random.RandomState(1)):
         s.sdf('Head',head_fn(P),(-.13,-.24,-.13),(.13,.15,.14),h,'face',['Neck','Head'],proj='face',dec=dec,head=1)
         for q in(1,-1):
             s.add('Eye',eye_mesh(P,q),'eye',noao=0);s.add('Lash',lash(P,q,lashw),'lash')
             if browkw is not None:s.add('Brow',brow(P,q,rs,**browkw),'brow',noao=1)
         tex.face(s.name+'_face.jpg',P,**fc);tex.iris(s.name+'_iris.png',*ic)
         sk=fc['skin'];s.mats.update(face=dict(t=s.name+'_face.jpg',n='skin_n.png',ns=.1,r=.55,ao=(.50,.27,.22)),skin=dict(c=sk,n='skin_n.png',ns=.35,r=.55,ao=(.50,.27,.22)),eye=dict(t=s.name+'_iris.png',r=.07,ao=(.35,.25,.25)),lash=dict(c=(.09,.06,.055),r=.6))
+    def sleeves(s,fn,m,lo=.72,h=.0028,**k):
+        for q,n in((1,'Left'),(-1,'Right')):
+            a,b=sorted((q*.02,q*.36));s.sdf('Sleeve_'+n[0],(lambda x,y,z,q=q:np.where(x*q>.02,fn(x,y,z),.05).astype(f)),(a,lo,-.16),(b,1.45,.16),h,m,[n+'Shoulder',n+'UpperArm',n+'LowerArm'],dec=.24,wk=.02,**k)
     def arms(s,sx,k=1.,grow=0):
         a=np.load('arm.npz');v=a['v'];
         for q in(1,-1):

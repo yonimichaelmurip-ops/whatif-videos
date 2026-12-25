@@ -1,6 +1,6 @@
 import numpy as np
 from skimage.measure import marching_cubes
-f=np.float32
+f=np.float32;MARG=.03
 def ln(x,y,z):return np.sqrt(x*x+y*y+z*z)
 def smin(a,b,k):
     h=np.clip(.5+.5*(b-a)/k,0,1);return b+(a-b)*h-k*h*(1-h)
@@ -52,7 +52,7 @@ def mesh(fn,lo,hi,h,B=8):
     c=np.stack(np.meshgrid(*[np.arange(k) for k in n],indexing='ij'),-1).reshape(-1,3)
     p=lo+(c*B+B/2-.5)*h;d=np.asarray(fn(*p.T.astype(f)),f)
     V=np.repeat(np.repeat(np.repeat(d.reshape(n),B,0),B,1),B,2).astype(f)
-    act=c[np.abs(d)<B*h*.87*1.7+.012]
+    act=c[np.abs(d)<B*h*.87*1.7+MARG]
     o=np.stack(np.meshgrid(*[np.arange(B)]*3,indexing='ij'),-1).reshape(-1,3)
     for s in range(0,len(act),800):
         a=act[s:s+800];q=(a[:,None]*B+o[None]).reshape(-1,3);pp=(lo+q*h).astype(f)

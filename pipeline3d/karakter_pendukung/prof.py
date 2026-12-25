@@ -65,14 +65,20 @@ def tie(x,y,z):
 C.sdf('BowTie',tie,(-.08,1.37,.05),(.08,1.45,.12),.0014,'tie',['Chest'],dec=.5,us=14)
 CR=[(.40,.236,.190,.0),(.55,.224,.180,.002),(.75,.206,.165,.005),(.93,.190,.150,.012),(1.05,.180,.146,.016),(1.20,.188,.141,.010),(1.29,.190,.129,.002),(1.345,.166,.110,-.004),(1.385,.112,.088,-.008),(1.44,.074,.072,-.010),(1.5,.066,.066,-.012)]
 HEM=.56
-def core(x,y,z):
+def core(x,y,z,mode=0):
     a=np.arctan2(x,z);n=noise(x,y,z,7.);dn=np.clip((1.02-y)/.42,0,1)
     d=rings(x,y,z,CR,2.25)-.011*dn*np.sin(a*9+n*2.0+3*(y-.6))-.0035*(1-dn)*ridge(y*42+np.abs(x)*55+n*3)*gauss(np.abs(x)-.13,.06)*np.clip((y-1.0)/.08,0,1)
-    s,t=sleeve(x,y,z,J,(.064,.056,.054),.0065);sl=s<d;dt=d;d=smin(d,s,.028);return d,t,sl,dt
+    s,t=sleeve(x,y,z,J,(.064,.056,.054),.0065);sl=s<d;dt=d;
+    if mode==1:return d,t*0-9,sl&False,d
+    if mode==2:return s,t,sl|True,s
+    d=smin(d,s,.028);return d,t,sl,dt
 LP=[(.030,1.475),(.060,1.462),(.094,1.408),(.083,1.383),(.111,1.372),(.100,1.300),(.052,1.12),(.030,1.12)]
 def openw(y):return np.interp(y,[.5,.8,1.05,1.14,1.42,1.46],[.105,.082,.062,.055,.040,.045]).astype(f)
-def coat(x,y,z):
-    d,t,sl,dt=core(x,y,z);dc=d;X=np.abs(x);fr=z>.0
+def coat(x,y,z,mode=1):
+    d,t,sl,dt=core(x,y,z,mode);
+    if mode==2:
+        d=d-.0022*np.clip((t-.79)/.02,0,1);return np.maximum(shell(d,.0085),(t-.965)*.24)
+    dc=d;X=np.abs(x);fr=z>.0
     r=np.where(fr,poly(X,y,LP),1);d0=d
     d=raise_(d,np.where(z>0,r,1),.0055)
     for c,h in(((.135,.80),(.050,.062)),((.118,1.215),(.034,.036))):
@@ -81,10 +87,11 @@ def coat(x,y,z):
         d=raise_(d,q,.0042);d=d+.002*(q<0)*gauss(y-c[1]-h[1]+.016,.0014)
     d=np.where(sl,d-.0022*np.clip((t-.79)/.02,0,1),d)
     d=d+.0018*gauss(y-HEM-.022,.0012)
-    s=opencut(d,dt+d-dc,t,y,.0085,.965);s=np.maximum(s,HEM-y);
+    s=shell(d,.0085);s=np.maximum(s,HEM-y);
     s=np.maximum(s,(y-1.462+.35*np.maximum(z,0)))
     o=np.where(z>.02,openw(y)-X,-1);return np.maximum(s,o)
-C.sdf('Coat',coat,(-.33,.54,-.23),(.33,1.50,.23),.0029,'coat',TOR+ARM[:3]+ARM[4:7]+['LeftUpperLeg','RightUpperLeg'],dec=.22,us=9,wk=.022)
+C.sleeves(lambda x,y,z:coat(x,y,z,2),'coat',us=9)
+C.sdf('Coat',coat,(-.33,.54,-.23),(.33,1.50,.23),.0029,'coat',TOR+['LeftUpperLeg','RightUpperLeg'],dec=.22,us=9,wk=.022)
 def btn(x,y,z):
     d,*_=core(x,y,z);b=np.full_like(x,1)
     for yy in(1.08,.96,.84):b=np.minimum(b,ln(np.abs(x)*0+x-openw(yy)-.016,y-yy,0)-.0085)
@@ -110,4 +117,4 @@ for i,m in((0,'shoe'),(1,'sole')):
     C.sdf(m,sf,(-.25,-.01,-.13),(.25,.13,.24),.0022,m,['LeftFoot','RightFoot'],dec=.4)
 C.arms(.024)
 ARMP=lambda:0
-C.save({'Pose':{'LeftUpperArm':[((0,0,1),14),((1,0,0),-26)],'LeftLowerArm':[((1,0,0),-88),((0,1,0),-22)],'RightUpperArm':[((0,0,1),-10),((1,0,0),8)],'RightLowerArm':[((1,0,0),-22)],'Head':[((0,1,0),-8),((1,0,0),3)]}})
+C.save({})

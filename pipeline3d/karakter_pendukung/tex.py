@@ -54,4 +54,32 @@ def face(n,P,skin,lip,blush=1,freck=0,stub=None,brown=.0,line=.55):
     mix(.85*g(y-ly,.0008+.0003*b)*(np.abs(u)<1.04),np.array(lip)*.30)
     op=lids(x,y,P);mix(line*g(op-.0006,.0014)*(y>P['ey']-.004),sk*.22);mix(.4*g(op-.0006,.0011)*(y<=P['ey']-.004),sk*np.array([.55,.35,.33]))
     sv(C,n)
-if __name__=='__main__':fabrics()
+def patterns():
+    N=1024;y,x=np.mgrid[:N,:N]/N
+    def col(m,a,b):m=np.clip(m,0,1)[...,None];return np.array(a)*(1-m)+np.array(b)*m
+    wv=(1+.03*wn(N,1))[...,None]
+    # kawung batik
+    def kaw(n,bg,fg,ln):
+        k=4;u=(x*k)%1-.5;v=(y*k)%1-.5;C=np.ones((N,N,3))*np.array(bg);sh=0;li=0
+        for ox,oy in((0,0),(.5,.5),(-.5,.5),(.5,-.5),(-.5,-.5)):
+            for s in(1,-1):
+                a=((u-ox)+s*(v-oy))/2**.5;b=((u-ox)-s*(v-oy))/2**.5
+                for q in(1,-1):
+                    e=np.hypot((a*q-.175)/.145,b/.085);sh=np.maximum(sh,np.clip((1-e)*14,0,1));li=np.maximum(li,np.exp(-((e-.62)/.07)**2)*(e<1));li=np.maximum(li,np.exp(-(np.hypot(a*q-.175,b)/.016)**2))
+            li=np.maximum(li,np.exp(-((np.hypot(u-ox,v-oy)-.02)/.012)**2)*.9)
+        C=C*(1-sh[...,None])+np.array(fg)*sh[...,None];C=C*(1-li[...,None])+np.array(ln)*li[...,None];sv(C*wv,n)
+    kaw('batik1.png',(.20,.12,.09),(.86,.70,.47),(.45,.22,.12));kaw('batik2.png',(.10,.18,.30),(.80,.74,.62),(.60,.30,.18))
+    # parang (diagonal) for sarongs
+    d=((x+y)*5)%1;w=np.abs(((x-y)*10+.35*np.sin(2*np.pi*(x+y)*5))%1-.5);C=col((np.abs(d-.5)<.40)*1.,(.24,.13,.09),(.72,.50,.28));C=np.where(((w<.20)&(np.abs(d-.5)<.34))[...,None],np.array((.33,.17,.11)),C);C=np.where((np.abs(np.abs(d-.5)-.44)<.02)[...,None],np.array((.86,.72,.50)),C);sv(G(C,(1,1,0),mode='wrap')*wv,'parang.png')
+    # stripes, plaid, floral
+    C=col(((y*8)%1<.42)*1.,(.95,.93,.88),(.80,.24,.22));sv(C*wv,'stripe.png')
+    a=((x*5)%1<.5)*.5+((y*5)%1<.5)*.5;C=col(a,(.86,.82,.72),(.23,.36,.44));l=(np.abs((x*5)%1-.75)<.03)|(np.abs((y*5)%1-.75)<.03);C=np.where(l[...,None],np.array((.80,.42,.22)),C);sv(C*wv,'plaid.png')
+    C=np.ones((N,N,3))*.97;r=np.random.RandomState(8)
+    for i in range(46):
+        cx,cy=r.rand(2);R=.030+.028*r.rand();px=(x-cx+.5)%1-.5;py=(y-cy+.5)%1-.5;t=np.arctan2(py,px)+r.rand()*6;q=np.hypot(px,py)/R
+        lf=np.clip((.55+.0*t+.95*np.abs(np.cos(t*1.5))**.6*.9-q*1.1)*9,0,1)*(i%3==0);C=C*(1-lf[...,None])+np.array((.45,.58,.40))*lf[...,None]
+        pt=np.clip((.62+.38*np.abs(np.cos(t*2.5))-q)*12,0,1);c=[(1,.78,.72),(1,.90,.62),(.98,.62,.60)][i%3];C=C*(1-pt[...,None])+np.array(c)*(1-.25*np.clip(1-q,0,1)[...,None])*pt[...,None];ce=np.clip((.2-q)*12,0,1);C=C*(1-ce[...,None])+np.array((.90,.60,.20))*ce[...,None]
+    sv(C*wv,'floral.png')
+    # woven bamboo
+    k=26;i=(x*k).astype(int);j=(y*k).astype(int);h=np.where((i//2+j//2)%2==0,np.sin(np.pi*((x*k)%1)),np.sin(np.pi*((y*k)%1)));nrm(G(h,2,mode='wrap'),2.0,'woven_n.png');sv((.62+.33*h+.05*wn(N,3))[...,None]*np.array([1,.97,.9]),'woven.png')
+if __name__=='__main__':fabrics();patterns()

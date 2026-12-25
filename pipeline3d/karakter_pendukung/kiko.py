@@ -38,18 +38,25 @@ for i,m in((0,'brass'),(1,'strap'),(2,'lens')):C.sdf('Gog%d'%i,gog(i),(-.08,.05,
 # raincoat (adult space, scaled by C.sc)
 TR=[(.60,.250,.205,.0),(.72,.238,.192,.002),(.88,.214,.170,.004),(1.02,.192,.150,.006),(1.16,.182,.140,.006),(1.27,.178,.130,.002),(1.34,.156,.108,-.004),(1.39,.108,.084,-.008),(1.44,.074,.070,-.008),(1.52,.070,.068,-.008)]
 HEM=.735
-def core(x,y,z):
+def core(x,y,z,mode=0):
     a=np.arctan2(x,z);n=noise(x,y,z,7.);dn=np.clip((1.05-y)/.3,0,1);d=rings(x,y,z,TR,2.2)-.012*dn*np.sin(a*8+n*2.4)-.0035*n-.004*ridge(y*30+np.cos(a*2)*2+n*3)*(1-dn)*np.clip((1.26-y)/.06,0,1)
-    s,t=sleeve(x,y,z,J,(.074,.068,.064),.0095,fr=.9);sl=s<d;return smin(d,s,.03),t,sl,d
-def coat(x,y,z,raw=0):
-    d,t,sl,dt=core(x,y,z);dc=d;X=np.abs(x);F=lambda r:np.where(z>0,r,1)
+    s,t=sleeve(x,y,z,J,(.074,.068,.064),.0095,fr=.9);sl=s<d
+    if mode==1:return d,t*0-9,sl&False,d
+    if mode==2:return s,t,sl|True,s
+    return smin(d,s,.03),t,sl,d
+def coat(x,y,z,raw=0,mode=1):
+    d,t,sl,dt=core(x,y,z,mode);
+    if mode==2:
+        d=d-.006*np.clip((t-.77)/.02,0,1);return np.maximum(shell(d,.011),(t-.93)*.24)
+    dc=d;X=np.abs(x);F=lambda r:np.where(z>0,r,1)
     d=raise_(d,F(np.abs(x-.002)-.030),.005,.003);d=raise_(d,np.maximum(1.262+.012*np.cos(X*18)-y,X-.168),.0045,.004)
     q=F(rect(X,y,(.118,.905),(.050,.060),.012));d=raise_(d,q,.006,.003);d=raise_(d,F(rect(X,y,(.118,.958),(.055,.020),.008)),.005,.003)
     d=np.where(sl,d-.006*np.clip((t-.77)/.02,0,1),d+.003*gauss(y-HEM-.03,.0018))
     if raw:return d,t,sl
-    s=opencut(d,dt+d-dc,t,y,.011,.93);s=np.maximum(s,HEM-y);s=np.maximum(s,y-1.405)
+    s=shell(d,.011);s=np.maximum(s,HEM-y);s=np.maximum(s,y-1.405)
     v=X-(y-1.315)*.75;return np.maximum(s,np.where(z>.0,-np.maximum(v,1.315-y),-1))
-C.sdf('Raincoat',coat,(-.34,.70,-.25),(.34,1.45,.25),.0031,'rain',TOR+ARM[:3]+ARM[4:7]+['LeftUpperLeg','RightUpperLeg'],dec=.24,us=7,wk=.024)
+C.sleeves(lambda x,y,z:coat(x,y,z,0,2),'rain',us=7)
+C.sdf('Raincoat',coat,(-.34,.70,-.25),(.34,1.45,.25),.0031,'rain',TOR+['LeftUpperLeg','RightUpperLeg'],dec=.24,us=7,wk=.024)
 def tog(part):
     def fn(x,y,z):
         d,_,_=coat(x,y,z,1);b=np.full_like(x,1)
@@ -79,4 +86,4 @@ def bf(i):
     return fn
 C.sdf('Boot',bf(0),(-.25,-.01,-.15),(.25,.37,.23),.0026,'boot',['LeftLowerLeg','LeftFoot','RightLowerLeg','RightFoot'],dec=.35);C.sdf('BootSole',bf(1),(-.25,-.01,-.15),(.25,.05,.23),.0022,'sole',['LeftFoot','RightFoot'],dec=.4)
 C.arms(.006)
-C.save({'Pose':{'LeftUpperArm':[((0,0,1),16),((1,0,0),-8)],'LeftLowerArm':[((1,0,0),-30)],'RightUpperArm':[((0,0,1),-24),((1,0,0),-40)],'RightLowerArm':[((1,0,0),-100)],'Head':[((0,0,1),5),((1,0,0),-6)]}})
+C.save({})
