@@ -48,16 +48,20 @@ const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...rep);}return t;}
 
 // ================= post chain factory =================
-function chain(scene,cam,{bloom=0.5,focus=0,aperture=0,grade=[1,1,1]}={}){
+function chain(scene,cam,{bloom=0.5,focus=0,aperture=0,grade=[1,1,1],maxblur=0.012,dofHide=false}={}){
  const c=new EffectComposer(R);c.setPixelRatio(PR);c.setSize(W,H);c.addPass(new RenderPass(scene,cam));
- let bok=null;if(aperture>0){bok=new BokehPass(scene,cam,{focus,aperture,maxblur:0.012});c.addPass(bok);}
+ let bok=null;if(aperture>0){bok=new BokehPass(scene,cam,{focus,aperture,maxblur});c.addPass(bok);
+  // dofHide: glow sprites/additive planes don't write depth in the beauty pass, so keep them out of the depth pass too (no square halos)
+  if(dofHide){const r0=bok.render.bind(bok);bok.render=function(...a){const hid=[];scene.traverse(o=>{if(o.visible&&(o.isSprite||o.isPoints||(o.material&&o.material.depthWrite===false))){o.visible=false;hid.push(o);}});r0(...a);for(const o of hid)o.visible=true;};}}
  const b=new UnrealBloomPass(new THREE.Vector2(W/2,H/2),bloom,0.7,0.85);c.addPass(b);
- const fx=new ShaderPass({uniforms:{gt:{value:0},tDiffuse:{value:null},flash:{value:0},fcol:{value:V3(1,1,1)},fade:{value:0},vig:{value:0.75},sat:{value:0.85},lift:{value:V3(...grade)},zb:{value:0},mb:{value:new THREE.Vector2(0,0)}},
+ const fx=new ShaderPass({uniforms:{gt:{value:0},tDiffuse:{value:null},flash:{value:0},fcol:{value:V3(1,1,1)},fade:{value:0},vig:{value:0.75},sat:{value:0.85},lift:{value:V3(...grade)},zb:{value:0},mb:{value:new THREE.Vector2(0,0)},con:{value:0},shc:{value:V3(1,1,1)},hic:{value:V3(1,1,1)},ca:{value:0}},
   vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
-  fragmentShader:`uniform sampler2D tDiffuse;uniform float flash,fade,vig,sat,zb,gt;uniform vec2 mb;uniform vec3 fcol,lift;varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float flash,fade,vig,sat,zb,gt,con,ca;uniform vec2 mb;uniform vec3 fcol,lift,shc,hic;varying vec2 vUv;
   void main(){vec2 d=vUv-0.5;vec3 c=vec3(0.0);
-   if(zb>0.001){for(int i=0;i<10;i++){float k=1.0-zb*0.035*float(i);c+=texture2D(tDiffuse,0.5+d*k).rgb;}c/=10.0;}else if(length(mb)>0.0005){for(int i=0;i<14;i++){c+=texture2D(tDiffuse,vUv+mb*(float(i)/13.0-0.5)).rgb;}c/=14.0;}else c=texture2D(tDiffuse,vUv).rgb;
+   if(zb>0.001){for(int i=0;i<10;i++){float k=1.0-zb*0.035*float(i);c+=texture2D(tDiffuse,0.5+d*k).rgb;}c/=10.0;}else if(length(mb)>0.0005){for(int i=0;i<14;i++){c+=texture2D(tDiffuse,vUv+mb*(float(i)/13.0-0.5)).rgb;}c/=14.0;}else if(ca>0.0){vec2 o=d*ca;c=vec3(texture2D(tDiffuse,vUv+o).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-o).b);}else c=texture2D(tDiffuse,vUv).rgb;
    float l=dot(c,vec3(0.299,0.587,0.114));c=mix(vec3(l),c,sat)*lift;
+   if(con>0.0){c=0.18*pow(max(c,vec3(0.0))/0.18,vec3(1.0+con));}
+   c*=mix(shc,hic,smoothstep(0.02,0.6,l));
    c*=mix(1.0,smoothstep(0.95,0.3,length(d*vec2(1.0,0.72))),vig);
    float gn=fract(sin(dot(gl_FragCoord.xy+gt*91.7,vec2(12.9898,78.233)))*43758.5453);c+=(gn-0.5)*0.012;c=mix(c,fcol,flash);c*=1.0-fade;gl_FragColor=vec4(c,1.0);}`});
  c.addPass(fx);c.addPass(new OutputPass());c.fx=fx.material.uniforms;c.bloom=b;c.bok=bok;return c;}
