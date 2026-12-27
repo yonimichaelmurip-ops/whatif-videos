@@ -253,7 +253,7 @@ window.renderFrame=function(t){labs=[];WIND.uT.value=t;WIND.uS.value=1;let foc=n
   cBlue.intensity=60*fl(0.12);flash=hd>0?Math.exp(-hd*10)*0.9:0;fcol=[3.2,2.8,2.0];
   const sway=V3(Math.sin(t*1.1)*0.4,0,0);const end=V3(-2.6,1.7,8.6);const k=sm((t-(tHit-0.8))/0.75);const pA=V3(-1.6,1.25,zA+7.2).add(sway);cam.position.copy(pA).lerp(end,k);const orb=hd>0?hd:0;if(hd>-0.1){const a=-0.29+0.42*sm((orb)/3.6),yk=sm((t-(CTA-3.75))/0.8),rr=lerp(8.98,7.9,sm(orb/2))+3.0*yk;cam.position.lerp(V3(Math.sin(a)*rr,1.7-orb*0.25,Math.cos(a)*rr),sm((hd+0.1)/0.5));}
   const sh=0.03+(hd>0?0.16*Math.exp(-hd*2.4):0.03);cam.position.x+=Math.sin(t*31)*sh*0.5;cam.position.y+=Math.sin(t*37+1)*sh*0.5;const yk2=hd>0?sm((t-(CTA-3.75))/0.8):0;const la=V3(0,0.15,zA-1.5).lerp(V3(0,0.15-1.0*yk2,0),k);cam.up.set(Math.sin(0.04*Math.sin(t)),1,0);cam.fov=lerp(52,44,k);cam.updateProjectionMatrix();cam.lookAt(la);foc=hd<0?NA.position.clone():V3(0,0,0.5);
-  const e=t-T0;if(e<0.35){zb=(1-e/0.35)*1.0;flash=Math.max(flash,(1-e/0.35)*0.9);fcol=[1,0.85,0.55];}
+  const e=t-T0;if(e<0.35){zb=(1-e/0.35)*1.0;}
   const o2=t-(CTA-0.0);if(hd>0.2){const d2=clamp((t-(CTA-0.2))/0.2);if(d2>0)zb=0;}
   cnt=t<S[6]-0.1?`<div class="q">RASENGAN NYATA LAHIR DI</div><div class="a" style="font-size:88px">PENUMBUK PARTIKEL</div>`:t<tSep-0.15?`<div class="a" style="font-size:108px">2 INTI EMAS</div><div class="q">DITABRAKKAN</div>`:`<div class="q">BERPUTAR</div><div class="a" style="font-size:86px">10 MILIAR TRILIUN×</div><div class="q" style="font-size:54px">LEBIH CEPAT DARI TORNADO</div>`;
  }
