@@ -24,7 +24,7 @@ def one(f):
     for l in (b, Image.open(hp).convert('RGBA').resize(b.size, Image.LANCZOS), Image.open(bp.replace('/b', '/f')).convert('RGBA')): ch.alpha_composite(l)
     n = (round(780 * S), round(770 * S)); ch = ch.resize(n, Image.LANCZOS); bob = 5 * math.sin(2 * math.pi * t / 1.7) * .85; x, y = round(W - 600 * S - 34 - 90 * S), round(H - 760 * S + 34 - 10 * S + bob + dy)
     L = Image.new('RGBA', (W, H)); L.paste(ch, (x, y)); A = L.getchannel('A'); al = np.asarray(A, float) / 255
-    e = np.mean([look(scene(2 * (f + d)), 0) for d in (-6, 0, 6)], 0); tint, lum, hot = e[:3], e[3], e[4:]; tint = 1 + (tint / max(tint.max(), 1e-3) * 1.12 - 1) * .55; ex = .80 + .42 * min(1, lum / .42) ** .8 if lum < .42 else 1.2; ex = min(ex, 1.08) * .92
+    e = np.mean([look(scene(2 * (f + d)), 0) for d in (-6, 0, 6)], 0); tint, lum, hot = e[:3], e[3], e[4:]; tint = 1 + (tint / max(tint.max(), 1e-3) * 1.12 - 1) * .55; ex = .86 + .38 * min(1, lum / .42) ** .8 if lum < .42 else 1.2; ex = min(ex, 1.08) * .92
     c = np.asarray(L, float)[..., :3] / 255; g = c @ [.2126, .7152, .0722]; c = g[..., None] + (c - g[..., None]) * .90; c = c * tint * ex
     sh = lambda im, dx, dy_, r: np.asarray(im.transform(im.size, Image.AFFINE, (1, 0, -dx, 0, 1, -dy_)).filter(ImageFilter.GaussianBlur(r)), float) / 255
     far = np.clip(al - sh(A, -46, -14, 26), 0, 1); c *= (1 - .55 * far)[..., None]      # away from the light: darker
