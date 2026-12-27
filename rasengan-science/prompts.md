@@ -26,12 +26,12 @@ Add normal maps made in code: stone, woven cotton, skin and water ripples. Build
 ## 3. Roughness map
 *batu basah mengilap, kain tidak*
 
-Give every surface its own shine. Stone near the water is wet, dark and shiny, stone above it is dry. Eyes and the gold clip shine, the gi does not. Water reflects the sky. Make a simple environment with PMREMGenerator so there is something to reflect.
+Give every surface its own shine. Stone near the water is wet, dark and shiny, stone above it is dry. Eyes and the gold clip shine, the T-shirt does not. Water reflects the sky. Make a simple environment with PMREMGenerator so there is something to reflect.
 
 ## 4. Ambient occlusion
 *bayangan di sela jari*
 
-Write a pass that uses the depth texture and darkens gaps: between the fingers, in the folds of the gi, under the hair, between stones, where the body meets the water. Two sizes, 3 cm and 15 cm. The ball makes its own light, so it never gets dark.
+Write a pass that uses the depth texture and darkens gaps: between the fingers, in the folds of the clothes, under the hair, between stones, where the body meets the water. Two sizes, 3 cm and 15 cm. The ball makes its own light, so it never gets dark.
 
 ## 5. HDRI sky
 *senja datang*
@@ -51,7 +51,7 @@ Turn the pond into a mirror: draw the scene a second time from under the water w
 ## 8. Subsurface scattering
 *cahaya menembus jari*
 
-Let the light of the ball go through thin things. Fingers glow warm, the gi near the ball glows a little blue, leaves in front of the sun light up.
+Let the light of the ball go through thin things. Fingers glow warm, the cloth near the ball glows a little blue, leaves in front of the sun light up.
 
 ## 9. Particles
 *chakra tersedot dan dipadatkan*

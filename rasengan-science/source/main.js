@@ -8,7 +8,7 @@ const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, 0.3
 document.body.classList.toggle('still', manual); document.body.classList.toggle('clean', Q.has('clean')); textures(); const env = await sky(R, scene);
 const hemi = new THREE.HemisphereLight('#ffffff', '#b9d2c0', 1.7), day = new THREE.DirectionalLight('#ffffff', 1.9); day.position.set(-30, 60, 50); scene.add(hemi, day);
 const sun = new THREE.DirectionalLight(new THREE.Color(1, 0.62, 0.36), 0); sun.position.copy(SUN).multiplyScalar(60); sun.castShadow = true; sun.shadow.mapSize.setScalar(manual || full ? 4096 : 2048); Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -12, near: 5, far: 110 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = 2.2; scene.add(sun);
-const glow = new THREE.PointLight(0xa9d4ff, 9, 16, 1.7); glow.position.set(-0.1, 1.2, 2.0); scene.add(glow);
+const glow = new THREE.PointLight(0xcfe3ff, 9, 16, 1.7); glow.position.set(-0.1, 1.2, 2.0); scene.add(glow); const bounce = new THREE.PointLight(0xffc29a, 0, 20, 1.7); bounce.position.set(-0.6, 2.6, 2.6); scene.add(bounce);      // evening light thrown back by the pond, keeps the skin warm
 const land = ground(), rocks = stones(), trees = forest(!(manual || full)), water = pond(WAIST), who = await hero(), ras = ball(scene); scene.add(land, rocks, trees.G, water, who);
 
 // ---------- word 7: the same world seen from under the water, cut off at the surface
@@ -35,7 +35,7 @@ const WORDS = [
   { name: LIST[10][0], on: true, set: set(11) },    // fx.js: MB
   { name: LIST[11][0], on: true, set: set(12) },    // fx.js: FN + bloom
 ];
-function apply() { for (let i = 1; i <= 12; i++) k[i] = K[i] * K[i] * (3 - 2 * K[i]); const e = k[5]; hemi.intensity = 1.7 * (1 - e); day.intensity = 1.9 * (1 - e); sun.intensity = 15 * e; sun.shadow.intensity = k[6]; glow.intensity = (7 + 21 * e) * (1 + 0.05 * Math.sin(U.t.value * 11)); scene.environment = e > 0.5 ? env.eve : env.plain; scene.environmentIntensity = e > 0.5 ? 0.27 * (e * 2 - 1) + 0.08 : 0.55 * k[3] * (1 - e * 1.6);
+function apply() { for (let i = 1; i <= 12; i++) k[i] = K[i] * K[i] * (3 - 2 * K[i]); const e = k[5]; hemi.intensity = 1.7 * (1 - e); day.intensity = 1.9 * (1 - e); sun.intensity = 15 * e; sun.shadow.intensity = k[6]; bounce.intensity = 15 * e; glow.intensity = (7 + 30 * e) * (1 + 0.05 * Math.sin(U.t.value * 11)); scene.environment = e > 0.5 ? env.eve : env.plain; scene.environmentIntensity = e > 0.5 ? 0.27 * (e * 2 - 1) + 0.08 : 0.55 * k[3] * (1 - e * 1.6);
   trees.toy.forEach((m) => { m.visible = k[1] < 0.999; }); trees.real.forEach((m) => { m.visible = k[1] > 0.001; }); }
 const K = new Array(13).fill(0);
 
