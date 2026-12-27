@@ -1,0 +1,8 @@
+// joints from poses_v2.json -> three arms (hold, chidori, resting) in metres next to the right wrist
+import fs from 'fs'; import { arm } from '../character/hand.js';
+const P = JSON.parse(fs.readFileSync('/tmp/fx/poses_v2.json')), e = (a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString('base64'), out = {};
+const J = (k, s) => ({ A: P.j[k][s + 'UpperArm'], E: P.j[k][s + 'LowerArm'], W: P.j[k][s + 'Hand'] }), H = P.j.A.hand, T0 = Date.now();
+const L = { hold: { ...J('A', 'Right'), f: [.20, .10, .97], n: [0, 1, -.06], side: 'R', pose: 'hold' }, chi: { ...J('C', 'Left'), f: [.10, -.90, .42], n: [-.10, -.42, -.90], side: 'L', pose: 'claw' }, rest: { ...J('A', 'Left'), f: [.10, -.97, .20], n: [-.95, -.10, -.15], side: 'L', pose: 'rest' } };
+for (const [k, o] of Object.entries(L)) { const a = arm(o), rel = (x) => { const r = new Float32Array(x.length); for (let i = 0; i < x.length; i++) r[i] = x[i] - H[i % 3]; return r; }, r3 = (p) => p.map((v, i) => +(v - H[i]).toFixed(4)); const i8 = (x) => Int8Array.from(x, (v) => Math.round(v * 127));
+  out[k] = { pos: e(rel(a.skin.pos)), nor: e(i8(a.skin.nor)), id: e(a.skin.id), flex: e(a.skin.flex), hold: e(a.skin.hold), npos: e(rel(a.nail.pos)), nnor: e(i8(a.nail.nor)), nid: e(a.nail.id), nflex: e(a.nail.flex), tips: a.tips.map(r3), palm: r3(a.palm), back: r3(a.back), segs: a.segs.map((s) => s.map(r3)), E: r3(o.E), W: r3(o.W), A: r3(o.A) }; console.log(k, a.skin.pos.length / 3, 'verts', Date.now() - T0, 'ms', a.tips.map((t) => t.map((v) => v.toFixed(3)).join()).join(' ')); }
+fs.writeFileSync('/tmp/fx/arms.json', JSON.stringify(out));
