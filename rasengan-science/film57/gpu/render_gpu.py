@@ -5,12 +5,12 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 from PIL import Image
 D = os.path.dirname(os.path.abspath(__file__)); ap = argparse.ArgumentParser(); ap.add_argument('--test', action='store_true'); ap.add_argument('--ss', default='2'); ap.add_argument('--channel', default='chrome'); a = ap.parse_args()
-FPS, KOL, CTA, END = 60, 21.45, 30.58, 39.8167; F = os.path.join(D, 'frames'); O = os.path.join(D, 'out'); os.makedirs(F, exist_ok=True); os.makedirs(O, exist_ok=True)
+FPS, KOL, CTA, END = 60, 21.45, 30.58, 39.8167; F = os.path.join(D, 'frames_v3'); O = os.path.join(D, 'out_v3'); os.makedirs(F, exist_ok=True); os.makedirs(O, exist_ok=True)
 class H(SimpleHTTPRequestHandler):
     def log_message(s, *x): pass
 srv = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=os.path.join(D, 'web'))); threading.Thread(target=srv.serve_forever, daemon=True).start()
 todo = [f for f in range(round(END * FPS)) if not KOL <= f / FPS < CTA]
-if a.test: todo = [60, 390, 700, 1008, 1202, 2352]
+if a.test: todo = [60, 390, 590, 730, 1008, 1202, 2352]
 with sync_playwright() as p:
     b = p.chromium.launch(channel=a.channel, headless=True, args=['--headless=new', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu', '--force_high_performance_gpu', '--disable-background-timer-throttling'])
     pg = b.new_page(viewport={'width': 1080, 'height': 1920}); pg.on('pageerror', lambda e: print('ERR', e, flush=True)); pg.on('console', lambda m: print(m.type, m.text[:300], flush=True) if m.type == 'error' else None)
