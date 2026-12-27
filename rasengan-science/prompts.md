@@ -39,7 +39,7 @@ Write a pass that uses the depth texture and darkens gaps: between the fingers, 
 Replace the flat sky with a sunset HDRI from Poly Haven (CC0), built into the file. Use it as background and as environment. Turn off the white daylight. The sun stands behind the hero, above the picture, and the ball becomes the main light on the face. Far bamboo fades into haze.
 
 ## 6. Soft shadows
-*bayangan bambu jatuh ke tubuh*
+*bayangan bambu jatuh ke kolam*
 
 Turn on soft shadows for the sun. Bamboo throws long stripes over the pond and the bank. Leave a lane open so a rim of sun still reaches the hair and shoulder. Blend with light.shadow.intensity.
 

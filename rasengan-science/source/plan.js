@@ -5,7 +5,7 @@ export const WORDS = [
   ['Roughness map', 'batu basah mengilap, kain tidak'],
   ['Ambient occlusion', 'bayangan di sela jari'],
   ['HDRI sky', 'senja datang'],
-  ['Soft shadows', 'bayangan bambu jatuh ke tubuh'],
+  ['Soft shadows', 'bayangan bambu jatuh ke kolam'],
   ['Planar reflection', 'kolam jadi cermin'],
   ['Subsurface scattering', 'cahaya menembus jari'],
   ['Particles', 'chakra tersedot dan dipadatkan'],

@@ -52,7 +52,7 @@ export function real(m, o = {}) {
       .replace('#include <opaque_fragment>', `#include <opaque_fragment>
 {vec3 v=vWP-cameraPosition;float d=length(v);float m=pow(max(dot(v/d,sunD),0.),5.);vec3 hz=vec3(.050,.066,.095)+sunC*.20*m;gl_FragColor.rgb=mix(gl_FragColor.rgb,hz,k[5]*(1.-exp(-max(d-21.,0.)*.034)));}      // word 5: evening haze, far things fade`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${o.sss ? `{vec3 V=normalize(cameraPosition-vWP),N=normalize(vWN);
-        ${o.leaf ? 'float b=pow(max(dot(-V,sunD),0.),2.5);totalEmissiveRadiance+=ssC*sunC*diffuseColor.rgb*b*9.*k[8]*k[5];' : `vec3 L=-vWP;float d=length(L);L/=d;            // light of the ball that goes through thin flesh or cloth and comes out on our side
+        ${o.leaf ? 'float b=pow(max(dot(-V,sunD),0.),2.5);totalEmissiveRadiance+=ssC*sunC*diffuseColor.rgb*b*4.5*k[8]*k[5];' : `vec3 L=-vWP;float d=length(L);L/=d;            // light of the ball that goes through thin flesh or cloth and comes out on our side
         float thru=pow(clamp(dot(-V,normalize(L+N*.25))*.5+.5,0.,1.),3.)*clamp(.75-dot(N,L)*.75,0.,1.);float edge=pow(1.-abs(dot(N,V)),1.5);
         totalEmissiveRadiance+=ssC*thru*(.55+1.2*edge)*${(o.sssK || 1).toFixed(2)}*smoothstep(3.4,1.,d)*k[8];float r=pow(1.-abs(dot(N,V)),3.)*pow(max(dot(-V,sunD),0.),2.);totalEmissiveRadiance+=ssC*sunC*r*.3*k[8]*k[5];`}}` : ''}`); };
   m.customProgramCacheKey = () => JSON.stringify(o); return m; }
@@ -92,7 +92,7 @@ export function forest(lite) { const G = new THREE.Group(), o = new THREE.Object
   spots.forEach(([x, z, h, r], i) => { o.position.set(x, groundH(x, z) - 0.5, z); o.rotation.set((rnd() - 0.5) * 0.1, rnd() * 6, (rnd() - 0.5) * 0.1); o.scale.set(r, h, r); o.updateMatrix(); culm.setMatrixAt(i, o.matrix); }); culm.castShadow = culm.receiveShadow = true; culm.frustumCulled = false; G.add(culm);
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0.5, 0.32, 0.05, -0.5, 0.32, 0.05, 0.3, 0.65, 0, -0.3, 0.65, 0, 0, 1, -0.12], 3)); lg.setIndex([0, 1, 2, 2, 1, 3, 2, 3, 4, 4, 3, 5]); lg.computeVertexNormals();
   const LN = lite ? 9000 : 15000, leaf = new THREE.InstancedMesh(lg, real(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.55, side: THREE.DoubleSide }), { grow: 1, wind: 1, leaf: 1, sss: '#ffffff' }), LN), c = new THREE.Color();
-  for (let i = 0; i < LN; i++) { const [x, z] = spots[Math.floor(rnd() * (spots.length - 4))], y = 3 + Math.pow(rnd(), 0.75) * 34, a = rnd() * 6.283, r = 0.3 + rnd() * 3.4, s = 1.1 + rnd() * 1.5; o.position.set(x + Math.cos(a) * r, y - r * 0.4, z + Math.sin(a) * r); o.rotation.set(Math.PI * 0.62 + (rnd() - 0.5), rnd() * 6.28, (rnd() - 0.5)); o.scale.set(s * 0.12, s * 0.9, s); o.updateMatrix(); leaf.setMatrixAt(i, o.matrix); leaf.setColorAt(i, c.setHSL(0.21 + rnd() * 0.06, 0.34 + rnd() * 0.18, 0.12 + rnd() * 0.12)); }
+  for (let i = 0; i < LN; i++) { const [x, z] = spots[Math.floor(rnd() * (spots.length - 4))], y = 3 + Math.pow(rnd(), 0.75) * 34, a = rnd() * 6.283, r = 0.3 + rnd() * 3.4, s = 1.1 + rnd() * 1.5; o.position.set(x + Math.cos(a) * r, y - r * 0.4, z + Math.sin(a) * r); o.rotation.set(Math.PI * 0.62 + (rnd() - 0.5), rnd() * 6.28, (rnd() - 0.5)); o.scale.set(s * 0.12, s * 0.9, s); o.updateMatrix(); leaf.setMatrixAt(i, o.matrix); leaf.setColorAt(i, c.setHSL(0.21 + rnd() * 0.06, 0.20 + rnd() * 0.12, 0.12 + rnd() * 0.12)); }
   leaf.castShadow = true; leaf.frustumCulled = false; G.add(leaf); return { G, toy, real: [culm, leaf] }; }
 
 // ---------- words 3 and 7: the pond. Flat blue, then shiny, then a real mirror (a second picture from under the water).
@@ -103,7 +103,7 @@ export function pond(waist) { const m = new THREE.ShaderMaterial({ uniforms: { .
    vec2 dir=w.xz/max(rb,.05);float ring=cos(rb*5.5-t*7.)*exp(-rb*.42)*smoothstep(0.,.6,rb);n+=dir*ring*.42;vec2 dr=normalize(w.xz-waist.xz+1e-4);n+=dr*cos((dw-1.5)*4.-t*2.6)*exp(-abs(dw-1.5)*1.1)*.16;
    float amp=.08+.52*k[2];vec3 N=normalize(vec3(-n.x*amp,1.,-n.y*amp));vec3 r=reflect(-V,N);r.y=abs(r.y);float c=max(dot(N,V),0.),F=.06+.94*pow(1.-c,4.);
    vec3 flatc=vec3(.16,.47,.66)*(1.+.25*ring);vec3 deep=mix(vec3(.05,.24,.33),vec3(.006,.022,.026),k[5]);vec3 col=mix(flatc,deep,k[3]);
-   float pool=1./(1.+rb*rb*.55);col+=vec3(.05,.32,.95)*pool*(.28+.7*k[5])*(1.+ring*.8);
+   float pool=1./(1.+rb*rb*.55);col+=vec3(.07,.30,.72)*pool*(.28+.55*k[5])*(1.+ring*.8);
    vec3 rs=sky(r,k[5]);vec4 q=RM*vec4(w,1.);vec2 uv=q.xy/q.w+N.xz*vec2(.35,.55);vec3 blur=texture2D(tRefl,uv).rgb*.4+(texture2D(tRefl,uv+vec2(.004,.002)).rgb+texture2D(tRefl,uv-vec2(.004,.002)).rgb+texture2D(tRefl,uv+vec2(-.002,.005)).rgb+texture2D(tRefl,uv-vec2(-.002,.005)).rgb)*.15;
    vec3 refl=mix(rs*.8,blur,k[7]);col=mix(col,refl,clamp(mix(F,F*.7+.34,k[7]),0.,1.)*max(k[3],k[7]));
    col+=sunC*pow(max(dot(r,sunD),0.),420.)*22.*k[5]*k[3];
