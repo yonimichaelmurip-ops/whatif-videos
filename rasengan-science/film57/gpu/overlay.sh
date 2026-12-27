@@ -1,0 +1,3 @@
+#!/bin/bash
+# text (u57) + narrator (ct60, 60 fps) -> one premultiplied picture stream and one alpha stream for join.py
+cd /tmp/fx; mkdir -p pc; ffmpeg -nostdin -y -loglevel error -framerate 60 -i u57/u%04d.png -framerate 60 -i ct60f/c%04d.png -filter_complex "[0:v]format=rgba[a];[1:v]format=rgba[b];[a][b]overlay=0:0:eof_action=pass:format=rgb,format=rgba,split[x][y];[y]alphaextract,format=yuv420p[al];[x]premultiply=inplace=1,format=yuv444p[c]" -map "[c]" -t 39.8167 -c:v libx264 -crf 10 -preset medium pc/text.mp4 -map "[al]" -t 39.8167 -c:v libx264 -crf 8 -preset medium pc/alpha.mp4; touch log/ovdone
