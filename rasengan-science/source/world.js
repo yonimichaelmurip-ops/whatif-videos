@@ -7,7 +7,7 @@ let seed = 57; export const rnd = () => (seed = (seed * 16807) % 2147483647, (se
 
 export const WATER = -2.85, SUN = V(-0.20, 0.40, -0.90).normalize();
 // shared by every shader. k[1]..k[12] = how far each word has blended in (0..1)
-export const U = { fa: { value: new THREE.Vector3(2.49, 2.40, -3.40) }, t: { value: 0 }, bl: { value: 1 }, hz: { value: 21 }, gl: { value: 22 }, k: { value: new Array(13).fill(0) }, sunD: { value: SUN }, sunC: { value: V(1.0, 0.60, 0.34) }, tSky: { value: null }, tStone: { value: null }, tWeave: { value: null }, tSkin: { value: null }, tRip: { value: null }, tRefl: { value: null }, sh: { value: null }, SM: { value: new THREE.Matrix4() }, has: { value: 0 }, RM: { value: new THREE.Matrix4() } };
+export const U = { dk: { value: 0 }, fa: { value: new THREE.Vector3(2.49, 2.40, -3.40) }, t: { value: 0 }, bl: { value: 1 }, hz: { value: 21 }, gl: { value: 22 }, k: { value: new Array(13).fill(0) }, sunD: { value: SUN }, sunC: { value: V(1.0, 0.60, 0.34) }, tSky: { value: null }, tStone: { value: null }, tWeave: { value: null }, tSkin: { value: null }, tRip: { value: null }, tRefl: { value: null }, sh: { value: null }, SM: { value: new THREE.Matrix4() }, has: { value: 0 }, RM: { value: new THREE.Matrix4() } };
 
 // ---------- word 1: value noise and fbm, in JavaScript and the same idea in GLSL
 const H = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
