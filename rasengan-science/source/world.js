@@ -7,7 +7,7 @@ let seed = 57; export const rnd = () => (seed = (seed * 16807) % 2147483647, (se
 
 export const WATER = -2.85, SUN = V(-0.20, 0.40, -0.90).normalize();
 // shared by every shader. k[1]..k[12] = how far each word has blended in (0..1)
-export const U = { t: { value: 0 }, k: { value: new Array(13).fill(0) }, sunD: { value: SUN }, sunC: { value: V(1.0, 0.60, 0.34) }, tSky: { value: null }, tStone: { value: null }, tWeave: { value: null }, tSkin: { value: null }, tRip: { value: null }, tRefl: { value: null }, sh: { value: null }, SM: { value: new THREE.Matrix4() }, has: { value: 0 }, RM: { value: new THREE.Matrix4() } };
+export const U = { t: { value: 0 }, bl: { value: 1 }, hz: { value: 21 }, gl: { value: 22 }, k: { value: new Array(13).fill(0) }, sunD: { value: SUN }, sunC: { value: V(1.0, 0.60, 0.34) }, tSky: { value: null }, tStone: { value: null }, tWeave: { value: null }, tSkin: { value: null }, tRip: { value: null }, tRefl: { value: null }, sh: { value: null }, SM: { value: new THREE.Matrix4() }, has: { value: 0 }, RM: { value: new THREE.Matrix4() } };
 
 // ---------- word 1: value noise and fbm, in JavaScript and the same idea in GLSL
 const H = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
@@ -35,14 +35,14 @@ export function textures() {
 // o: tex + scale + bump (word 2), wet (word 3), sss colour + kind (word 8), morph / grow / wind for the geometry (word 1)
 export function real(m, o = {}) {
   const own = { tN: o.tex ? U[o.tex] : { value: null }, sN: { value: o.scale || 1 }, bN: { value: o.bump || 0 }, ssC: { value: new THREE.Color(o.sss || 0) } };
-  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, own, { t: U.t, k: U.k, sunD: U.sunD, sunC: U.sunC });
+  m.onBeforeCompile = (s) => { Object.assign(s.uniforms, own, { t: U.t, bl: U.bl, hz: U.hz, k: U.k, sunD: U.sunD, sunC: U.sunC });
     const inst = '#ifdef USE_INSTANCING\nmat4 IM=instanceMatrix;\n#else\nmat4 IM=mat4(1.);\n#endif\n';
     s.vertexShader = `uniform float t,k[13];varying vec3 vWP,vWN;${o.morph ? 'attribute vec3 posN,norN;' : ''}\n` + s.vertexShader
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\n${o.morph ? 'objectNormal=normalize(mix(normal,norN,k[1]));' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${inst}${o.morph ? 'transformed=mix(position,posN,k[1]);' : ''}${o.grow ? `transformed*=${o.grow > 0 ? 'smoothstep(0.,1.,k[1])' : '1.-smoothstep(0.,1.,k[1])'};` : ''}
         ${o.wind ? 'vec3 ip=IM[3].xyz;transformed.x+=sin(t*1.3+ip.x*.4+ip.y*.2)*.16*position.y;transformed.z+=sin(t*1.7+ip.z*.5)*.12*position.y;' : ''}
         vWP=(modelMatrix*IM*vec4(transformed,1.)).xyz;vWN=normalize(mat3(modelMatrix)*mat3(IM)*objectNormal);`);
-    s.fragmentShader = `uniform float t,k[13],sN,bN;uniform sampler2D tN;uniform vec3 ssC,sunD,sunC;varying vec3 vWP,vWN;\n${NOISE}\n` + s.fragmentShader
+    s.fragmentShader = `uniform float t,bl,hz,k[13],sN,bN;uniform sampler2D tN;uniform vec3 ssC,sunD,sunC;varying vec3 vWP,vWN;\n${NOISE}\n` + s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>\n${o.mottle ? 'diffuseColor.rgb*=mix(1.,.45+1.1*fbm(vWP*.55),k[1]);' : ''}${o.moss ? 'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.085,.02),k[1]*smoothstep(.35,.8,vWN.y*.7+fbm(vWP*1.3)*.75)*smoothstep(.1,.9,vWP.y+2.85)*.9);' : ''}
         float wet=${o.wet ? `smoothstep(1.,.15,vWP.y+2.85+vn(vWP*1.6)*.5)` : '0.'};diffuseColor.rgb*=1.-.55*wet*k[3];`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(1.,mix(roughness,.1,wet)${o.tex === 'tSkin' ? '*(.85+.3*vn(vWP*9.))' : ''},k[3]);`)
@@ -50,11 +50,11 @@ export function real(m, o = {}) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.tex ? `{vec3 a=pow(abs(vWN),vec3(4.));a/=a.x+a.y+a.z;vec3 q=vWP*sN;vec2 x=texture2D(tN,q.zy).xy-.5,y=texture2D(tN,q.xz).xy-.5,z=texture2D(tN,q.xy).xy-.5;
         vec3 d=vec3(0.,x.y,x.x)*a.x+vec3(y.x,0.,y.y)*a.y+vec3(z.x,z.y,0.)*a.z;normal=normalize(normal-(viewMatrix*vec4(d,0.)).xyz*2.*bN*k[2]);${o.crack ? 'diffuseColor.rgb*=mix(1.,.55+.75*(texture2D(tN,q.zy).z*a.x+texture2D(tN,q.xz).z*a.y+texture2D(tN,q.xy).z*a.z),k[2]);' : ''}}` : ''}`)
       .replace('#include <opaque_fragment>', `#include <opaque_fragment>
-{gl_FragColor.rgb=min(gl_FragColor.rgb,vec3(3.2));vec3 v=vWP-cameraPosition;float d=length(v);float m=pow(max(dot(v/d,sunD),0.),5.);vec3 hz=vec3(.050,.066,.095)+sunC*.20*m;gl_FragColor.rgb=mix(gl_FragColor.rgb,hz,k[5]*(1.-exp(-max(d-21.,0.)*.034)));}      // word 5: evening haze, far things fade`)
+{gl_FragColor.rgb=min(gl_FragColor.rgb,vec3(3.2));vec3 v=vWP-cameraPosition;float d=length(v);float m=pow(max(dot(v/d,sunD),0.),5.);vec3 hzc=vec3(.050,.066,.095)+sunC*.20*m;gl_FragColor.rgb=mix(gl_FragColor.rgb,hzc,k[5]*(1.-exp(-max(d-hz,0.)*.034)));}      // word 5: evening haze, far things fade`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${o.sss ? `{vec3 V=normalize(cameraPosition-vWP),N=normalize(vWN);
         ${o.leaf ? 'float b=pow(max(dot(-V,sunD),0.),2.5);totalEmissiveRadiance+=ssC*sunC*diffuseColor.rgb*b*4.5*k[8]*k[5];' : `vec3 L=-vWP;float d=length(L);L/=d;            // light of the ball that goes through thin flesh or cloth and comes out on our side
         float thru=pow(clamp(dot(-V,normalize(L+N*.25))*.5+.5,0.,1.),3.)*clamp(.75-dot(N,L)*.75,0.,1.);float edge=pow(1.-abs(dot(N,V)),1.5);
-        totalEmissiveRadiance+=ssC*thru*(.55+1.2*edge)*${(o.sssK || 1).toFixed(2)}*smoothstep(3.4,1.,d)*k[8];float r=pow(1.-abs(dot(N,V)),3.)*pow(max(dot(-V,sunD),0.),2.);totalEmissiveRadiance+=ssC*sunC*r*.3*k[8]*k[5];`}}` : ''}`); };
+        totalEmissiveRadiance+=bl*ssC*thru*(.55+1.2*edge)*${(o.sssK || 1).toFixed(2)}*smoothstep(3.4,1.,d)*k[8];float r=pow(1.-abs(dot(N,V)),3.)*pow(max(dot(-V,sunD),0.),2.);totalEmissiveRadiance+=ssC*sunC*r*.3*k[8]*k[5];`}}` : ''}`); };
   m.customProgramCacheKey = () => JSON.stringify(o); return m; }
 
 // ---------- word 5: the sky. The dome mixes a flat colour with the HDRI; both environments are made from the dome.
@@ -97,16 +97,16 @@ export function forest(lite) { const G = new THREE.Group(), o = new THREE.Object
 
 // ---------- words 3 and 7: the pond. Flat blue, then shiny, then a real mirror (a second picture from under the water).
 export function pond(waist) { const m = new THREE.ShaderMaterial({ uniforms: { ...U, flat_: { value: FLAT }, waist: { value: waist } }, vertexShader: 'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-  fragmentShader: `varying vec3 w;uniform float t,k[13];uniform sampler2D tRip,tRefl;uniform highp sampler2DShadow sh;uniform mat4 SM;uniform float has;uniform mat4 RM;uniform vec3 sunD,sunC,waist;${SKYF}${NOISE}
+  fragmentShader: `varying vec3 w;uniform float t,bl,gl,k[13];uniform sampler2D tRip,tRefl;uniform highp sampler2DShadow sh;uniform mat4 SM;uniform float has;uniform mat4 RM;uniform vec3 sunD,sunC,waist;${SKYF}${NOISE}
   void main(){vec3 V=normalize(cameraPosition-w);float rb=length(w.xz),dw=length((w.xz-waist.xz)*vec2(1.,1.35));
    vec2 n=(texture2D(tRip,w.xz*.11+vec2(t*.012,t*.02)).xy-.5)+(texture2D(tRip,w.xz*.23-vec2(t*.02,t*.011)).xy-.5)*.6;
    vec2 dir=w.xz/max(rb,.05);float ring=cos(rb*5.5-t*7.)*exp(-rb*.42)*smoothstep(0.,.6,rb);n+=dir*ring*.42;vec2 dr=normalize(w.xz-waist.xz+1e-4);n+=dr*cos((dw-1.5)*4.-t*2.6)*exp(-abs(dw-1.5)*1.1)*.16;
    float amp=.08+.52*k[2];vec3 N=normalize(vec3(-n.x*amp,1.,-n.y*amp));vec3 r=reflect(-V,N);r.y=abs(r.y);float c=max(dot(N,V),0.),F=.06+.94*pow(1.-c,4.);
    vec3 flatc=vec3(.16,.47,.66)*(1.+.25*ring);vec3 deep=mix(vec3(.05,.24,.33),vec3(.006,.022,.026),k[5]);vec3 col=mix(flatc,deep,k[3]);
-   float pool=1./(1.+rb*rb*.55);col+=vec3(.07,.30,.72)*pool*(.28+.55*k[5])*(1.+ring*.8);
+   float pool=1./(1.+rb*rb*.55);col+=bl*vec3(.07,.30,.72)*pool*(.28+.55*k[5])*(1.+ring*.8);
    vec3 rs=sky(r,k[5]);vec4 q=RM*vec4(w,1.);vec2 uv=q.xy/q.w+N.xz*vec2(.35,.55);vec3 blur=texture2D(tRefl,uv).rgb*.4+(texture2D(tRefl,uv+vec2(.004,.002)).rgb+texture2D(tRefl,uv-vec2(.004,.002)).rgb+texture2D(tRefl,uv+vec2(-.002,.005)).rgb+texture2D(tRefl,uv-vec2(-.002,.005)).rgb)*.15;
    vec3 refl=mix(rs*.8,blur,k[7]);col=mix(col,refl,clamp(mix(F,F*.7+.34,k[7]),0.,1.)*max(k[3],k[7]));
-   col+=sunC*pow(max(dot(r,sunD),0.),420.)*22.*k[5]*k[3];
+   col+=sunC*pow(max(dot(r,sunD),0.),420.)*gl*k[5]*k[3];
    if(has>.5&&k[5]>0.){vec3 u=(SM*vec4(w+vec3(N.x,0.,N.z)*.9,1.)).xyz;float s=0.;for(int i=0;i<9;i++)s+=texture(sh,vec3(u.xy+(vec2(float(i%3),float(i/3))-1.)*.0011,u.z-.001))/9.;if(u.x<.01||u.x>.99||u.y<.01||u.y>.99||u.z>1.)s=1.;     // word 6: the bamboo throws stripes on the pond
     s=mix(1.,s,k[6]);col=mix(col,col*mix(.42,1.,s)+sunC*vec3(.050,.044,.036)*s*mix(1.,.55,k[7]),k[5]);}
    float foam=smoothstep(.35,.0,abs(dw-1.42-.12*vn(vec3(w.xz*3.,t*.6))))*vn(vec3(w.xz*7.,t*.8));col+=vec3(.5,.6,.65)*foam*.18*k[1]*(1.-.7*k[5]);col*=1.-.55*k[4]*smoothstep(2.3,1.2,dw);
