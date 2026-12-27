@@ -27,13 +27,6 @@ function giPerson(){const root=SkU.clone(GIA.scene);root.traverse(o=>{if(o.isMes
  g.userData.P={update(t,wave=0){if(A.Idle)A.Idle.setEffectiveWeight(1-wave);if(A.Wave)A.Wave.setEffectiveWeight(wave);mixer.setTime(t);}};return g;}
 
 // ---------- energy orb helpers (original design: layered glow + spinning rings + point light) ----------
-const TB=glowTex(110,190,255),TR=glowTex(255,40,30),TP=glowTex(190,120,255),TPW=glowTex(240,220,255);
-const ringTex=ctex(256,256,(g,w,h)=>{g.strokeStyle='rgba(255,255,255,0.9)';g.lineWidth=6;g.beginPath();g.arc(128,128,110,0,6.283);g.stroke();g.strokeStyle='rgba(255,255,255,0.35)';g.lineWidth=14;g.beginPath();g.arc(128,128,96,0,6.283);g.stroke();});
-function orb(sc,tex,col,size){const g=new THREE.Group();const halo=glowSpr(tex,size*3.2);g.add(halo);const body=glowSpr(tex,size*1.4);g.add(body);const core=glowSpr(GW,size*0.55);g.add(core);
- const rings=[];for(let i=0;i<2;i++){const r=new THREE.Mesh(new THREE.PlaneGeometry(size*1.5,size*1.5),new THREE.MeshBasicMaterial({map:ringTex,color:col,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));g.add(r);rings.push(r);}
- const L=new THREE.PointLight(col,0,30,2);g.add(L);sc.add(g);g.userData={halo,body,core,rings,L,size};return g;}
-function orbTick(o,t,amp=1,k=1){const u=o.userData;o.visible=amp>0.01;const s=Math.max(0.001,amp);u.halo.scale.setScalar(u.size*3.2*s*(1+0.06*Math.sin(t*9)));u.body.scale.setScalar(u.size*1.4*s);u.core.scale.setScalar(u.size*0.55*s);
- u.rings.forEach((r,i)=>{r.scale.setScalar(s);r.rotation.set(t*(1.7+i)*k,t*(1.1-i*0.4)*k,i*1.2);});u.L.intensity=amp*k*9;}
 // ---------- particles: drifting dust (deterministic in t, wraps inside its box) ----------
 const DOT=ctex(64,64,(g,w,h)=>{const q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(0.35,'rgba(255,255,255,0.55)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,w,h);});
 const wrap=(v,a,b)=>a+((((v-a)%(b-a))+(b-a))%(b-a));
@@ -53,7 +46,7 @@ const _q=new THREE.Quaternion(),_q2=new THREE.Quaternion(),UPY=V3(0,1,0);
 function boneAim(b,dir,k){b.parent.updateMatrixWorld(true);b.updateMatrixWorld(true);const cur=UPY.clone().applyQuaternion(b.getWorldQuaternion(_q));const d=new THREE.Quaternion().setFromUnitVectors(cur,dir);const wq=d.multiply(b.getWorldQuaternion(_q));
  const lq=b.parent.getWorldQuaternion(_q2).invert().multiply(wq);b.quaternion.slerp(lq,k);b.updateMatrixWorld(true);}
 // hand: +Y along fingers, palm normal (local axis pa) toward pn
-function handSet(b,fing,pn,k,sgn){b.parent.updateMatrixWorld(true);const y=fing.clone().normalize(),z=pn.clone().addScaledVector(y,-pn.dot(y)).normalize().multiplyScalar(sgn),x=y.clone().cross(z);const wq=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));
+function handSet(b,fing,pn,k,sgn){b.parent.updateMatrixWorld(true);const y=fing.clone().normalize(),x=pn.clone().addScaledVector(y,-pn.dot(y)).normalize().multiplyScalar(sgn),z=x.clone().cross(y);const wq=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));
  const lq=b.parent.getWorldQuaternion(_q2).invert().multiply(wq);b.quaternion.slerp(lq,k);b.updateMatrixWorld(true);}
 function armIK(root,side,target,pole,fing,palm,k,sgn=1){if(k<0.001)return;const B=n=>root.getObjectByName(side+n);const U=B('UpperArm'),L=B('LowerArm'),H=B('Hand');root.updateMatrixWorld(true);
  const A=U.getWorldPosition(V3()),l1=L.getWorldPosition(V3()).distanceTo(A),l2=H.getWorldPosition(V3()).distanceTo(L.getWorldPosition(V3()));
@@ -106,7 +99,7 @@ const VX={vP:{value:V3(0,1.2,0)},vK:{value:0}};
 const softWind=(mat,amp,key)=>{mat.onBeforeCompile=(sh)=>{Object.assign(sh.uniforms,WIND,VX);sh.vertexShader='uniform float uT,uS,vK;uniform vec3 vP;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
   vec3 ip=vec3(instanceMatrix[3]);float hy=clamp(position.y,0.0,1.0);float g0=sin(uT*1.6+ip.x*0.5+ip.z*0.35)+0.5*sin(uT*3.7+ip.x*1.3);
   vec3 off=vec3(g0*0.6+0.5,0.0,g0*0.25)*${amp.toFixed(3)}*uS*hy*hy;vec2 rr=ip.xz-vP.xz;float d=length(rr)+0.05;float pw=vK*exp(-d*0.42);vec2 rd=rr/d;off.xz+=(rd*0.55+vec2(-rd.y,rd.x)*0.75)*pw*hy*(1.0+0.35*sin(uT*21.0+d*4.0));off.y-=pw*0.35*hy;
-  mat3 im=mat3(instanceMatrix);transformed+=vec3(dot(off,im[0])/dot(im[0],im[0]),dot(off,im[1])/dot(im[1],im[1]),dot(off,im[2])/dot(im[2],im[2]));`);};mat.customProgramCacheKey=()=>'sw'+key;};
+  mat3 iq=mat3(instanceMatrix);transformed+=vec3(dot(off,iq[0])/dot(iq[0],iq[0]),dot(off,iq[1])/dot(iq[1],iq[1]),dot(off,iq[2])/dot(iq[2],iq[2]));`);};mat.customProgramCacheKey=()=>'sw'+key;};
 {const N=26000;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-0.5,0,0,0.5,0,0,-0.32,0.5,0.06,0.32,0.5,0.06,0,1,0.22],3));g.setAttribute('normal',new THREE.Float32BufferAttribute([0,.7,.7,0,.7,.7,0,.8,.6,0,.8,.6,0,.9,.4],3));g.setIndex([0,1,2,2,1,3,2,3,4]);
  const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.75,side:THREE.DoubleSide,envMapIntensity:0.15});softWind(m,0.22,'grass');const im=new THREE.InstancedMesh(g,m,N);const M=new THREE.Matrix4(),q=new THREE.Quaternion(),c=new THREE.Color();let n=0;
  for(let i=0;i<N*4&&n<N;i++){const r=1.0+Math.pow(rnd(),0.7)*24,a=rnd()*6.283,x=Math.cos(a)*r,z=Math.sin(a)*r-3;const dens=smoothstepJ(-0.15,0.35,fbmJ(x*0.35,5,z*0.35,3)+smoothstepJ(1.6,5,Math.hypot(x,z))*0.35);if(rnd()>dens)continue;
@@ -129,7 +122,7 @@ const softWind=(mat,amp,key)=>{mat.onBeforeCompile=(sh)=>{Object.assign(sh.unifo
 // mossy rocks
 const rockGeo=(()=>{const g=new THREE.IcosahedronGeometry(1,5);const p=g.attributes.position;for(let i=0;i<p.count;i++){const v=V3(p.getX(i),p.getY(i),p.getZ(i));const k=1+0.3*fbmJ(v.x*1.5,v.y*1.5,v.z*1.5,4);p.setXYZ(i,v.x*k,v.y*k*0.72,v.z*k);}g.computeVertexNormals();return g;})();
 const rockMat=new THREE.MeshStandardMaterial({color:0x7d776a,roughness:0.95,bumpMap:noiseTex([3,3]),bumpScale:3,envMapIntensity:0.15});
-rockMat.onBeforeCompile=(sh)=>{sh.vertexShader='varying vec3 vOp;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOp=position;');sh.fragmentShader='varying vec3 vOp;\n'+NOISE0+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat ms=smoothstep(0.1,0.55,normalize(vOp).y+fbm(vOp*3.0)*0.9);diffuseColor.rgb=mix(diffuseColor.rgb*(0.75+0.5*fbm(vOp*6.0)),vec3(0.085,0.105,0.035),ms*0.85);');};
+rockMat.onBeforeCompile=(sh)=>{sh.vertexShader='varying vec3 vOp;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOp=position;');sh.fragmentShader='varying vec3 vOp;\n'+NOISE0+"\n"+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat ms=smoothstep(0.1,0.55,normalize(vOp).y+fbm(vOp*3.0)*0.9);diffuseColor.rgb=mix(diffuseColor.rgb*(0.75+0.5*fbm(vOp*6.0)),vec3(0.085,0.105,0.035),ms*0.85);');};
 [[-2.7,-2.6,0.75],[3.1,-3.6,1.0],[-4.6,1.2,0.8],[4.3,1.9,0.6],[2.3,2.9,0.28],[-1.9,3.4,0.22],[-6,-9,1.6],[6.6,-11,1.9]].forEach(([x,z,s])=>{const m=new THREE.Mesh(rockGeo,rockMat);m.position.set(x,gH(x,z)+s*0.28,z);m.scale.setScalar(s);m.rotation.y=rnd()*6;m.castShadow=m.receiveShadow=true;ws.add(m);});
 // god rays: soft additive planes from the sun side
 const RAYT=ctex(256,512,(g,w,h)=>{const q=g.createLinearGradient(0,0,w,0);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(0.5,'rgba(255,255,255,1)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,w,h);const v=g.createLinearGradient(0,0,0,h);v.addColorStop(0,'rgba(0,0,0,0.2)');v.addColorStop(0.25,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,1)');g.globalCompositeOperation='destination-out';g.fillStyle=v;g.fillRect(0,0,w,h);});
@@ -252,4 +245,4 @@ window.renderFrame=function(t){labs=[];WIND.uT.value=t;WIND.uS.value=1;let foc=n
  if(ch.bok){if(foc)ch.bok.uniforms.focus.value=Math.max(0.2,-foc.clone().applyMatrix4(cam.matrixWorldInverse).z);}
  ch.fx.gt.value=t;ch.fx.flash.value=Math.min(flash,0.95)*0.55;ch.fx.fcol.value.set(...fcol);ch.fx.zb.value=zb;ch.fx.mb.value.set(mbv[0],mbv[1]);ch.fx.fade.value=t>T_END-0.5?sm((t-(T_END-0.5))/0.45):0;
  caption(t,capY);labels(labs);ch.render();return true;};
-if(location.hash=='#clean'){for(const id of ['cap','labels','ov','hov','tag','cnt','ser'])document.getElementById(id).style.visibility='hidden';}window.ready=true;
+if(location.hash=='#clean'){for(const id of ['cap','labels','ov','hov','tag','cnt','ser'])document.getElementById(id).style.visibility='hidden';}window._X={HERO,THREE,RAS};window.ready=true;
