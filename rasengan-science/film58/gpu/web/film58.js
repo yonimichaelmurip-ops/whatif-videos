@@ -37372,7 +37372,7 @@ function person(t) {
   H2.pose(P3);
   const rr = (p) => H2.toRig(p), shR = () => H2.shoulder("R"), shL = () => H2.shoulder("L");
   if (t < T.pan + 1.1) {
-    const a = shR(), e = reach(t), u2 = t > P2 ? t - P2 : t, wv = exp4(-u2 * 1.7), home = a.clone().add(V(-0.16, -0.02, 0.1)), far = rr(V(0.1 + 0.32 * wv * sin3(t * 15), 8.55 + 0.35 * wv * sin3(t * 12 + 1), 4.2)), W = home.clone().lerp(far, e), bow = 0.08 + 0.025 * sin3(t * 5), amp = 0.02 + 0.056 * wv, sl = sm6(0.75, 0.2, e);
+    const a = shR(), e = reach(t), u2 = t > P2 ? t - P2 : t, wv = exp4(-u2 * 1.7), home = a.clone().add(V(-0.16, -0.02, 0.1)), far = rr(V(0.1 + 0.32 * wv * sin3(t * 15), 8.55 + 0.35 * wv * sin3(t * 12 + 1), 4.2)), W = home.clone().lerp(far, e), bow = 0.08 + 0.025 * sin3(t * 5), sl = sm6(0.75, 0.2, e), amp = (0.02 + 0.056 * wv) * lerp4(1, 0.22, sm6(0.62, 1.02, e));
     const crv = (k) => {
       const w2 = sin3(k * PI3), z = w2 * sm6(0.07, 0.26, k);
       return a.clone().lerp(W, k).add(V(-bow * w2 * (1 + 0.8 * sl) + amp * z * sin3(k * 11 - t * 27), bow * 0.75 * w2 + amp * z * cos3(k * 9.5 - t * 24), 0.05 * sl * z * sin3(k * 12 - t * 20)));

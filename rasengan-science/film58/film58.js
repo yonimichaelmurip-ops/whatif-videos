@@ -42,7 +42,8 @@ function person(t) { const act = acting(t), idle = (t * .9) % 3; let root = V(0,
   else { root.set(t < 32.15 ? -14 : 2.4, 0, 3.4); P.chest = [0, .015 * sin(t), 0]; }
   const y0 = gh(root.x, root.z); H.G.position.set(root.x, y0 + .05, root.z); H.pose(P);
   const rr = (p) => H.toRig(p), shR = () => H.shoulder('R'), shL = () => H.shoulder('L');
-  if (t < T.pan + 1.1) { const a = shR(), e = reach(t), u = t > P2 ? t - P2 : t, wv = exp(-u * 1.7), home = a.clone().add(V(-.16, -.02, .10)), far = rr(V(.10 + .32 * wv * sin(t * 15), 8.55 + .35 * wv * sin(t * 12 + 1), 4.2)), W = home.clone().lerp(far, e), bow = .080 + .025 * sin(t * 5), amp = .020 + .056 * wv, sl = sm(.75, .2, e);
+  if (t < T.pan + 1.1) { const a = shR(), e = reach(t), u = t > P2 ? t - P2 : t, wv = exp(-u * 1.7), home = a.clone().add(V(-.16, -.02, .10)), far = rr(V(.10 + .32 * wv * sin(t * 15), 8.55 + .35 * wv * sin(t * 12 + 1), 4.2)), W = home.clone().lerp(far, e), bow = .080 + .025 * sin(t * 5), sl = sm(.75, .2, e), amp = (.020 + .056 * wv) * lerp(1, .22, sm(.62, 1.02, e));      // pulled tight = one calm arc, waves only when it goes slack
+   
     const crv = (k) => { const w = sin(k * PI), z = w * sm(.07, .26, k); return a.clone().lerp(W, k).add(V(-bow * w * (1 + .8 * sl) + amp * z * sin(k * 11 - t * 27), bow * .75 * w + amp * z * cos(k * 9.5 - t * 24), .05 * sl * z * sin(k * 12 - t * 20))); }, tip = crv(1).sub(crv(.93)).normalize();
     R_ = { curve: crv, f: tip.clone().lerp(W.clone().sub(a).normalize(), .55), n: V(.25, -1, 0), fist: 1, bulge: .22 * sl, dir: crv(.16).sub(a).normalize() }; glowR = .45 + .45 * max(0, e - .5) + .2 * wv; L_ = hang('L', 1); const eL = shL(), w = eL.clone().add(V(.10, -.26, .24)); L_ = { curve: bend(eL, w, V(.8, -.4, -.8), L1, L2), f: V(-.35, .35, .9), n: V(-.8, .3, -.3), fist: 1, dir: V(.45, -1, -.25) }; HAND = W; }
   else if (t < T.alam + .1) { // the arm drops like a noodle and comes back
