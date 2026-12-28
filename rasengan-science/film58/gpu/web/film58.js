@@ -37452,9 +37452,9 @@ function person(t) {
     HAND = W;
   } else {
     const a = shR(), e = shL(), up = sm6(T.pilih - 0.3, T.pilih + 0.5, t), kb = sm6(T.baja - 0.75, T.baja - 0.2, t), dn = 0, w1 = 0.06 * sin3(t * 2.2), W = a.clone().add(V(-0.13 + w1 * 0.6, lerp4(-0.1, 0.3, up) + 0.05 * sin3(t * 2.6), 0.17)), wl = e.clone().add(V(0.13, lerp4(-0.2, 0.015, kb), 0.27 - 0.05 * kb));
-    const c = a.clone().add(V(-0.17, -0.25, 0.06)), amp = 0.07 * up;
+    const c = a.clone().add(V(-0.3, -0.2, 0.05)), amp = 0.066 * up;
     R_ = { curve: (k) => {
-      const p = a.clone().multiplyScalar((1 - k) ** 2).addScaledVector(c, 2 * k * (1 - k)).addScaledVector(W, k * k), z = sm6(0.3, 0.56, k) * sm6(1, 0.86, k);
+      const p = a.clone().multiplyScalar((1 - k) ** 2).addScaledVector(c, 2 * k * (1 - k)).addScaledVector(W, k * k), z = sm6(0.4, 0.66, k) * sm6(1, 0.88, k);
       return p.add(V(amp * z * sin3(k * 15 - t * 3.4), amp * 0.25 * z * cos3(k * 15 - t * 3.4), amp * 0.4 * z * cos3(k * 15 - t * 3.4)));
     }, f: V(-0.12 + w1, 1, 0.18), n: V(0.25, -0.1, 1), pose: live(POSES.open, t, 0, 1.6), dir: V(-0.62, -0.75, 0.16) };
     L_ = { curve: bend(e, wl, V(0.75, -0.9, -0.1), L1, L2), f: V(0.05, 1, 0.12), n: V(-0.3, 0, -1), fist: sm6(0.2, 0.8, kb), pose: live(POSES.rest, t, 2), dir: V(0.42, -1, 0.18), steel: kb };
@@ -37476,9 +37476,18 @@ function person(t) {
       if (!near && len > 0.17) near = n.clone();
     }
     const d0 = slv((near || n).clone().sub(a), sg);
+    const out = (p, d) => {
+      const o = sg * (p.x - a.x), x = 0.055 - o, w = sm6(0.24, 0.13, Math.abs(p.z - a.z)) * sm6(0.02, -0.05, p.y - a.y) * sm6(0.1, 0.22, d);
+      if (w > 0) p.x += sg * w * (x + Math.sqrt(x * x + 9e-4)) / 2;
+      return p;
+    };
+    const dA = 0.095, dB = max4(dA + 0.05, min4(0.44, 0.36 * len)), pA = a.clone().addScaledVector(d0, dA), kB = dB / len, pB = out(c(kB), dB), tB = out(c(min4(1, kB + 0.015)), dB).sub(pB).normalize(), ch2 = pA.distanceTo(pB) * 1.05;
     A_.curve = (k) => {
-      const d = k * len, p = c(k), w = sm6(0.075, 0.26, d);
-      return w >= 1 ? p : a.clone().addScaledVector(d0, d).lerp(p, w);
+      const d = k * len;
+      if (d <= dA) return a.clone().addScaledVector(d0, d);
+      if (k >= kB) return out(c(k), d);
+      const u2 = (d - dA) / (dB - dA), u22 = u2 * u2, u3 = u22 * u2;
+      return pA.clone().multiplyScalar(2 * u3 - 3 * u22 + 1).addScaledVector(d0, ch2 * (u3 - 2 * u22 + u2)).addScaledVector(pB, 3 * u22 - 2 * u3).addScaledVector(tB, ch2 * (u3 - u22));
     };
     H2.sleeveAlong(s, A_.curve);
   }
