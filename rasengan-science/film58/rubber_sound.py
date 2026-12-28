@@ -34,6 +34,8 @@ def slurp(d, g): m, x = X(d); u = x / d; s = band(noise(m), 500 + 2600 * u ** 1.
 # 0 s: the arm has just landed in front of us
 put(fx, 0, boom(.45, 1.1), -.2); put(fx, 0, twang(1.6, 92, .42, 4.1), -.2); put(fx, 1.7, whoosh(.75, 400, 1500, .16), .4)
 put(fx, 2.35, squeak(.4, 180, 420, .10), .3); put(fx, 2.72, whoosh(.16, 1200, 4200, .30, .7), .2); put(fx, 2.84, wet(.55), -.5); put(fx, 3.17, slurp(.32, .16), .1); put(fx, 3.45, wet(.35, 600), .4); put(fx, 3.45, whoosh(.8, 1400, 400, .15), -.3)
+# opening: pulled home, then the second punch
+put(fx, .60, squeak(.34, 160, 430, .20), -.3); put(fx, .90, wet(.34, 700), -.2); put(fx, 1.0, whoosh(.17, 500, 2600, .30, .8), -.3); put(fx, 1.10, boom(.36, .9), -.3); put(fx, 1.10, twang(1.1, 104, .36, 4.6), -.3)
 # the noodle arm
 put(fx, 4.6, squeak(.75, 90, 210, .16), -.4); put(fx, 5.15, twang(1.5, 74, .42, 2.4, .35), -.4); put(fx, 6.0, squeak(.6, 230, 100, .10), -.4); put(fx, 6.55, whoosh(.6, 300, 900, .10))
 # grip and the long pull
