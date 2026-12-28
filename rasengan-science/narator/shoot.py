@@ -10,7 +10,7 @@ def run(a):
     srv = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory='/tmp/fx/web')); threading.Thread(target=srv.serve_forever, daemon=True).start()
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path='/opt/pw-browsers/chromium', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); g = b.new_page(viewport={'width': 400, 'height': 400}); g.on('pageerror', lambda e: print('ERR', e, flush=True)); g.on('console', lambda m: print('C', m.text[:900], flush=True) if m.type == 'error' else None)
-        g.goto(f'http://127.0.0.1:{srv.server_port}/nar.html?ss={ss}'); g.wait_for_function('window.ready', timeout=60000)
+        g.goto(f'http://127.0.0.1:{srv.server_port}/nar.html?ss={ss}{os.environ.get("NQ", "")}'); g.wait_for_function('window.ready', timeout=60000)
         for f in fs:
             if os.path.exists(f'{out}/f{f:04d}.png'): continue
             r = g.evaluate(f'body({f / 60})')
