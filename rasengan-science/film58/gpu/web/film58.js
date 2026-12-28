@@ -36770,7 +36770,7 @@ function collar(name, B, Bn, index) {
   const id2 = [];
   for (let q = 0; q < index.array.length; q += 3) {
     const t = [index.array[q], index.array[q + 1], index.array[q + 2]];
-    if (!(lid[t[0]] || lid[t[1]] || lid[t[2]])) id2.push(...t);
+    if (!(lid[t[0]] && lid[t[1]] && lid[t[2]])) id2.push(...t);
   }
   const g = new BufferGeometry();
   g.setAttribute("position", new BufferAttribute(B, 3));

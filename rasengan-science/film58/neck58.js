@@ -11,7 +11,8 @@ export function collar(name, B, Bn, index) { const n = B.length / 3, lid = new U
     if (name === 'Neck') { let q = r + SKIN * sm(1.475, yc + lift, y); const under = sm(yc + lift + .0005, yc + lift - .007, y); q += (min(q, rn - .0075) - q) * under; const k = q / r; B[i * 3] = x * k; B[i * 3 + 2] = z * k + CZ; continue; }
     if (name === 'Shirt' && abs(y - neckLine(B[i * 3 + 2])) < .0017 && r < rc - .0022) lid[i] = 1;
     const d = hypot(r - rc, y - yc), w = 1 - sm(0, .060, d); if (w > 0 && y > 1.33) { const k = (r - (rc - rn - LIP) * w) / r; B[i * 3] = x * k; B[i * 3 + 2] = z * k + CZ; B[i * 3 + 1] = y + lift * w; } }
-  const id = []; for (let q = 0; q < index.array.length; q += 3) { const t = [index.array[q], index.array[q + 1], index.array[q + 2]]; if (!(lid[t[0]] || lid[t[1]] || lid[t[2]])) id.push(...t); }
+  const id = []; for (let q = 0; q < index.array.length; q += 3) { const t = [index.array[q], index.array[q + 1], index.array[q + 2]]; if (!(lid[t[0]] && lid[t[1]] && lid[t[2]])) id.push(...t);      // the triangles at the edge stay, or the shirt has holes under the ring
+  }
   // new directions for the moved part, turned the way the old ones looked
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(B, 3)); g.setIndex(id); g.computeVertexNormals(); const N = g.attributes.normal.array; for (let i = 0; i < n; i++) { const m = hypot(B[i * 3] - old[i * 3], B[i * 3 + 1] - old[i * 3 + 1], B[i * 3 + 2] - old[i * 3 + 2]); if (m < 2e-4) continue; const w = min(1, m / .002), s = N[i * 3] * Bn[i * 3] + N[i * 3 + 1] * Bn[i * 3 + 1] + N[i * 3 + 2] * Bn[i * 3 + 2] < 0 ? -1 : 1; for (let c = 0; c < 3; c++) Bn[i * 3 + c] += (s * N[i * 3 + c] - Bn[i * 3 + c]) * w; }
   return new THREE.BufferAttribute(new Uint32Array(id), 1); }
