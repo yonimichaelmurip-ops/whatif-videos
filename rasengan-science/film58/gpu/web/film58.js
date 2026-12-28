@@ -37391,12 +37391,12 @@ function person(t) {
     glowR = 0.3 * q + 0.25 * xr;
     HAND = W;
   } else {
-    const a = shR(), e = shL(), up = sm6(T.pilih - 0.3, T.pilih + 0.5, t), kb = sm6(T.baja - 0.75, T.baja - 0.2, t), dn = 0, w1 = 0.06 * sin3(t * 2.2), W = a.clone().add(V(-0.13 + w1 * 0.6, lerp4(-0.1, 0.3, up) + 0.05 * sin3(t * 2.6), 0.26)), wl = e.clone().add(V(0.13, lerp4(-0.2, 0.015, kb), 0.27 - 0.05 * kb));
-    const c = a.clone().add(V(-0.14, -0.16, 0.16)), amp = 0.075 * up;
+    const a = shR(), e = shL(), up = sm6(T.pilih - 0.3, T.pilih + 0.5, t), kb = sm6(T.baja - 0.75, T.baja - 0.2, t), dn = 0, w1 = 0.06 * sin3(t * 2.2), W = a.clone().add(V(-0.13 + w1 * 0.6, lerp4(-0.1, 0.3, up) + 0.05 * sin3(t * 2.6), 0.17)), wl = e.clone().add(V(0.13, lerp4(-0.2, 0.015, kb), 0.27 - 0.05 * kb));
+    const c = a.clone().add(V(-0.2, -0.15, 0.05)), amp = 0.07 * up;
     R_ = { curve: (k) => {
       const p = a.clone().multiplyScalar((1 - k) ** 2).addScaledVector(c, 2 * k * (1 - k)).addScaledVector(W, k * k), z = sm6(0.18, 0.4, k) * sm6(1, 0.86, k);
-      return p.add(V(amp * z * sin3(k * 15 - t * 3.4), amp * 0.25 * z * cos3(k * 15 - t * 3.4), amp * 0.7 * z * cos3(k * 15 - t * 3.4)));
-    }, f: V(-0.12 + w1, 1, 0.18), n: V(0.25, -0.1, 1), pose: live(POSES.open, t, 0, 1.6), dir: V(-0.3, -0.75, 0.55) };
+      return p.add(V(amp * z * sin3(k * 15 - t * 3.4), amp * 0.25 * z * cos3(k * 15 - t * 3.4), amp * 0.4 * z * cos3(k * 15 - t * 3.4)));
+    }, f: V(-0.12 + w1, 1, 0.18), n: V(0.25, -0.1, 1), pose: live(POSES.open, t, 0, 1.6), dir: V(-0.62, -0.75, 0.16) };
     L_ = { curve: bend(e, wl, V(0.75, -0.9, -0.1), L1, L2), f: V(0.05, 1, 0.12), n: V(-0.3, 0, -1), fist: sm6(0.2, 0.8, kb), pose: live(POSES.rest, t, 2), dir: V(0.42, -1, 0.18), steel: kb };
     glowR = 0.55 * up;
   }

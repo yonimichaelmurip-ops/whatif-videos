@@ -6,3 +6,4 @@
 - `export.js` + `export.py`: memasang kepala, kaus, dan lengan ke rangka lama (klip Idle dan Wave tetap jalan), hasilnya satu `.glb`.
 - `bake.py`: mengambil pose memegang bola untuk `source/hero.json`.
 - Celana, sabuk, dan sepatu memakai mesh lama karena sudah sama dengan gambar.
+- `slim_arm.py`: merampingkan lengan bawah di `.glb` (28 Des 2026, permintaan Yoni); lengan adegan ada di `hand.js`.
