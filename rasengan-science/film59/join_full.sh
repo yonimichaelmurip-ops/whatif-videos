@@ -1,0 +1,3 @@
+# join_full.sh : pieces from the graphics card (full59.mp4) + narrator ct59f + text u59f + mix59.wav (pulse_sound.py + mix_levels.py) -> finished 60 fps video
+cd /tmp/fx; for d in ct59f u59f; do [ $(ls $d | wc -l) = 2508 ] || { echo "$d is not complete"; exit 1; }; done
+ffmpeg -y -loglevel error -i full59.mp4 -framerate 60 -i ct59f/c%04d.png -framerate 60 -i u59f/u%04d.png -i v2s/mix59.wav -filter_complex "[0:v][1:v]overlay=format=auto[a];[a][2:v]overlay=format=auto,format=yuv420p[v]" -map "[v]" -map 3:a -c:v libx264 -preset medium -crf 18 -r 60 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -movflags +faststart -shortest ep59.mp4 && ffprobe -v error -show_entries stream=codec_type,nb_frames,duration -of csv=p=0 ep59.mp4
