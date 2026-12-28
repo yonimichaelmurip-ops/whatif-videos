@@ -6,7 +6,7 @@ import { table } from '../character/head.js';
 const { min, max, abs, hypot, sqrt, exp, sin, cos, PI, floor, pow } = Math, cl = (x, a = 0, b = 1) => min(b, max(a, x)), lerp = (a, b, k) => a + (b - a) * k;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const NU = 56, NV = 18, FPS = 60;                                   // columns round the arm, rows from armhole to hem
-const TOP = .205, UNDER = .098, HEM = .405, ARM_R = .0415;                  // metres: length over the shoulder, under the arm, round the hem; arm with a little air
+const TOP = .192, UNDER = .098, HEM = .405, ARM_R = .0415;                  // metres: length over the shoulder, under the arm, round the hem; arm with a little air
 const CUT = [.110, 1.38, .128, 1.27];                                      // the armhole line on the bind-pose shirt, seen from the front
 const cutF = (x, y) => { const dx = CUT[2] - CUT[0], dy = CUT[3] - CUT[1]; return ((abs(x) - CUT[0]) * -dy + (y - CUT[1]) * dx) / hypot(dx, dy); };
 
