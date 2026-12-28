@@ -37058,7 +37058,7 @@ function chameleon(DATA3, leafGeo) {
   const B = new Group();
   B.position.copy(CP);
   B.add(br);
-  const lm = real(new MeshStandardMaterial({ color: "#22380f", roughness: 0.5, side: DoubleSide }), { leaf: 1, sss: "#24380e" }), LV = [[2.9, 0.2, -0.6, 0.3, 1.9, 0.9], [2.3, 0.1, -0.8, 1.9, 1.3, 0.2], [-2.65, -1.45, 0.2, -1.3, 2.3, 0.5], [-2.2, -1.1, 0.1, 2.9, 2.5, -0.5], [3.4, 0.5, -1.3, -2.2, 0.7, 0.9], [1.9, -0.3, -0.4, 2.4, -0.6, -1.4]].map(([x, y, z, a, b, c]) => {
+  const lm = real(new MeshStandardMaterial({ color: "#4a7426", roughness: 0.9, side: DoubleSide }), { leaf: 1, sss: "#4f7a1c" }), LV = [[2.9, 0.2, -0.6, 0.3, 1.9, 0.9], [2.3, 0.1, -0.8, 1.9, 1.3, 0.2], [-2.65, -1.45, 0.2, -1.3, 2.3, 0.5], [-2.2, -1.1, 0.1, 2.9, 2.5, -0.5], [3.4, 0.5, -1.3, -2.2, 0.7, 0.9], [1.9, -0.3, -0.4, 2.4, -0.6, -1.4]].map(([x, y, z, a, b, c]) => {
     const m = new Mesh(leafGeo, lm);
     m.position.set(x, y, z);
     m.rotation.set(b - 0.9, a, c);

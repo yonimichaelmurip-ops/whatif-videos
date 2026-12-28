@@ -34,4 +34,4 @@ def one(f):
     Image.fromarray((np.dstack([rgb, oa * a]).clip(0, 1) * 255 + .5).astype('u1'), 'RGBA').save(dst, compress_level=2)
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    with ProcessPoolExecutor(int(os.environ.get('P', 4))) as e: list(e.map(one, [f for a, b in RG for f in range(a, b)], chunksize=4))
+    with ProcessPoolExecutor(int(os.environ.get('P', 4))) as e: list(e.map(one, [f for a, b in RG for f in range(a, b, int(os.environ.get('STEP', 1)))], chunksize=4))
