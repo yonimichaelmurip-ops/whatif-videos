@@ -38,15 +38,21 @@ put(fx, 2.35, squeak(.4, 180, 420, .10), .3); put(fx, 2.72, whoosh(.16, 1200, 42
 put(fx, .60, squeak(.34, 160, 430, .20), -.3); put(fx, .90, wet(.34, 700), -.2); put(fx, 1.0, whoosh(.17, 500, 2600, .30, .8), -.3); put(fx, 1.10, boom(.36, .9), -.3); put(fx, 1.10, twang(1.1, 104, .36, 4.6), -.3)
 # the noodle arm
 put(fx, 4.6, squeak(.75, 90, 210, .16), -.4); put(fx, 5.15, twang(1.5, 74, .42, 2.4, .35), -.4); put(fx, 6.0, squeak(.6, 230, 100, .10), -.4); put(fx, 6.55, whoosh(.6, 300, 900, .10))
-# grip and the long pull
-put(fx, 7.52, boom(.16, .5), -.5); put(fx, 7.75, squeak(2.6, 70, 330, .34, .7), -.3); put(fx, 10.3, squeak(.86, 330, 420, .30, .9), -.3)
-for i, a in enumerate((8.45, 8.95, 9.35, 9.75, 10.1)): m, x = X(.35); put(fx, a, np.sin(pi2 * 520 * 1.16 ** i * x) * np.exp(-x * 13) * .16 + np.sin(pi2 * 1040 * 1.16 ** i * x) * np.exp(-x * 22) * .06, -.2)
+# the arm is slung back between the trees
+put(fx, 7.10, whoosh(.45, 300, 1100, .20, .5), .3); put(fx, 7.75, squeak(2.6, 70, 330, .34, .7), -.3); put(fx, 10.3, squeak(.86, 330, 420, .30, .9), -.3)
+for i, a in enumerate((8.10, 8.48, 8.78, 9.08, 9.55)): m, x = X(.35); put(fx, a, np.sin(pi2 * 520 * 1.16 ** i * x) * np.exp(-x * 13) * .16 + np.sin(pi2 * 1040 * 1.16 ** i * x) * np.exp(-x * 22) * .06, -.2)
 m, x = X(3.4); g = np.cumsum(60 + 26 * (x / 3.4) ** 2) / SR; put(fx, 7.75, np.tanh(2 * np.sin(pi2 * g)) * (x / 3.4) ** 1.6 * np.minimum(1, (3.4 - x) / .05) * .13)
 # let go: slow motion, then the snap
 put(fx, 11.13, twang(2.3, 48, .40, 2.1, .3), -.3); put(fx, 11.2, whoosh(2.25, 110, 700, .22, .96)); m, x = X(1.5); u = x / 1.5; put(fx, 11.93, np.sin(pi2 * np.cumsum(120 + 620 * u ** 3) / SR) * u ** 3 * .12)
 put(fx, 13.41, whoosh(.22, 700, 5200, .55, .5), 0); m, x = X(.05); put(fx, 13.46, noise(m) * np.exp(-x * 120) * .9); put(fx, 13.46, boom(.95, 2.4)); put(fx, 13.5, twang(2.4, 66, .55, 6.8, .35), -.35)
 for _ in range(150): a = 13.55 + R.exponential(.55); m, x = X(R.uniform(.008, .035)); s = band(noise(m + 2048), R.uniform(2200, 6500), 1.4)[:m]; put(fx, min(a, 16), s / (abs(s).max() + 1e-9) * np.exp(-x * 90) * R.uniform(.03, .13), R.uniform(-.9, .9))
-put(fx, 15.6, whoosh(.9, 500, 1000, .08))
+put(fx, 14.02, whoosh(.45, 1500, 500, .16), .1); put(fx, 14.35, twang(1.0, 96, .16, 5), .2)
+# the trunk splits along the grain: one hard crack, then fibres tearing, then slabs landing in the leaves
+def crack(g, f=900): m, x = X(.16); s = band(noise(m), f, 1.1) + .7 * band(noise(m), f * 3.4, 1.6); return s / rms(s) * (np.exp(-x * 42) + .35 * np.exp(-x * 14)) * np.minimum(1, x / .0006) * g
+for a, g, f in ((13.45, .62, 700), (13.475, .5, 1300), (13.52, .42, 520), (13.60, .30, 1700), (13.71, .30, 800), (13.86, .24, 1200), (14.02, .20, 640), (14.2, .15, 1500)): put(fx, a, crack(g, f), -.35)
+m, x = X(1.0); u = x / 1.0; s = band(noise(m), 380 + 500 * u, 3.0) * (R.random(m) < .012 + .03 * (1 - u)).astype(float); s = np.convolve(s, np.exp(-np.arange(900) / 130.), 'same'); put(fx, 13.5, s / rms(s) * .13 * (1 - u) ** .8, -.3)
+for a, g, p_ in ((14.55, .30, -.4), (14.68, .24, .1), (14.80, .34, -.2), (14.95, .22, .3), (15.1, .26, -.5), (15.3, .15, 0)):
+    m, x = X(.5); s = np.sin(pi2 * np.cumsum(130 * np.exp(-x * 14) + 62) / SR) * np.exp(-x * 15) + .55 * np.sin(pi2 * 410 * x) * np.exp(-x * 38); l = band(noise(m), 3000, .9); put(fx, a, (s + l / rms(l) * np.exp(-x * 17) * .22) * g, p_)
 # nerves: the heart slows down until it almost stops
 b, step = 16.75, .62
 while b < 21.0:
