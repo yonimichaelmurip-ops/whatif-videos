@@ -12,7 +12,7 @@ srv=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory='/tmp/fx/w
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/opt/pw-browsers/chromium',args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     pg=b.new_page(viewport={'width':1080,'height':1920});pg.on('pageerror',lambda e:print('ERR',e,flush=True))
-    pg.goto(f'http://127.0.0.1:{srv.server_port}/film58.html?manual&clean&ss={ss}{os.environ.get("PV","")}');pg.wait_for_function('window.ready',timeout=120000)
+    pg.goto(f'http://127.0.0.1:{srv.server_port}/film58.html?manual&clean&kept&ss={ss}{os.environ.get("PV","")}');pg.wait_for_function('window.ready',timeout=120000)
     pg.evaluate('renderFrame(1)')
     for f in todo:
         d=pg.evaluate(f"(renderFrame({f}/{fps}),document.querySelector('#c').toDataURL('image/jpeg',.96))");t=f'{out}/t{os.getpid()}';open(t,'wb').write(base64.b64decode(d.split(',')[1]));os.replace(t,f'{out}/s{f:04d}.jpg')
