@@ -5,8 +5,9 @@ const { min, max, abs, exp, hypot, sqrt, sin, cos, pow, PI } = Math, clamp = (x,
 export const smin = (a, b, k) => { const h = max(k - abs(a - b), 0) / k; return min(a, b) - h * h * k * 0.25; };
 export const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => add(a, b, -1), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nrm = (a) => { const l = hypot(...a) || 1; return a.map((x) => x / l); };
 //          x      y      z      lengths               radius  tip
-const F = [[.0300, .0870, -.0020, [.0415, .0255, .0205], .0096, .0076], [.0100, .0915, .0000, [.0460, .0290, .0215], .0099, .0078], [-.0105, .0870, -.0010, [.0425, .0270, .0210], .0095, .0075], [-.0290, .0780, -.0045, [.0330, .0205, .0185], .0084, .0066]];
-const TH = { p: [.0190, .0210, .0050], l: [.0440, .0330, .0270], r: [.0140, .0112, .0106, .0082] };
+// 2026-12-30 (Yoni: the hand was too long): 17.4 cm from the wrist to the middle finger tip, was 19.6; middle finger 47 % of it
+const F = [[.0282, .0800, -.0020, [.0358, .0216, .0172], .0092, .0072], [.0094, .0842, .0000, [.0392, .0242, .0180], .0095, .0074], [-.0099, .0800, -.0010, [.0362, .0226, .0176], .0091, .0071], [-.0272, .0720, -.0045, [.0278, .0172, .0155], .0080, .0062]];
+const TH = { p: [.0180, .0195, .0050], l: [.0385, .0285, .0232], r: [.0134, .0107, .0100, .0078] };
 export const POSES = { // flex of the three joints per finger, spread (+ = towards the thumb), thumb: three directions
   hold: { f: [[20, 20, 14], [23, 20, 14], [22, 21, 15], [19, 22, 16]], s: [11, 2, -7, -19], t: [[.72, .60, .36], [.62, .52, .60], [.45, .48, .76]] },
   claw: { f: [[-6, 38, 26], [2, 36, 24], [0, 40, 26], [-8, 42, 28]], s: [15, 3, -9, -23], t: [[.74, .52, .42], [.52, .74, .42], [.22, .86, .46]] },
@@ -19,7 +20,7 @@ export const cap = (p, s) => { const w = sub(p, s.a), h = clamp(dot(w, s.d) / s.
 export const seg = (a, b, ra, rb) => { const l = hypot(...sub(b, a)); return { a, b, d: nrm(sub(b, a)), l, ra, rb }; };
 export const ell = (p, c, r) => { const x = (p[0] - c[0]) / r[0], y = (p[1] - c[1]) / r[1], z = (p[2] - c[2]) / r[2]; return (sqrt(x * x + y * y + z * z) - 1) * min(...r); };
 export const META = F.map(([x, y, z], i) => seg([x * .56, .004, -.0015], [x, y, z - .0008], .0115, i === 3 ? .0088 : .0100));
-function handField(S) { return (p) => { let d = 1; for (const m of META) d = smin(d, cap(p, m), .012); d = smin(d, ell(p, [.0215, .030, .0065], [.0165, .027, .0130]), .012); d = smin(d, ell(p, [-.0225, .034, .0050], [.0125, .030, .0125]), .012); d = smin(d, ell(p, [.001, .079, .0045], [.033, .010, .0085]), .010); d += .0016 * exp(-(pow(p[0] - .001, 2) + pow((p[1] - .052) * .8, 2)) / .00016) * (p[2] > 0 ? 1 : 0);
+function handField(S) { return (p) => { let d = 1; for (const m of META) d = smin(d, cap(p, m), .012); d = smin(d, ell(p, [.0200, .0276, .0065], [.0158, .0250, .0126]), .012); d = smin(d, ell(p, [-.0211, .0313, .0050], [.0120, .0276, .0120]), .012); d = smin(d, ell(p, [.001, .0727, .0045], [.0311, .0092, .0083]), .010); d += .0016 * exp(-(pow(p[0] - .001, 2) + pow((p[1] - .048) * .8, 2)) / .00016) * (p[2] > 0 ? 1 : 0);
   for (const s of [-1, 1]) if (p[2] < 0) d -= 0; for (let i = 0; i < 4; i++) { const m = META[i], w = sub(p, m.a), h = dot(w, m.d) / m.l; if (p[2] < 0 && h > .25 && h < 1.1) { const x = hypot(w[0] - m.d[0] * m.l * h); d -= .0009 * exp(-x * x / .0000065) * clamp((h - .25) * 3); } }       // tendons on the back
   let f = 1; for (const B of S) { let g = 1; for (const s of B) g = smin(g, cap(p, s), .0035); for (let j = 1; j < 3; j++) { const s = B[j], w = sub(p, s.a), t = dot(w, s.d), o = dot(w, s.up); if (abs(t) < .014 && hypot(...w) < .02) { g -= .00055 * exp(-t * t / .000022); g += (o > 0 ? .0006 : .00022) * exp(-t * t / .0000040) * min(1, abs(o) / .004); } } if (B[0].f === 4) d = smin(d, g, .012); else f = min(f, g); }
   return smin(d, f, .0095); }; }

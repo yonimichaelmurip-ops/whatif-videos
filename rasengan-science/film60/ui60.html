@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'MON';src:url(Mont800.woff2)}
+@font-face{font-family:'MONO';src:url(Mono.woff2)}
+@font-face{font-family:'SER';src:url(SerifI.woff2);font-style:italic}
+html,body{margin:0;background:#000;width:1080px;height:1920px;overflow:hidden}
+#c{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#cap{position:absolute;left:60px;width:960px;text-align:center;font-family:'MON';font-weight:800;font-size:68px;line-height:1.12;letter-spacing:0.01em;text-transform:uppercase;color:rgba(255,255,255,0.40);
+ text-shadow:0 0 30px rgba(3,5,12,.95),0 0 60px rgba(3,5,12,.8),0 2px 3px rgba(0,0,0,.6)}
+#cap .on{color:#fff}#cap .on.k{color:#F2D9A6}
+.hud{position:absolute;font-family:'MONO';color:#E8DCC0;text-transform:uppercase;white-space:nowrap;text-shadow:0 0 14px rgba(3,5,12,.9)}
+.hud .s{font-size:26px;letter-spacing:0.22em;opacity:.78}
+.hud .b{font-size:46px;letter-spacing:0.12em;margin-top:6px;color:#fff}
+.acc{position:absolute;font-family:'SER';font-style:italic;font-size:118px;color:#F4EAD6;white-space:nowrap;transform:translate(-50%,-50%);text-shadow:0 0 40px rgba(3,5,12,.9)}
+.ch{position:absolute;left:50%;transform:translateX(-50%);font-family:'MON';font-size:56px;color:#fff;white-space:nowrap;text-transform:uppercase;text-shadow:0 0 24px rgba(3,5,12,.9)}
+.ch i{font-style:normal;font-family:'MONO';display:inline-block;border:2px solid #E8DCC0;color:#E8DCC0;border-radius:10px;padding:0 16px;margin-right:22px;font-size:48px}
+#tag{position:absolute;left:58px;top:78px;font-family:'MONO';font-size:25px;letter-spacing:0.3em;color:#E8DCC0;opacity:.72}
+
+html,body{background:transparent!important}</style></head><body><div id="tag"></div><div id="cap"></div><script type="module">
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sm=x=>{x=clamp(x);return x*x*(3-2*x)},eo=x=>1-Math.pow(1-clamp(x),3);
+const TJ=await (await fetch('timing_60.json')).json();await document.fonts.load('800 60px MON');
+const W=1080,H=1920;{const st=document.createElement('style');st.textContent=`#cnt{position:absolute;left:0;width:1080px;top:150px;text-align:center;font-family:'MON';font-weight:800;pointer-events:none}
+#cnt .q{font-size:64px;line-height:1.1;color:#fff;-webkit-text-stroke:11px #0b1420;paint-order:stroke fill}
+#cnt .a{font-size:118px;line-height:1.0;color:#FFD54A;-webkit-text-stroke:15px #0b1420;paint-order:stroke fill;white-space:nowrap}
+#cnt .ab{font-size:70px;line-height:1.05;color:#fff;-webkit-text-stroke:13px #0b1420;paint-order:stroke fill;margin:16px 0;white-space:nowrap}
+#cnt .ab i{font-style:normal;display:inline-block;width:90px;height:90px;line-height:90px;border-radius:20px;margin-right:18px;color:#fff;-webkit-text-stroke:0;font-size:62px;vertical-align:middle}
+#ser{position:absolute;left:0;width:1080px;top:64px;text-align:center;pointer-events:none}#ser span{display:inline-block;font-family:'MON';font-weight:800;font-size:34px;letter-spacing:.04em;color:#111;background:#FFD54A;border-radius:14px;padding:8px 22px;border:4px solid #0b1420}`;document.head.appendChild(st);
+ for(const [id,h] of [['cnt',''],['ser','<span>SAINS DI BALIK ANIME · EP 6</span>']]){const d=document.createElement('div');d.id=id;d.innerHTML=h;document.body.appendChild(d);}document.getElementById('tag').style.display='none';}
+const CNT=document.getElementById('cnt');const BLUE='#7fd0ff',VIO='#d9c8ff';
+const GR=TJ.groups;const capEl=document.getElementById('cap');
+function caption(t,y){capEl.style.top=y+'px';const g=GR.find(x=>t>=x.t0-0.04&&t<x.t1+0.04);if(!g){capEl.innerHTML='';return;}
+ const u=clamp((t-g.t0+0.04)/0.14);capEl.style.opacity=sm(u).toFixed(2);capEl.style.transform=`translateY(${((1-eo(u))*12).toFixed(1)}px)`;
+ capEl.innerHTML=g.w.map(x=>`<span class="${t>=x.t-0.04?'on':''}${x.k?' k':''}">${x.w}</span>`).join(' ');}
+
+const num=(n)=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const LB='#ffd98a',VI='#d9b8ff',S1=3.98,S2=5.42,S3=7.22,tOp=9.2,tTu=10.05,tPo=11.35,S4=12.86,tOt=15.40,tMs=17.55,S5=18.98,tNy=21.45,S6=22.30,tSb=25.2,S7=26.88,S8=28.98,tKi=31.35,tPa=32.60,S9=35.32,S10=37.02,tAt=38.40,tEp=39.82,tFol=43.0;
+window.ui=(t)=>{let cnt='',capY=1500;if(t<S3||t>=32.0)capY=1085;const op=(x)=>sm((t-x)/.35).toFixed(2);
+ if(t<S1)cnt=`<div class="q">MATAMU MUNGKIN MERASAKAN</div><div class="a" style="font-size:98px">1 BUTIR CAHAYA</div>`.replace('class="q"','class="q" style="font-size:52px"');
+ else if(t<S3)cnt=`<div class="q">MATA SUPER</div><div class="a" style="font-size:112px">MUNGKINKAH?</div>`;
+ else if(t<tOp)cnt=`<div class="q">IRISMU BERISI</div><div class="a">OTOT</div>`;
+ else if(t<tTu)cnt=`<div class="q">OTOT JARI-JARI</div><div class="a" style="color:${LB}">MEMBUKA</div>`;
+ else if(t<tPo-.1)cnt=`<div class="q">OTOT CINCIN</div><div class="a" style="color:#ff9d86">MENUTUP</div>`;
+ else if(t<S4)cnt=`<div class="q">TAPI POLANYA</div><div class="a" style="font-size:98px">TIDAK BERUBAH</div>`;
+ else if(t<tOt)cnt=`<div class="q">KEKUATAN 1</div><div class="a" style="font-size:112px">SUPER CEPAT</div>`;
+ else if(t<tMs)cnt=`<div class="q">OTAKMU MENGENALI</div><div class="a" style="font-size:98px">GAMBAR KILAT</div>`;
+ else if(t<S5)cnt=`<div class="a" style="font-size:108px">13 MILIDETIK</div><div class="q">SUDAH CUKUP</div>`;
+ else if(t<tNy)cnt=`<div class="q">KEKUATAN 2</div><div class="a" style="font-size:88px">MENEBAK GERAKAN</div>`;
+ else if(t<S6)cnt=`<div class="q">YANG INI</div><div class="a">NYATA</div>`;
+ else if(t<tSb)cnt=`<div class="q">MASUK ATAU TIDAK?</div><div class="a" style="font-size:92px">SUDAH TERTEBAK</div>`;
+ else if(t<S7)cnt=`<div class="q">SEBELUM BOLA</div><div class="a" style="font-size:100px">LEPAS TANGAN</div>`;
+ else if(t<S8)cnt=`<div class="q">RAHASIANYA</div><div class="a" style="font-size:96px">OTAK TERLATIH</div>`;
+ else if(t<tPa)cnt=`<div class="q">UDANG MANTIS</div><div class="a" style="font-size:112px">12 SENSOR</div>${t>tKi-.05?`<div class="q" style="font-size:58px;opacity:${op(tKi)}">KITA CUMA <span style="color:#FFD54A">3</span></div>`:''}`;
+ else if(t<S9)cnt=`<div class="q">BEDAKAN WARNA?</div><div class="a" style="font-size:100px">LEBIH PAYAH</div>`;
+ else if(t<S10)cnt=`<div class="q">MATA SUPER BUTUH</div><div class="a" style="font-size:108px">OTAK SUPER</div>`;
+ else if(t<tEp-.12)cnt=`<div class="ab" style="font-size:62px;opacity:${op(S10+.05)}"><i style="background:#7a3fc4">A</i><span style="color:${VI}">SUPER CEPAT</span></div><div class="ab" style="font-size:62px;opacity:${op(tAt-.1)}"><i style="background:#e07a1f">B</i><span style="color:#ffcf8a">MENEBAK GERAKAN</span></div><div class="q" style="font-size:44px;opacity:${op(tAt+.4)}">JAWAB DI KOMENTAR</div>`;
+ else {const n='width:62px;height:62px;line-height:62px;font-size:44px;margin-right:10px';cnt=`<div class="q" style="font-size:58px;opacity:${op(tEp-.12)}">EPISODE 7 <span style="color:#FFD54A">KAMU YANG PILIH</span></div><div class="ab" style="font-size:41px;margin:12px 0;opacity:${op(tEp+.6)}"><i style="background:#c2452d;${n}">1</i>RAKSASA TITAN&nbsp;&nbsp;<i style="background:#7a3fc4;${n}">2</i>JURUS BAYANGAN</div><div class="q" style="font-size:44px;color:#FFD54A;opacity:${op(tFol-.1)}">FOLLOW BIAR NGGAK KETINGGALAN</div>`;}
+ if(CNT.dataset.h!==cnt){CNT.dataset.h=cnt;CNT.innerHTML=cnt;}caption(t,capY);return cnt+'|'+capY+'|'+capEl.innerHTML+capEl.style.opacity+capEl.style.transform;};
+window.ready=true;</script></body></html>
