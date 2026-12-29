@@ -32,26 +32,31 @@ function caption(t,y){capEl.style.top=y+'px';const g=GR.find(x=>t>=x.t0-0.04&&t<
  capEl.innerHTML=g.w.map(x=>`<span class="${t>=x.t-0.04?'on':''}${x.k?' k':''}">${x.w}</span>`).join(' ');}
 
 const num=(n)=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-const LB='#ffd98a',VI='#d9b8ff',S1=3.98,S2=5.42,S3=7.22,tOp=9.2,tTu=10.05,tPo=11.35,S4=12.86,tOt=15.40,tMs=17.55,S5=18.98,tNy=21.45,S6=22.30,tSb=25.2,S7=26.88,S8=28.98,tKi=31.35,tPa=32.60,S9=35.32,S10=37.02,tAt=38.40,tEp=39.82,tFol=43.0;
-window.ui=(t)=>{let cnt='',capY=1500;if(t<S3||t>=32.0)capY=1085;const op=(x)=>sm((t-x)/.35).toFixed(2);
- if(t<S1)cnt=`<div class="q">MATAMU MUNGKIN MERASAKAN</div><div class="a" style="font-size:98px">1 BUTIR CAHAYA</div>`.replace('class="q"','class="q" style="font-size:52px"');
- else if(t<S3)cnt=`<div class="q">MATA SUPER</div><div class="a" style="font-size:112px">MUNGKINKAH?</div>`;
- else if(t<tOp)cnt=`<div class="q">IRISMU BERISI</div><div class="a">OTOT</div>`;
- else if(t<tTu)cnt=`<div class="q">OTOT JARI-JARI</div><div class="a" style="color:${LB}">MEMBUKA</div>`;
- else if(t<tPo-.1)cnt=`<div class="q">OTOT CINCIN</div><div class="a" style="color:#ff9d86">MENUTUP</div>`;
- else if(t<S4)cnt=`<div class="q">TAPI POLANYA</div><div class="a" style="font-size:98px">TIDAK BERUBAH</div>`;
- else if(t<tOt)cnt=`<div class="q">KEKUATAN 1</div><div class="a" style="font-size:112px">SUPER CEPAT</div>`;
- else if(t<tMs)cnt=`<div class="q">OTAKMU MENGENALI</div><div class="a" style="font-size:98px">GAMBAR KILAT</div>`;
- else if(t<S5)cnt=`<div class="a" style="font-size:108px">13 MILIDETIK</div><div class="q">SUDAH CUKUP</div>`;
- else if(t<tNy)cnt=`<div class="q">KEKUATAN 2</div><div class="a" style="font-size:88px">MENEBAK GERAKAN</div>`;
- else if(t<S6)cnt=`<div class="q">YANG INI</div><div class="a">NYATA</div>`;
- else if(t<tSb)cnt=`<div class="q">MASUK ATAU TIDAK?</div><div class="a" style="font-size:92px">SUDAH TERTEBAK</div>`;
- else if(t<S7)cnt=`<div class="q">SEBELUM BOLA</div><div class="a" style="font-size:100px">LEPAS TANGAN</div>`;
- else if(t<S8)cnt=`<div class="q">RAHASIANYA</div><div class="a" style="font-size:96px">OTAK TERLATIH</div>`;
- else if(t<tPa)cnt=`<div class="q">UDANG MANTIS</div><div class="a" style="font-size:112px">12 SENSOR</div>${t>tKi-.05?`<div class="q" style="font-size:58px;opacity:${op(tKi)}">KITA CUMA <span style="color:#FFD54A">3</span></div>`:''}`;
- else if(t<S9)cnt=`<div class="q">BEDAKAN WARNA?</div><div class="a" style="font-size:100px">LEBIH PAYAH</div>`;
- else if(t<S10)cnt=`<div class="q">MATA SUPER BUTUH</div><div class="a" style="font-size:108px">OTAK SUPER</div>`;
- else if(t<tEp-.12)cnt=`<div class="ab" style="font-size:62px;opacity:${op(S10+.05)}"><i style="background:#7a3fc4">A</i><span style="color:${VI}">SUPER CEPAT</span></div><div class="ab" style="font-size:62px;opacity:${op(tAt-.1)}"><i style="background:#e07a1f">B</i><span style="color:#ffcf8a">MENEBAK GERAKAN</span></div><div class="q" style="font-size:44px;opacity:${op(tAt+.4)}">JAWAB DI KOMENTAR</div>`;
- else {const n='width:62px;height:62px;line-height:62px;font-size:44px;margin-right:10px';cnt=`<div class="q" style="font-size:58px;opacity:${op(tEp-.12)}">EPISODE 7 <span style="color:#FFD54A">KAMU YANG PILIH</span></div><div class="ab" style="font-size:41px;margin:12px 0;opacity:${op(tEp+.6)}"><i style="background:#c2452d;${n}">1</i>RAKSASA TITAN&nbsp;&nbsp;<i style="background:#7a3fc4;${n}">2</i>JURUS BAYANGAN</div><div class="q" style="font-size:44px;color:#FFD54A;opacity:${op(tFol-.1)}">FOLLOW BIAR NGGAK KETINGGALAN</div>`;}
+const LB='#ffd98a',VI='#d9b8ff';
+window.ui=(t)=>{let cnt='',capY=1500;if(t<5.50||t>=42.55)capY=1085;const op=(x)=>sm((t-x)/.30).toFixed(2),pop=(x)=>(1+.10*Math.exp(-Math.pow((t-x-.10)/.09,2))).toFixed(3);
+ const end=`<div class="q" style="font-size:42px;margin-top:10px"><span style="background:#7a3fc4;border-radius:14px;padding:4px 20px;-webkit-text-stroke:0">JAWABAN DI AKHIR</span></div>`,row=(l,c,x,col,o,f=56)=>`<div class="ab" style="font-size:${f}px;opacity:${o}"><i style="background:${c}">${l}</i><span style="color:${col}">${x}</span></div>`;
+ if(t<3.98||t>=49.70)cnt=`<div class="q" style="font-size:78px">BOLA INI</div><div class="a" style="font-size:98px">MASUK / TIDAK?</div>`+end.replace('margin-top','opacity:'+(t>=49.70?1:1)+';margin-top');
+ else if(t<5.55)cnt=`<div class="q">BUTUH MATA</div><div class="a" style="font-size:112px">SHARINGAN?</div>`;
+ else if(t<6.53)cnt=`<div class="q">DI DALAM IRISMU ADA</div><div class="a">OTOT</div>`;
+ else if(t<7.10)cnt=`<div class="q">OTOT JARI-JARI</div><div class="a" style="color:${LB}">MEMBUKA</div>`;
+ else if(t<8.10)cnt=`<div class="q">OTOT CINCIN</div><div class="a" style="color:#ff9d86">MENUTUP</div>`;
+ else if(t<9.68)cnt=`<div class="q">TAPI POLANYA</div><div class="a" style="font-size:98px">TIDAK BERUBAH</div>`;
+ else if(t<11.92)cnt=`<div class="q">KEKUATANNYA?</div><div class="a" style="font-size:98px">MUNGKIN NYATA</div>`;
+ else if(t<17.30)cnt=t<13.0?`<div class="q">TEBAK</div><div class="a">SUMBERNYA</div>`:row('A','#7a3fc4','MATA LEBIH CANGGIH',VI,op(13.05))+row('B','#e07a1f','OTAK TERLATIH','#ffcf8a',op(14.95))+(t>16.2?`<div class="q" style="font-size:44px;opacity:${op(16.25)}">PILIH SEKARANG</div>`:'');
+ else if(t<21.65)cnt=t<18.7?`<div class="q">BUKTI TIM <span style="color:${VI}">A</span></div><div class="a" style="font-size:98px">MATA HEBAT</div>`:`<div class="q" style="font-size:52px">MUNGKIN MERASAKAN</div><div class="a" style="font-size:98px">1 BUTIR CAHAYA</div>`;
+ else if(t<22.90)cnt=`<div class="q">GAMBAR SEKILAS</div><div class="a" style="font-size:104px">BERAPA CEPAT?</div>`;
+ else if(t<25.0)cnt=`<div class="a" style="font-size:108px;transform:scale(${pop(22.9)})">13 MILIDETIK</div><div class="q">MASIH DIKENALI</div>`;
+ else if(t<27.42)cnt=`<div class="q">MAKIN CANGGIH</div><div class="a" style="font-size:104px">MAKIN HEBAT?</div>`;
+ else if(t<30.90)cnt=`<div class="q">UDANG MANTIS</div><div class="a" style="font-size:112px">12 SENSOR</div>${t>29.55?`<div class="q" style="font-size:58px;opacity:${op(29.6)}">KITA CUMA <span style="color:#FFD54A">3</span></div>`:''}`;
+ else if(t<33.45)cnt=`<div class="q">BEDAKAN WARNA?</div><div class="a" style="font-size:100px;color:#ff9d86">${t<31.65?'TERNYATA':'LEBIH PAYAH'}</div>`;
+ else if(t<35.75)cnt=`<div class="q">SIAPA BISA</div><div class="a" style="font-size:92px">MENEBAK BOLA?</div>`;
+ else if(t<37.30)cnt=`<div class="q">PEMAIN BASKET</div><div class="a">ELITE</div>`;
+ else if(t<39.25)cnt=`<div class="q">OTAKNYA MEMBACA</div><div class="a" style="font-size:104px">GERAK TUBUH</div>`;
+ else if(t<41.0)cnt=`<div class="q">SEBELUM BOLA</div><div class="a" style="font-size:104px">LEPAS</div>`;
+ else if(t<42.60)cnt=`<div class="q">JAWABANNYA</div>`+row('B','#e07a1f','OTAK TERLATIH','#ffcf8a',1,66);
+ else if(t<43.55)cnt=`<div class="q">DAN BOLANYA?</div>`;
+ else if(t<44.40)cnt=`<div class="a" style="font-size:150px;transform:scale(${pop(43.55)})">MASUK!</div>`;
+ else if(t<45.75)cnt=`<div class="q" style="font-size:58px">TADI KAMU TEBAK APA?</div>`+row('A','#7a3fc4','MATA',VI,op(44.45),58)+row('B','#e07a1f','OTAK','#ffcf8a',op(44.6),58);
+ else {const n='width:62px;height:62px;line-height:62px;font-size:44px;margin-right:10px';cnt=`<div class="q" style="font-size:58px">EPISODE 7 <span style="color:#FFD54A">KAMU YANG PILIH</span></div><div class="ab" style="font-size:41px;margin:12px 0;opacity:${op(46.6)}"><i style="background:#c2452d;${n}">1</i>RAKSASA TITAN&nbsp;&nbsp;<i style="background:#7a3fc4;${n}">2</i>JURUS BAYANGAN</div><div class="q" style="font-size:44px;color:#FFD54A;opacity:${op(49.05)}">FOLLOW BIAR NGGAK KETINGGALAN</div>`;}
  if(CNT.dataset.h!==cnt){CNT.dataset.h=cnt;CNT.innerHTML=cnt;}caption(t,capY);return cnt+'|'+capY+'|'+capEl.innerHTML+capEl.style.opacity+capEl.style.transform;};
 window.ready=true;</script></body></html>

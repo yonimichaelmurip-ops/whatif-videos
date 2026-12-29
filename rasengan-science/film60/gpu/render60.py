@@ -3,7 +3,7 @@
 import sys, os, time, base64, threading, functools, subprocess, io, argparse, glob
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 D = os.path.dirname(os.path.abspath(__file__)); ap = argparse.ArgumentParser(); ap.add_argument('--test', action='store_true'); ap.add_argument('--fps', type=int, default=30); ap.add_argument('--ss', default='1.5'); ap.add_argument('--n', type=int, default=3); ap.add_argument('--v', default='pv1'); ap.add_argument('--crf', default='17'); ap.add_argument('--channel', default='chrome'); ap.add_argument('--part', type=int, default=-1); a = ap.parse_args()
-END = 44.75; N = round(END * a.fps); F, O = os.path.join(D, 'frames_' + a.v), os.path.join(D, 'out_' + a.v); os.makedirs(F, exist_ok=True); os.makedirs(O, exist_ok=True)
+END = 51.15; N = round(END * a.fps); F, O = os.path.join(D, 'frames_' + a.v), os.path.join(D, 'out_' + a.v); os.makedirs(F, exist_ok=True); os.makedirs(O, exist_ok=True)
 def work(todo, test):
     from playwright.sync_api import sync_playwright; from PIL import Image
     class H(SimpleHTTPRequestHandler):
@@ -23,7 +23,7 @@ def work(todo, test):
             if test: print(f, 'mean brightness', round(sum(im.convert('L').resize((40, 70)).getdata()) / 2800, 1), 'speed', round(n / (time.time() - t0), 2), flush=True)
             elif n % 60 == 0: print('part', a.part, 'frames', n, 'speed', round(n / (time.time() - t0), 2), 'fps', flush=True)
         b.close()
-if a.test: work([round(t * a.fps) for t in (1.5, 5, 6.5, 9.8, 16, 18, 21, 25, 28, 33, 36.3, 42)], True); sys.exit()      # every brightness must be above 20
+if a.test: work([round(t * a.fps) for t in (0, 3.5, 4.7, 7.6, 10.9, 16.4, 20.95, 23.3, 26.2, 32.6, 35.9, 39.4, 41.95, 42.9, 43.64, 45.2, 48.2, 50.9)], True); sys.exit()      # every brightness must be above 20
 if a.part >= 0: work(range(a.part, N, a.n), False); sys.exit()
 t0 = time.time(); P = [subprocess.Popen([sys.executable, os.path.abspath(__file__), '--part', str(i), '--n', str(a.n), '--fps', str(a.fps), '--ss', a.ss, '--v', a.v, '--channel', a.channel]) for i in range(a.n)]
 if any([p.wait() for p in P]): sys.exit('a part stopped, start the same command again')

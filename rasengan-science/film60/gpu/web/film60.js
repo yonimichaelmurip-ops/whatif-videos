@@ -32335,6 +32335,35 @@ function skeleton(P2, extra = 0) {
   }
   return segs;
 }
+var thumbUp = (d) => nrm(add([-0.55, 0, 0.55], d, -dot([-0.55, 0, 0.55], d)));
+function skeletonOf(sk, P2) {
+  return sk.map((J, i) => {
+    let p = J[0], a = 0;
+    const ph = i < 4 ? P2.s[i] * D : 0, B2 = [];
+    for (let j = 0; j < 3; j++) {
+      const l = hypot(...sub(J[j + 1], J[j]));
+      let d, up;
+      if (i < 4) {
+        a += P2.f[i][j] * D;
+        d = [cos2(a) * sin2(ph), cos2(a) * cos2(ph), sin2(a)];
+        up = [-sin2(a) * sin2(ph), -sin2(a) * cos2(ph), cos2(a)];
+      } else {
+        d = nrm(P2.t[j]);
+        up = thumbUp(d);
+      }
+      const q = add(p, d, l);
+      B2.push({ a: p, b: q, d, up, l, f: i, j });
+      p = q;
+    }
+    return B2;
+  });
+}
+function bindOf(sk) {
+  return sk.map((J, i) => [0, 1, 2].map((j) => {
+    const d = nrm(sub(J[j + 1], J[j])), up = i < 4 ? nrm(add([0, 0, 1], d, -d[2])) : thumbUp(d);
+    return { a: J[j], b: J[j + 1], d, up, l: hypot(...sub(J[j + 1], J[j])), f: i, j };
+  }));
+}
 var seg = (a, b, ra, rb) => {
   const l = hypot(...sub(b, a));
   return { a, b, d: nrm(sub(b, a)), l, ra, rb };
@@ -34483,17 +34512,18 @@ function calmBlush(c, keep = 0.34) {
   g.putImageData(im, 0, 0);
   return c;
 }
-function skinMat(p, kind) {
+function skinMat(p, kind, hand) {
   const m = real(new MeshStandardMaterial({ side: DoubleSide, ...p }), {}), thin = kind === "ear" ? 1 : kind === "hand" ? 0.35 : 0.08;
-  return also(m, "skin60" + kind, (s) => {
-    Object.assign(s.uniforms, SK);
-    s.vertexShader = "attribute vec3 rp;varying vec3 vRp;\n" + s.vertexShader.replace("#include <begin_vertex>", "vRp=rp;\n#include <begin_vertex>");
-    s.fragmentShader = "varying vec3 vRp;uniform float pore,sat;vec3 gN,gG;float gP;\n" + s.fragmentShader.replace("void main() {", PORES + "\nvoid main() {").replace("#include <lights_physical_pars_fragment>", ShaderChunk.lights_physical_pars_fragment.replace("reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution );", `{float nl=dot(normalize(mix(gN,geometryNormal,.45)),directLight.direction);vec3 w=vec3(.30,.16,.11),q=clamp((vec3(nl)+w)/(1.+w),0.,1.);q*=mix(vec3(1.),q,.45);
+  return also(m, "skin60" + kind + (hand ? 2 : ""), (s) => {
+    Object.assign(s.uniforms, SK, hand ? { tLi: { value: hand.lines }, tBl: { value: hand.blood }, bx: { value: new Vector4(...hand.box) } } : {});
+    s.vertexShader = "attribute vec3 rp;varying vec3 vRp;\n" + (hand ? "attribute float rn;varying float vRn;\n" : "") + s.vertexShader.replace("#include <begin_vertex>", "vRp=rp;" + (hand ? "vRn=rn;" : "") + "\n#include <begin_vertex>");
+    s.fragmentShader = (hand ? "uniform sampler2D tLi,tBl;uniform vec4 bx;varying float vRn;float li_(vec2 p,float f){vec2 u=(p-bx.xy)/bx.zw;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return 0.;vec2 g=texture2D(tLi,u).rg;return g.r*smoothstep(-.15,.25,f)+g.g*smoothstep(.0,-.4,f);}\n" : "") + "varying vec3 vRp;uniform float pore,sat;vec3 gN,gG;float gP;\n" + s.fragmentShader.replace("void main() {", PORES + "\nvoid main() {").replace("#include <lights_physical_pars_fragment>", ShaderChunk.lights_physical_pars_fragment.replace("reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution );", `{float nl=dot(normalize(mix(gN,geometryNormal,.45)),directLight.direction);vec3 w=vec3(.30,.16,.11),q=clamp((vec3(nl)+w)/(1.+w),0.,1.);q*=mix(vec3(1.),q,.45);
         float th=pow(clamp(dot(geometryViewDir,-normalize(directLight.direction+gN*.35)),0.,1.),3.)*${thin.toFixed(2)};reflectedLight.directDiffuse+=directLight.color*(q+th*vec3(.9,.16,.07))*BRDF_Lambert(material.diffuseContribution);}`)).replace("float metalnessFactor=metalness*k[3];", `float metalnessFactor=0.;vec3 P_=vRp;float fw=length(fwidth(P_));float a1=vn(P_*24.+3.),a2=vn(P_*61.+9.),a3=vn(P_*190.);
-        {float red=.55*a1+.30*a2+.15*a3-.5;${kind === "hand" ? "red+=.30*smoothstep(.115,.175,P_.y)+.22*exp(-pow((P_.y-.088)/.014,2.));" : ""}${kind === "neck" ? "red+=.05;" : ""}
+        {float red=.55*a1+.30*a2+.15*a3-.5;${kind === "hand" && !hand ? "red+=.30*smoothstep(.115,.175,P_.y)+.22*exp(-pow((P_.y-.088)/.014,2.));" : ""}${kind === "neck" ? "red+=.05;" : ""}
          diffuseColor.rgb*=mix(vec3(1.),vec3(1.04,.90,.86),clamp(red+.35,0.,1.)*.7);diffuseColor.rgb*=1.+.10*(a3-.5)+.07*(a2-.5);}
         float f1=smoothstep(.0009,.00025,fw);vec4 po=pores(P_*820.,9.);gP=po.x*f1;gG=po.yzw*820.*.00016*f1*${kind === "face" ? ".55" : "1."};{float e=.0012;gG+=(vec3(vn(P_*210.+vec3(e*210.,0.,0.)),vn(P_*210.+vec3(0.,e*210.,0.)),vn(P_*210.+vec3(0.,0.,e*210.)))-vn(P_*210.))/e*.00012*smoothstep(.003,.001,fw);}
         diffuseColor.rgb*=1.+.10*gP;
+        ${hand ? "if(P_.y>-.045){vec2 bu=(P_.xy-bx.xy)/bx.zw;vec2 bb=texture2D(tBl,clamp(bu,0.,1.)).rg;float b_=mix(bb.g,bb.r,smoothstep(-.25,.25,vRn))*smoothstep(-.045,.0,P_.y);diffuseColor.rgb*=mix(vec3(1.02,1.0,.99),vec3(1.03,.74,.69),clamp(b_,0.,1.)*.85);float e2=.00022,l0=li_(P_.xy,vRn);gG.xy-=vec2(li_(P_.xy+vec2(e2,0.),vRn)-li_(P_.xy-vec2(e2,0.),vRn),li_(P_.xy+vec2(0.,e2),vRn)-li_(P_.xy-vec2(0.,e2),vRn))/(2.*e2)*.00030;diffuseColor.rgb*=mix(vec3(1.),vec3(.90,.76,.71),l0*.42);}" : ""}
         roughnessFactor=clamp(roughnessFactor*(.82+.40*a2+.16*(a3-.5))+.05,.3,.8);`).replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
 gN=normal;{vec3 sp=-vViewPosition,X_=dFdx(sp),Y_=dFdy(sp),r1=cross(Y_,normal),r2=cross(normal,X_);float dt=dot(X_,r1)*faceDirection;vec3 gr=sign(dt)*(dot(gG,dFdx(vRp))*r1+dot(gG,dFdy(vRp))*r2)*8.4*pore;normal=normalize(abs(dt)*normal-gr);}`).replace("#include <opaque_fragment>", `{float f_=1.-abs(dot(gN,normalize(vViewPosition)));outgoingLight+=outgoingLight*vec3(.30,.16,.10)*pow(max(f_,0.),2.5);outgoingLight=max(mix(vec3(dot(outgoingLight,vec3(.30,.59,.11))),outgoingLight,sat),0.)*mix(vec3(.96,1.03,1.05),vec3(1.),step(.999,sat));}
 #include <opaque_fragment>`);
@@ -37696,6 +37726,17 @@ async function actor(DATA3, { skin60 = false } = {}) {
     G4.add(o);
     return { o, b, j };
   });
+  const pic = async (s) => {
+    const i = new Image();
+    i.src = "data:image/png;base64," + s;
+    await i.decode();
+    const t = new Texture(i);
+    t.flipY = false;
+    t.anisotropy = 8;
+    t.minFilter = LinearMipmapLinearFilter;
+    t.needsUpdate = true;
+    return t;
+  }, HTEX = DATA3.sk && { lines: await pic(DATA3.lines), blood: await pic(DATA3.blood), box: DATA3.box };
   const AUX = { lam: { value: 1 }, heat: { value: 0 }, xr: { value: 0 }, flow: { value: 1 }, glowA: { value: 0 }, glowC: { value: V(1.5, 0.16, 0.1) }, ph: { value: 0 } }, L0 = DATA3.L1 + DATA3.L2, arms2 = {};
   const rub = (base, u, key2) => also(base, "rub" + key2, (s) => {
     Object.assign(s.uniforms, u);
@@ -37708,9 +37749,12 @@ async function actor(DATA3, { skin60 = false } = {}) {
       #include <opaque_fragment>`);
   });
   const mk = (side) => {
-    const u = Object.fromEntries(Object.keys(AUX).map((k) => [k, { value: AUX[k].value }])), sk = rub(skin60 ? skinMat({ color: SKIN2, roughness: 0.5 }, "hand") : std2({ color: "#edb799", roughness: 0.46 }, { tex: "tSkin", scale: 0.9, bump: 0.14 }), u, "s"), nail = std2({ color: "#f6cbb8", roughness: 0.4 }), steel = rub(std2({ color: "#c9d2dc", roughness: 0.22, metalness: 1, envMapIntensity: 2.2 }, { tex: "tStone", scale: 0.5, bump: 0.22 }), u, "m"), g = new Group(), A2 = { g, u, side, sk, nail, steel, m: {} };
+    const u = Object.fromEntries(Object.keys(AUX).map((k) => [k, { value: AUX[k].value }])), sk = rub(skin60 ? skinMat({ color: SKIN2, roughness: 0.5 }, "hand", DATA3.sk && HTEX) : std2({ color: "#edb799", roughness: 0.46 }, { tex: "tSkin", scale: 0.9, bump: 0.14 }), u, "s"), nail = DATA3.sk ? also(std2({ color: "#ffffff", roughness: 0.34, envMapIntensity: 0.55 }, {}), "nail2", (s) => {
+      s.vertexShader = "attribute vec3 nc;varying vec3 vNc;\n" + s.vertexShader.replace("#include <begin_vertex>", "vNc=nc;\n#include <begin_vertex>");
+      s.fragmentShader = "varying vec3 vNc;\n" + s.fragmentShader.replace("float metalnessFactor=metalness*k[3];", "float metalnessFactor=0.;diffuseColor.rgb=vNc*vNc*vec3(1.08,1.36,1.42);");
+    }) : std2({ color: "#f6cbb8", roughness: 0.4 }), steel = rub(std2({ color: "#c9d2dc", roughness: 0.22, metalness: 1, envMapIntensity: 2.2 }, { tex: "tStone", scale: 0.5, bump: 0.22 }), u, "m"), g = new Group(), A2 = { g, u, side, sk, nail, steel, m: {} };
     G4.add(g);
-    for (const k of ["rest", "fist"]) {
+    for (const k of DATA3.sk ? ["rest"] : ["rest", "fist"]) {
       const D3 = DATA3[k], f = side === "R" ? 1 : -1, rd = (p, n2, id2, even) => {
         const P2 = new Float32Array(raw(p)), N3 = Float32Array.from(new Int8Array(raw(n2)), (x) => x / 127), I = new Uint32Array(raw(id2));
         if (f < 0) {
@@ -37721,7 +37765,7 @@ async function actor(DATA3, { skin60 = false } = {}) {
           for (let i = 0; i < I.length; i += 3) [I[i], I[i + 1]] = [I[i + 1], I[i]];
         }
         let NN = N3;
-        if (skin60 && even) {
+        if (skin60 && even && !DATA3.sk) {
           evenOut(P2, I);
           const e = new BufferGeometry();
           e.setAttribute("position", new BufferAttribute(P2, 3));
@@ -37749,12 +37793,20 @@ async function actor(DATA3, { skin60 = false } = {}) {
         o.castShadow = o.receiveShadow = true;
         g.add(o);
       }
-      A2.m[k] = { s, n, os, on, si: new Uint8Array(raw(D3.si)), sw: Uint8Array.from(new Uint8Array(raw(D3.sw))), nf: new Uint8Array(raw(D3.nf)), base: segM(POSES[k], f) };
+      A2.m[k] = { s, n, os, on, si: new Uint8Array(raw(D3.si)), sw: Uint8Array.from(new Uint8Array(raw(D3.sw))), nf: new Uint8Array(raw(D3.nf)), base: DATA3.sk ? mats_(bindOf(DATA3.sk), f) : segM(POSES[k], f) };
+      if (DATA3.sk) {
+        s.b.setAttribute("rp", new BufferAttribute(new Float32Array(raw(D3.pos)), 3));
+        s.b.setAttribute("rn", new BufferAttribute(new Float32Array(new Int8Array(raw(D3.nor)).filter((_, i) => i % 3 === 2)).map((x) => x / 127), 1));
+        n.b.setAttribute("nc", new BufferAttribute(new Float32Array(raw(D3.ncol)), 3));
+      }
     }
     return A2;
   };
   function segM(P2, f) {
-    return skeleton(P2).flat().map((s) => {
+    return mats_(DATA3.sk ? skeletonOf(DATA3.sk, P2) : skeleton(P2), f);
+  }
+  function mats_(K, f) {
+    return K.flat().map((s) => {
       const z = new Vector3().crossVectors(V(...s.d), V(...s.up)), m = new Matrix4().makeBasis(V(...s.d), V(...s.up), z).setPosition(...s.a);
       if (f < 0) {
         const F2 = new Matrix4().makeScale(-1, 1, 1);
@@ -37768,7 +37820,7 @@ async function actor(DATA3, { skin60 = false } = {}) {
   const mixP2 = (a, b, k) => ({ f: a.f.map((x, i) => x.map((v3, j) => lerp5(v3, b.f[i][j], k))), s: a.s.map((v3, i) => lerp5(v3, b.s[i], k)), t: a.t.map((x, i) => x.map((v3, j) => lerp5(v3, b.t[i][j], k))) });
   const NS = 96, C = Array.from({ length: NS + 1 }, () => V(0, 0, 0)), T3 = Array.from({ length: NS + 1 }, () => V(0, 0, 0)), X = Array.from({ length: NS + 1 }, () => V(0, 0, 0)), Z = Array.from({ length: NS + 1 }, () => V(0, 0, 0)), tmp4 = V(0, 0, 0), q = new Quaternion(), hm = new Matrix4();
   function setArm(side, { curve, f, n, pose = POSES.rest, fist = 0, bulge = 0, steel = 0, wobble = 0 }) {
-    const A2 = arms2[side], sg = side === "R" ? 1 : -1, P2 = fist > 0 ? mixP2(pose, POSES.fist, fist) : pose, k = fist > 0.55 ? "fist" : "rest", m = A2.m[k];
+    const A2 = arms2[side], sg = side === "R" ? 1 : -1, P2 = fist > 0 ? mixP2(pose, POSES.fist, fist) : pose, k = fist > 0.55 && A2.m.fist ? "fist" : "rest", m = A2.m[k];
     const raw_ = [];
     let len = 0;
     const ac = [0];
@@ -37826,7 +37878,7 @@ async function actor(DATA3, { skin60 = false } = {}) {
           g = ng + r1 * g;
         }
         const hx_ = W.x + hx.x * x + hy.x * y + hz.x * z, hy_ = W.y + hx.y * x + hy.y * y + hz.y * z, hz_ = W.z + hx.z * x + hy.z * y + hz.z * z, nx = hx.x * a + hy.x * b + hz.x * g, ny = hx.y * a + hy.y * b + hz.y * g, nz = hx.z * a + hy.z * b + hz.z * g;
-        const h = y > 4e-3 ? 1 : sm6(-0.05, 4e-3, y);
+        const h = y > 4e-3 ? 1 : sm6(DATA3.sk ? -0.085 : -0.05, 4e-3, y);
         if (h === 1) {
           p[i] = hx_;
           p[i + 1] = hy_;
@@ -38003,14 +38055,44 @@ var sm7 = (a, b, x) => {
 };
 var lerp6 = (a, b, k) => a + (b - a) * k;
 var { sin: sin5, cos: cos4, exp: exp5, PI: PI6, max: max7, min: min7, pow: pow5, abs: abs6 } = Math;
-var T2 = { foton: 2.62, s1: 3.98, buka: 4.5, s2: 5.42, s3: 7.22, lebar: 9.2, tutup: 10.05, pola: 11.35, gagal: 12.2, s4: 12.86, kilat: 17.6, s5: 18.98, s6: 22.3, tebak: 23.35, lepas: 25.92, s7: 26.88, s8: 28.98, s9: 35.32, s10: 37.02, atau: 38.44, ep: 39.82, end: 44.75 };
+var T2 = { foton: 2.62, s1: 3.98, buka: 4.5, s2: 5.42, s3: 7.22, lebar: 9.2, tutup: 10.05, pola: 11.35, gagal: 12.2, s4: 12.86, kilat: 17.6, s5: 18.98, s6: 22.3, tebak: 23.35, lepas: 25.92, s7: 26.88, s8: 28.98, s9: 35.32, s10: 37.02, atau: 38.44, ep: 39.82, s11: 44.75, s12: 50.15, end: 52.1 };
 var TF = 0.95;
-var CUTS = [T2.s1, T2.s2, T2.s3, T2.s4, T2.s5, T2.s6, T2.s7, T2.s8, T2.s9, T2.s10];
+var OFF = T2.s12 - 25.7;
+var CUTS = [T2.s1, T2.s2, T2.s3, T2.s4, T2.s5, T2.s6, T2.s7, T2.s8, T2.s9, T2.s10, T2.s11, T2.s12];
 var shot = (t) => {
   let i = 0;
   while (i < CUTS.length && t >= CUTS[i]) i++;
   return i;
 };
+var TE = 51.15;
+var WAY = [[-1.45, 5.3, 8.4, 14.2, -0.9, 10.5, -9, 0, 44], [0, 4.7, 7.6, 13, -0.8, 11, -9, 0, 44], [2, 4.3, 6.6, 12, -0.7, 12.7, -9, 0, 44], [4, 4, 6, 11.2, -0.6, 13.5, -9, 0, 44]];
+var late = (L, d) => L.map(([a, ...b]) => [a + d, ...b]);
+var RIM = (...v2) => v2.map((x, i) => x + [HOOP.x, HOOP.y, HOOP.z][i % 3]);
+var EDIT = [
+  [0, "open", [[0, 24.64], [1.9, 25.16], [3, 25.54], [3.98, 25.84]], WAY],
+  [3.98, "", [[3.98, 5.42], [5.55, 7.21]]],
+  [5.55, "", [[5.55, 8], [6.53, 9.2], [7.1, 10.05], [8.2, 11.35], [9, 12.2], [9.68, 12.84]]],
+  [9.68, "", [[9.68, 3.99], [10.05, 4.44], [11.92, 5.41]]],
+  [11.92, "", [[11.92, 44.75], [17.3, 50.13]]],
+  [17.3, "", [[17.3, 0.02], [20.86, 2.62], [21.65, 3.5]]],
+  [21.65, "", [[21.65, 15.5], [22.97, 17.6], [25, 18.96]]],
+  [25, "near", [[25, 28.98], [27.42, 31]], [[25, 1.3, -598.6, 4.7, 0.1, -598.85, 0.6, 0, 34], [27.42, 0.5, -598.7, 4.1, -0.1, -598.85, 0.6, 0, 34]]],
+  [27.42, "", [[27.42, 29.2], [30.9, 32.4], [32, 33.2], [33.45, 34.7]]],
+  [33.45, "", [[33.45, 18.99], [37.3, 22.29]]],
+  [37.3, "", [[37.3, 22.55], [41, 25.86]]],
+  [41, "", [[41, 26.93], [41.9, 28], [42.6, 28.6]]],
+  [42.6, "go", [[42.6, 25.82 + OFF], [43.12, 26.33 + OFF]]],
+  [43.12, "go", [[43.12, 26.33 + OFF], [43.64, 26.87 + OFF], [43.86, 26.95 + OFF], [44.4, 27.06 + OFF]], [[43.12, ...RIM(5, -4.6, 9.2, 0.1, 1, 0), 0, 40], [43.7, ...RIM(4.6, -5, 8.4, 0.1, 0.5, 0), 0, 40], [44.4, ...RIM(4.1, -5.4, 7.8, 0, -0.6, 0), 0, 40]]],
+  [44.4, "", [[44.4, 39], [45.8, 40.1], [49.7, 44.6]]],
+  [49.7, "open", [[49.7, 23.25], [50.55, 24.18], [TE, 24.64]], late(WAY, TE)]
+];
+var part = (x) => {
+  let i = EDIT.length - 1;
+  while (i && x < EDIT[i][0]) i--;
+  return EDIT[i];
+};
+var story = (p, x) => key(p[2], x)[0];
+window.CUTLIST = EDIT.map((e) => [e[0], e[1], e[2]]);
 var DATA2 = await (await fetch("ep60.json")).json();
 var ST = await stage();
 var { R, scene, camera, sun, key: keyL, fill, en: enL, rim, FX, water, focus, land } = ST;
@@ -38083,9 +38165,15 @@ var ACT = [
   [39.9, 0, 0, 0, 0, 0.02, X1("happy", 0.95)],
   [41.6, 0, 0, -0.05, 0.01, -0.03, X1("smug", 0.8)],
   [43, 0, 0, 0.04, 0.02, 0.04, X1("happy", 0.95)],
-  [44.75, 0, 0, 0.02, 0, 0.02, X1("happy", 0.85)]
+  [44.74, 0, 0, 0.02, 0, 0.02, X1("happy", 0.85)],
+  [44.76, 0, 0, 0, 0.03, 0, X1("smug", 0.7)],
+  [45.6, 0, 0.01, 0.03, 0.01, 0.02, X1("smug", 0.8)],
+  [46.3, -0.07, 0.01, -0.15, 0.05, 0.03, X1("happy", 0.8)],
+  [48.2, 0.07, 0.01, 0.15, 0.05, -0.03, X1("smug", 0.85)],
+  [49.4, 0, 0, 0, -0.02, 0.06, X1("confused", 0.7)],
+  [50.15, 0, 0, 0.02, 0, 0.07, X1("confused", 0.7)]
 ];
-var BLINK = [13.6, 15.1, 16.4, 18.5, 19.8, 21.6, 27.6, 28.6, 36.1, 38, 39.4, 40.8, 42.4, 43.9];
+var BLINK = [13.6, 15.1, 16.4, 18.5, 19.8, 21.6, 27.6, 28.6, 36.1, 38, 39.4, 40.8, 42.4, 43.9, 45.2, 47.3, 49];
 function acting(t) {
   let i = 0;
   while (i < ACT.length - 2 && t > ACT[i + 1][0]) i++;
@@ -38126,9 +38214,14 @@ var POSE = {
     return { R: [V(-0.15, 1.075 + w, 0.325), V(0.3, 0.1, 0.95), V(0.22, 0.97, -0.1), mixP(OPEN, REST, 0.55), V(-1, -0.7, -0.2)], L: [V(0.15, 1.07 - w, 0.325), V(-0.3, 0.1, 0.95), V(-0.22, 0.97, -0.1), mixP(OPEN, REST, 0.55), V(1, -0.7, -0.2)] };
   },
   ab: (r, l, t) => ({ R: [V(-0.3, 1.17 + 8e-3 * sin5(t * 2) + 0.05 * sm7(37.1, 37.5, t) * (1 - sm7(38.4, 38.8, t)), 0.23), V(-0.45, 0.12, 0.85), V(0.05, 1, -0.05), mixP(OPEN, REST, 0.4), V(-0.6, -1, -0.3)], L: [V(0.3, 1.17 + 8e-3 * sin5(t * 2 + 1) + 0.05 * sm7(38.4, 38.8, t), 0.23), V(0.45, 0.12, 0.85), V(-0.05, 1, -0.05), mixP(OPEN, REST, 0.4), V(0.6, -1, -0.3)] }),
+  pick: (r, l, t) => {
+    const u = t - T2.s11, a = sm7(1.1, 1.6, u) * (1 - sm7(3, 3.4, u)), b = sm7(3.05, 3.5, u) * (1 - 0.5 * sm7(4.4, 4.8, u));
+    return { R: [V(-0.29, 1.15 + 8e-3 * sin5(t * 2) + 0.075 * a + 0.03 * sm7(4.4, 4.8, u), 0.25), V(-0.45, 0.12, 0.85), V(0.05, 1, -0.05), mixP(OPEN, REST, 0.4), V(-0.6, -1, -0.3)], L: [V(0.29, 1.15 + 8e-3 * sin5(t * 2 + 1) + 0.075 * b, 0.25), V(0.45, 0.12, 0.85), V(-0.05, 1, -0.05), mixP(OPEN, REST, 0.4), V(0.6, -1, -0.3)] };
+  },
   hero: (r, l, t) => ({ R: [r.clone().add(V(-0.085, -0.43, 0.06 + 0.012 * sin5(t * 1.5))), V(-0.12, -1, 0.25), V(0.95, 0, -0.2), mixP(REST, OPEN, 0.3), V(-0.5, 0, -1)], L: [V(0.255, 1.33 + 8e-3 * sin5(t * 1.8), 0.235), V(0.06, 1, 0.1), V(-0.35, 0.05, 1), POINT, V(0.7, -1, -0.25)] })
 };
-var SEQ = [[0, "look"], [17, "look"], [17.62, "point"], [T2.s5 - 1e-3, "point"], [T2.s5, "chest"], [22.62, "chest"], [23.7, "dip"], [24.15, "dip"], [25, "set"], [25.72, "set"], [26.02, "follow"], [T2.s7 - 1e-3, "follow"], [T2.s7, "brain"], [T2.s9 - 1e-3, "brain"], [T2.s9, "look"], [T2.s10 - 1e-3, "look"], [T2.s10, "ab"], [39.7, "ab"], [40.6, "hero"], [60, "hero"]];
+var SEQ = [[0, "look"], [17, "look"], [17.62, "point"], [T2.s5 - 1e-3, "point"], [T2.s5, "chest"], [22.62, "chest"], [23.7, "dip"], [24.15, "dip"], [25, "set"], [25.72, "set"], [26.02, "follow"], [T2.s7 - 1e-3, "follow"], [T2.s7, "brain"], [T2.s9 - 1e-3, "brain"], [T2.s9, "look"], [T2.s10 - 1e-3, "look"], [T2.s10, "ab"], [39.7, "ab"], [40.6, "hero"], [T2.s11 - 1e-3, "hero"], [T2.s11, "pick"], [60, "pick"]];
+var GO = [[24.15, "dip"], [25, "set"], [25.72, "set"], [26.02, "follow"], [60, "follow"]];
 var CAM = [
   [[0, 0.1, 0.1, 5, 0.03, 0.02, 0.8, 0, 30], [2.6, 0.05, 0.05, 3.55, 0.015, 0.01, 0.8, 0, 30], [3.98, 0.02, 0.03, 3.15, 0.01, 0, 0.8, 0, 30]],
   [[3.98, 1.6, 10.2, 12.8, 0, 10.35, 0.6, 0, 21], [4.6, 1.1, 10.35, 11, 0.05, 10.4, 0.8, 0, 19], [5.12, 0.8, 10.4, 9.4, 0.26, 10.42, 1, 0, 15], [5.42, 0.52, 10.42, 6.9, 0.4, 10.43, 1, 0, 9]],
@@ -38140,12 +38233,14 @@ var CAM = [
   [[26.88, -2.6, 8.7, 14.4, 0, 8.85, 1.6, 0, 34], [28.98, 1.6, 8.5, 12.6, 0, 8.9, 1.6, 0, 34]],
   [[28.98, 3.4, -599, 9.8, 0.05, -599.5, 0, 0, 34], [31.2, 1.2, -599, 9.6, 0, -599.3, 0, 0, 34], [33, -0.8, -598.9, 9.6, 0, -598.85, 0, 0, 34], [35.32, -1.6, -598.7, 9.4, 0, -598.7, 0, 0, 34]],
   [[35.32, 1.4, 11, 15.4, 0, 11.75, 0.4, 0, 28], [37.02, 0.6, 11.1, 13.8, 0, 11.75, 0.4, 0, 28]],
-  [[37.02, 1.6, 7.2, 24.5, 0, 9.1, 0, 0, 34], [39.7, 1, 7, 25, 0, 9.1, 0, 0, 34], [41, 2.6, 5.6, 25, -0.2, 9.1, 0, 0, 34], [44.75, 4.4, 4.6, 26, -0.5, 9.2, 0, 0, 34]]
+  [[37.02, 1.6, 7.2, 24.5, 0, 9.1, 0, 0, 34], [39.7, 1, 7, 25, 0, 9.1, 0, 0, 34], [41, 2.6, 5.6, 25, -0.2, 9.1, 0, 0, 34], [44.75, 4.4, 4.6, 26, -0.5, 9.2, 0, 0, 34]],
+  [[44.75, 1.2, 8.8, 25.6, 0, 9.3, 0, 0, 34], [47.8, -0.7, 8.6, 23.8, 0, 9.3, 0, 0, 34], [50.15, 0.2, 8.6, 22.8, 0, 9.3, 0, 0, 34]],
+  [[50.15, 6.6, 4.8, 16, 0.5, 16.9, -12, 0, 40], [52.1, 6.3, 5, 15.4, 0.2, 17.7, -13, 0, 40]]
 ];
 var cq = V(0, 0, 0);
 var macro = (s) => s === 0 || s === 2 || s === 3;
-function cam(t, sh2, at2 = t) {
-  const s = shot(at2), c = key(CAM[s], t), o = macro(s) ? EP : cq.set(0, 0, 0), q = V(c[3], c[4], c[5]).add(o);
+function cam(x, sh2, p) {
+  const t = story(p, x), s = shot(t), c = p[3] ? key(p[3], x) : key(CAM[s], t), o = macro(s) ? EP : cq.set(0, 0, 0), q = V(c[3], c[4], c[5]).add(o);
   camera.position.set(c[0], c[1], c[2]).add(o);
   const l = camera.position.distanceTo(q);
   camera.position.x += l * (16e-4 * (sin5(t * 1.9) + 0.5 * sin5(t * 3.7 + 1)) + sh2 * sin5(t * 61));
@@ -38162,8 +38257,14 @@ H2.pose({});
 for (const s of "LR") REST_F[s] = H2.ankle(s);
 var DRY = false;
 var breath = (t) => sin5(t * 1.55);
-function person(t) {
-  const act = eyesLead(acting, t), s = shot(t), P2 = { idle: t * 0.9 % 3, spine: [4e-3 * breath(t), 0, 0], chest: [-0.012 * breath(t), 0, 0], hips: [0, 0, 0], neck: act.head.map((x) => x * 0.4), head: act.head.map((x) => x * 0.6) };
+function person(tq) {
+  let t = tq, s = shot(t);
+  const go = s === 12;
+  if (go) {
+    t -= OFF;
+    s = 6;
+  }
+  const act = eyesLead(acting, t), P2 = { idle: t * 0.9 % 3, spine: [4e-3 * breath(t), 0, 0], chest: [-0.012 * breath(t), 0, 0], hips: [0, 0, 0], neck: act.head.map((x) => x * 0.4), head: act.head.map((x) => x * 0.6) };
   let yaw = 0, wind = 6 + 3 * sin5(t * 0.8), wd = [0.8, 0.15, 0.35];
   const root = V(0, Y0, 0);
   const feet = (L, R2, tip = 0) => {
@@ -38228,10 +38329,11 @@ function person(t) {
     wind = 22;
     wd = [0.35, 0.7, -0.5];
   } else {
+    const pk = s === 11, u = t - T2.s11;
     sway(1);
-    const w = sm7(39.8, 40.7, t);
+    const w = pk ? 0 : sm7(39.8, 40.7, t);
     feet({ x: 0.11 + 0.02 * w, z: 0.03 }, { x: -0.11, z: 0 });
-    const a2 = sm7(37.05, 37.5, t) * (1 - sm7(38.4, 38.85, t)), b = sm7(38.4, 38.85, t) * (1 - w);
+    const a2 = pk ? sm7(1, 1.55, u) * (1 - sm7(2.95, 3.4, u)) : sm7(37.05, 37.5, t) * (1 - sm7(38.4, 38.85, t)), b = pk ? sm7(2.95, 3.4, u) * (1 - sm7(4.3, 4.8, u)) : sm7(38.4, 38.85, t) * (1 - w);
     P2.hipsPos.x += -0.02 * a2 + 0.02 * b;
     P2.spine[2] += 0.03 * a2 - 0.03 * b;
     P2.chest[2] += 0.025 * a2 - 0.025 * b;
@@ -38241,7 +38343,7 @@ function person(t) {
   H2.G.position.copy(root);
   H2.G.rotation.y = yaw;
   H2.pose(P2);
-  const amp = s === 5 || s === 6 ? 0.25 : 0.8, A2 = (r2, l2) => arms(t, r2, l2, SEQ, POSE, L1 + L2, mixP);
+  const amp = s === 5 || s === 6 ? 0.25 : 0.8, A2 = (r2, l2) => arms(t, r2, l2, go ? GO : SEQ, POSE, L1 + L2, mixP);
   let r = H2.shoulder("R"), l = H2.shoulder("L"), a = A2(r, l);
   P2.clav = {};
   for (const [q, h, g] of [["R", r, -1], ["L", l, 1]]) {
@@ -38264,7 +38366,7 @@ function person(t) {
     H2.setArm(s2, out[s2]);
     H2.arms[s2].u.glowA.value = 0;
   }
-  H2.wear(t);
+  H2.wear(tq);
   H2.skin({ look: act.look, f: act.f, wind, windDir: wd, t });
   return { W: out.R.W, L: out.L.W, out, r, l };
 }
@@ -38356,14 +38458,28 @@ var spinQ = new Quaternion();
 var GR = 9.8 * S2;
 vel.copy(HOOP).sub(rel).divideScalar(TF);
 vel.y += 0.5 * GR * TF;
-window.renderFrame = (t) => {
+window.renderFrame = (now) => {
+  const pt = part(now), tq = story(pt, now), open = pt[1] === "open", go = pt[1] === "go";
+  let t = tq, s = shot(tq);
+  const pick = s === 11;
+  if (go) {
+    t -= OFF;
+    s = 6;
+  }
+  if (pick) s = 10;
   U.t.value = t;
-  const s = shot(t);
   SK.sat.value = s === 10 || s === 4 ? 0.74 : 0.8;
-  const big = macro(s), sea = s === 8, st = person(t), chest = H2.G.position.clone().add(V(0, 11, 0)), on = !big && !sea;
+  const big = macro(s), sea = s === 8, st = person(tq), chest = H2.G.position.clone().add(V(0, 11, 0)), on = !big && !sea;
   for (const o of land) o.visible = on;
   H2.G.visible = on;
-  EYE2.visible = big;
+  EYE2.visible = big || s === 10 && tq !== 0 && (pick || t < 39.9);
+  EYE2.children.forEach((c, i) => {
+    c.visible = big || i === 0;
+  });
+  if (big) {
+    EYE2.position.copy(EP);
+    EYE2.scale.setScalar(1);
+  }
   SH.G.visible = sea;
   HP.G.visible = on && s !== 1 && s !== 9;
   motes.visible = on;
@@ -38422,10 +38538,10 @@ window.renderFrame = (t) => {
     E.blink.value = max7(bl, bk);
     EYE2.rotation.set(0.01 * sin5(t * 1.7) + (s === 0 ? 0.03 * (1 - sm7(0, 2.4, t)) : 0), 0.014 * sin5(t * 1.3 + 1), 0);
   }
-  const fx = s === 1 ? sm7(T2.buka + 0.05, T2.buka + 0.75, t) : s === 4 || s === 9 ? 1 : s === 5 ? sm7(20.35, 20.9, t) : s === 10 ? sm7(40.3, 41, t) : s === 7 ? 1 : 0;
+  const fx = s === 1 ? sm7(T2.buka + 0.05, T2.buka + 0.75, t) : s === 4 || s === 9 ? 1 : s === 5 ? sm7(20.35, 20.9, t) : s === 10 ? pick ? 0 : sm7(40.3, 41, t) : s === 7 ? 1 : 0;
   FE.fx.value = fx;
   FE.fg.value = s === 1 ? 1.2 * exp5(-pow5((t - T2.buka - 0.45) / 0.35, 2)) + 0.3 : s === 9 ? 0.6 + 0.25 * sin5(t * 3) : 0.35;
-  CD.m.visible = s === 4 || s === 10 && t < 39.9;
+  CD.m.visible = s === 4;
   CD.hero.visible = s === 4 && t > T2.kilat - 0.05;
   if (s === 4) {
     const u = t - T2.s4, e = T2.kilat - T2.s4;
@@ -38440,12 +38556,6 @@ window.renderFrame = (t) => {
     CD.hu.k.value = k2 > 0 ? 1 : 0;
     CD.hu.e.value = 0.7 + 1.6 * exp5(-max7(0, k2) * 5);
   }
-  if (s === 10) {
-    CD.cu.tt.value = t * 2.2;
-    CD.cu.k.value = 1.5 * sm7(37.05, 37.35, t) * (1 - sm7(39.5, 39.85, t));
-    CD.cu.dim.value = 0.25 * sm7(38.4, 38.8, t);
-    CD.m.scale.setScalar(0.21);
-  }
   CD.m.position.set(0, s === 4 ? WATER : 0, 0);
   CD.cu.ab.value = s === 10 ? 1 : 0;
   if (s === 4) CD.m.scale.setScalar(1);
@@ -38456,13 +38566,21 @@ window.renderFrame = (t) => {
     else {
       ball.position.copy(rel).addScaledVector(vel, k);
       ball.position.y -= 0.5 * GR * k * k;
+      const u = k - TF;
+      if (u > 0) {
+        ball.position.set(HOOP.x + vel.x * 0.05 * (1 - exp5(-u * 14)), HOOP.y + (vel.y - GR * TF) * 0.42 * u - 0.38 * GR * u * u, HOOP.z + vel.z * 0.035 * (1 - exp5(-u * 14)));
+      }
     }
     spinQ.setFromAxisAngle(V(1, 0, 0), s === 5 ? 0.35 + t * 0.1 : k > 0 ? k * 13 + 1 : 1);
     ball.quaternion.copy(spinQ);
   }
-  HP.nu.sw.value = 0;
-  PA.m.visible = PA.ghost.visible = s === 6;
-  if (s === 6) {
+  {
+    const u = go ? t - T2.lepas - TF : -1;
+    HP.nu.sw.value = u > 0 ? 1.1 * sm7(0, 0.08, u) * exp5(-u * 2.2) : 0;
+    HP.nu.up.value = u > 0 ? sm7(0.1, 0.24, u) * exp5(-u * 3.2) : 0;
+  }
+  PA.m.visible = PA.ghost.visible = s === 6 && !open;
+  if (s === 6 && !open) {
     const g = sm7(T2.tebak, 25, t);
     PA.pu.a.value.copy(rel);
     PA.pu.v.value.copy(vel);
@@ -38480,7 +38598,7 @@ window.renderFrame = (t) => {
     PA.ghost.rotation.x = t * 5;
   }
   {
-    const kk = s === 6 ? sm7(22.75, 23.2, t) * (1 - sm7(25.9, 26.3, t)) : 0, q = kk > 0.01 ? [st.r, st.out.R.curve(0.5), st.W, st.l, st.out.L.curve(0.5), st.L] : null;
+    const kk = s === 6 && !open && !go ? sm7(22.75, 23.2, t) * (1 - sm7(25.9, 26.3, t)) : 0, q = kk > 0.01 ? [st.r, st.out.R.curve(0.5), st.W, st.l, st.out.L.curve(0.5), st.L] : null;
     MK.M.forEach((m, i) => {
       m.visible = !!q && i < 6;
       if (!m.visible) return;
@@ -38497,26 +38615,29 @@ window.renderFrame = (t) => {
       m.material.uniforms.k.value = kk * 0.8;
     });
   }
-  ballB.visible = s === 10 && t < 39.9;
-  if (ballB.visible) {
-    const a = sm7(38.4, 38.75, t) * (1 - sm7(39.5, 39.85, t));
-    ballB.position.copy(H2.toWorld(st.L.clone().add(V(0.045, 0.15 + 0.012 * sin5(t * 2.4), 0.085))));
-    ballB.scale.setScalar(max7(0.01, 0.62 * a));
-    ballB.rotation.set(t * 0.8, t * 0.5, 0);
-    PA.m.visible = a > 0.01;
-    PA.pu.a.value.copy(ballB.position);
-    PA.pu.v.value.set(-3.6, 9, -1);
-    PA.pu.T.value = 0.8;
-    PA.pu.gr.value = 22;
-    PA.pu.sz.value = 0.42;
-    PA.pu.show.value = fract_((t - 38.5) * 0.9) * 1.15;
-    PA.pu.past.value = 0;
-    PA.pu.k.value = a;
-  }
+  ballB.visible = false;
   if (s === 10) {
-    CD.m.position.copy(H2.toWorld(st.W.clone().add(V(-0.045, 0.075, 0.085))));
+    const u = tq - T2.s11, a = pick ? sm7(1.12, 1.45, u) : 1 - sm7(39.35, 39.7, t), b = pick ? sm7(3.06, 3.4, u) : 1 - sm7(39.55, 39.9, t), pop = (k2, x) => k2 * (1 + 0.16 * sin5(PI6 * cl5(x / 0.5)));
+    if (EYE2.visible) {
+      EYE2.position.copy(H2.toWorld(st.W.clone().add(V(-0.045, 0.108 + 8e-3 * sin5(t * 2.2), 0.085))));
+      EYE2.scale.setScalar(max7(1e-3, 0.56 * pop(a, pick ? u - 1.12 : 0)));
+      EYE2.lookAt(tmp3.copy(H2.toWorld(H2.headPos())).add(V(-3, -1.6, 26)));
+      EYE2.rotateY(0.1 * sin5(t * 1.7));
+      E.pr.value = 0.24;
+      E.hx.value = pick ? sm7(1.3, 2.3, u) : 1;
+      E.lit.value = 1;
+      E.glow.value = 0.5;
+      E.sph.value = E.dil.value = E.fail.value = E.warm.value = 0;
+      E.ph.value.w = 0;
+      E.blink.value = 0;
+      E.spin.value = 0;
+    }
+    BRN.G.position.copy(H2.toWorld(st.L.clone().add(V(0.045, 0.112 + 8e-3 * sin5(t * 2 + 1), 0.085))));
+    BRN.G.scale.setScalar(max7(1e-3, 0.62 * pop(b, pick ? u - 3.06 : 0)));
+    BRN.G.rotation.set(0.12, -0.6 + t * 0.5, 0);
+    BRN.BU.act.value = 0.8 + 0.3 * sin5(t * 3);
   }
-  BRN.G.visible = s === 7 || s === 9;
+  BRN.G.visible = s === 7 || s === 9 || s === 10 && (pick ? tq - T2.s11 > 3 : t < 39.95);
   if (s === 7) {
     BRN.G.position.copy(H2.toWorld(V(0, 1.245 + 0.01 * sin5(t * 1.7), 0.43)));
     BRN.G.scale.setScalar(1.22 * sm7(T2.s7 - 0.15, T2.s7 + 0.35, t));
@@ -38544,11 +38665,12 @@ window.renderFrame = (t) => {
   N.ba.value.set(H2.G.position.x, 0, H2.G.position.z);
   N.bt.value = 0;
   const shk = s === 2 ? 22e-4 * exp5(-pow5((t - T2.s2 - 0.75) / 0.45, 2)) : s === 3 && t > 11.6 && t < T2.gagal ? 16e-4 : s === 4 && t > T2.kilat ? 4e-3 * exp5(-(t - T2.kilat) * 9) : 0;
-  cam(max7(CUTS[s - 1] ?? 0, t - 1 / FPS2), shk, t);
+  cam(max7(pt[0], now - 1 / FPS2), shk, pt);
   VPp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-  cam(t, shk);
+  cam(now, shk, pt);
   if (s === 4) CD.hero.quaternion.copy(camera.quaternion);
-  const fp = H2.G.position.clone().add(V(0, 7, 0));
+  const rimv = go && pt[3];
+  const fp = rimv ? HOOP.clone() : H2.G.position.clone().add(V(0, 7, 0));
   focus(fp);
   U.fa.value.copy(hd).add(V(0, 0.9, 0.7));
   sun.intensity = on ? sunB : 0;
@@ -38593,7 +38715,7 @@ window.renderFrame = (t) => {
   DU.c.value.copy(camera.position).add(camera.getWorldDirection(v0).multiplyScalar(17));
   DU.px.value = R.domElement.height;
   look(s);
-  const D3 = FX.DF.material.uniforms, look2 = big ? EP.clone().add(V(0, 0, 0.8)) : sea ? SEA.clone().add(V(0, 1, 0.6)) : s === 1 || s === 9 ? hd.clone().add(V(0, 0.6, 0.9)) : chest, foc = camera.position.distanceTo(look2);
+  const D3 = FX.DF.material.uniforms, look2 = big ? EP.clone().add(V(0, 0, 0.8)) : sea ? SEA.clone().add(V(0, 1, 0.6)) : s === 1 || s === 9 ? hd.clone().add(V(0, 0.6, 0.9)) : rimv ? HOOP.clone() : chest, foc = camera.position.distanceTo(look2);
   D3.dof.value.set(big ? 0.01 : sea ? 0.012 : s === 6 ? 22e-4 : s === 1 || s === 9 ? 0.016 : s === 7 ? 0.01 : 6e-3, foc + (big ? 0.35 : sea ? 1.4 : s === 1 || s === 9 ? 1.2 : 2.2), 0, 0);
   D3.ta.value.set(0, -50, 0, 0.01);
   D3.tb.value.copy(D3.ta.value);
@@ -38602,12 +38724,9 @@ window.renderFrame = (t) => {
   FX.FN.material.uniforms.fl.value.set(1, 0.93, 0.8, s === 0 && t > T2.foton ? 0.16 * exp5(-(t - T2.foton) * 14) : s === 4 && t > T2.kilat ? 0.55 * exp5(-(t - T2.kilat) * 20) : 0);
   FX.C.pVP.value.copy(VPp);
   U.SM.value.copy(sun.shadow.matrix);
-  FX.draw(Math.round(t * FPS2));
+  FX.draw(Math.round(now * FPS2));
   return true;
 };
-function fract_(x) {
-  return x - Math.floor(x);
-}
 {
   H2.pose({});
   console.log("head", H2.toWorld(H2.headPos()).toArray().map((x) => x.toFixed(2)).join());
@@ -38636,7 +38755,7 @@ window.BONES = (t) => {
     add2(wp((q === "L" ? "Left" : "Right") + "Shoulder"), pr(h));
     add2(pr(h), pr(e));
     add2(pr(e), pr(A2.W));
-    for (const F2 of skeleton(A2.pose)) {
+    for (const F2 of skeletonOf(DATA2.sk, A2.pose)) {
       add2(pr(A2.W), at2(F2[0].a));
       for (const S_ of F2) add2(at2(S_.a), at2(S_.b));
     }
@@ -38645,7 +38764,9 @@ window.BONES = (t) => {
 };
 window.ready = true;
 export {
+  OFF,
   T2 as T,
+  TE,
   TF
 };
 /*! Bundled license information:
