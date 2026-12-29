@@ -1,0 +1,24 @@
+// Natural skin (Yoni, 30 Dec 2026): one skin for face, neck, ears, arms and hands. The grain is pinned to the body (attribute rp = place on the body at rest, metres), so it no longer
+// swims when she moves. Pores under a millimetre instead of coarse cracks, blood colour in soft patches, red light that bleeds past the edge of the shadow, uneven shine.
+import * as THREE from 'three'; import { real, NOISE } from '../source/world.js'; import { also } from '../film58/world58.js';
+// round pores, one per little cell; gives the depth and its slope in rest space
+const PORES = `vec4 pores(vec3 p,float r){vec3 q=p-.5,i=floor(q),f=fract(q);vec4 o=vec4(0.);for(int k=0;k<8;k++){vec3 g=vec3(k&1,(k>>1)&1,(k>>2)&1),c=i+g,j=vec3(h1(c),h1(c+17.),h1(c+31.));vec3 d=f-g-(j-.5)*.7;float e=(.55+.45*j.y)*exp(-dot(d,d)*r);o+=vec4(-e,2.*r*e*d);}return o;}`;
+export const SK = { pore: { value: 1 }, sat: { value: 1 } };
+// takes the rings off the fingers: a few passes that even the mesh out without thinning it (y > from = beyond the knuckles)
+export function evenOut(P, I, from = .06, n = 14) { const c = P.length / 3, key = new Map(), id = new Int32Array(c); let m = 0; for (let i = 0; i < c; i++) { const k = Math.round(P[i * 3] * 2e4) + '_' + Math.round(P[i * 3 + 1] * 2e4) + '_' + Math.round(P[i * 3 + 2] * 2e4); if (!key.has(k)) key.set(k, m++); id[i] = key.get(k); }
+  const X = new Float32Array(m * 3), nb = Array.from({ length: m }, () => new Set()); for (let i = 0; i < c; i++) for (let j = 0; j < 3; j++) X[id[i] * 3 + j] = P[i * 3 + j]; for (let i = 0; i < I.length; i += 3) { const [a, b, d] = [id[I[i]], id[I[i + 1]], id[I[i + 2]]]; nb[a].add(b).add(d); nb[b].add(a).add(d); nb[d].add(a).add(b); }
+  const N = nb.map((s) => [...s]), w = Float32Array.from({ length: m }, (_, i) => Math.min(1, Math.max(0, (X[i * 3 + 1] - from) / .03))); for (let k = 0; k < n * 2; k++) { const f = k % 2 ? -.52 : .5, Y = X.slice(); for (let i = 0; i < m; i++) { if (!w[i] || !N[i].length) continue; for (let j = 0; j < 3; j++) { let s = 0; for (const q of N[i]) s += Y[q * 3 + j]; X[i * 3 + j] += f * w[i] * (s / N[i].length - Y[i * 3 + j]); } } }
+  for (let i = 0; i < c; i++) for (let j = 0; j < 3; j++) P[i * 3 + j] = X[id[i] * 3 + j]; }
+export function skinMat(p, kind) { const m = real(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, ...p }), {}), thin = kind === 'ear' ? 1 : kind === 'hand' ? .35 : .08;
+  return also(m, 'skin60' + kind, (s) => { Object.assign(s.uniforms, SK); s.vertexShader = 'attribute vec3 rp;varying vec3 vRp;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vRp=rp;\n#include <begin_vertex>');
+    s.fragmentShader = 'varying vec3 vRp;uniform float pore,sat;vec3 gN,gG;float gP;\n' + s.fragmentShader.replace('void main() {', PORES + '\nvoid main() {')
+      .replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution );', `{float nl=dot(normalize(mix(gN,geometryNormal,.45)),directLight.direction);vec3 w=vec3(.30,.16,.11),q=clamp((vec3(nl)+w)/(1.+w),0.,1.);q*=mix(vec3(1.),q,.45);
+        float th=pow(clamp(dot(geometryViewDir,-normalize(directLight.direction+gN*.35)),0.,1.),3.)*${thin.toFixed(2)};reflectedLight.directDiffuse+=directLight.color*(q+th*vec3(.9,.16,.07))*BRDF_Lambert(material.diffuseContribution);}`))
+      .replace('float metalnessFactor=metalness*k[3];', `float metalnessFactor=0.;vec3 P_=vRp;float fw=length(fwidth(P_));float a1=vn(P_*24.+3.),a2=vn(P_*61.+9.),a3=vn(P_*190.);
+        {float red=.55*a1+.30*a2+.15*a3-.5;${kind === 'hand' ? 'red+=.30*smoothstep(.115,.175,P_.y)+.22*exp(-pow((P_.y-.088)/.014,2.));' : ''}${kind === 'neck' ? 'red+=.05;' : ''}
+         diffuseColor.rgb*=mix(vec3(1.),vec3(1.04,.90,.86),clamp(red+.35,0.,1.)*.7);diffuseColor.rgb*=1.+.10*(a3-.5)+.07*(a2-.5);}
+        float f1=smoothstep(.0009,.00025,fw);vec4 po=pores(P_*820.,9.);gP=po.x*f1;gG=po.yzw*820.*.00016*f1*${kind==='face'?'.55':'1.'};{float e=.0012;gG+=(vec3(vn(P_*210.+vec3(e*210.,0.,0.)),vn(P_*210.+vec3(0.,e*210.,0.)),vn(P_*210.+vec3(0.,0.,e*210.)))-vn(P_*210.))/e*.00012*smoothstep(.003,.001,fw);}
+        diffuseColor.rgb*=1.+.10*gP;
+        roughnessFactor=clamp(roughnessFactor*(.82+.40*a2+.16*(a3-.5))+.05,.3,.8);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\ngN=normal;{vec3 sp=-vViewPosition,X_=dFdx(sp),Y_=dFdy(sp),r1=cross(Y_,normal),r2=cross(normal,X_);float dt=dot(X_,r1)*faceDirection;vec3 gr=sign(dt)*(dot(gG,dFdx(vRp))*r1+dot(gG,dFdy(vRp))*r2)*8.4*pore;normal=normalize(abs(dt)*normal-gr);}`)
+      .replace('#include <opaque_fragment>', `{float f_=1.-abs(dot(gN,normalize(vViewPosition)));outgoingLight+=outgoingLight*vec3(.30,.16,.10)*pow(max(f_,0.),2.5);}\n#include <opaque_fragment>`); }); }
