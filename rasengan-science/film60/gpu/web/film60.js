@@ -37810,7 +37810,7 @@ function guides() {
     core.push(inner(q, up, w * 1.2 * U2));
     out.push({ q, up, w: w * 2 * U2, th: w * 0.6 * U2, n: 26, sub: 2, free: 0.6, seed: 60 + x });
   }
-  for (const s of [-1, 1]) for (const [x, y, z, x2, y2, z2, w] of [[14, 465, -40, 26, 497, -34, 6], [20, 466, -52, 34, 494, -58, 6], [6, 464, -50, 9, 500, -48, 6]]) out.push({ q: [P(s * x * 0.95, y - 50, z - 9), P(s * x, y - 12, z - 5), P(s * (x + x2) / 2, (y + y2) / 2, (z + z2) / 2 - 5), P(s * x2, y2 + 4, z2)], up: () => new V32(s * 0.3, 0, -1).normalize(), w: w * 1.3 * U2, th: 1.4 * U2, n: 16, sub: 2, free: 0.8, fine: 1, seed: 90 + x * s });
+  for (const s of [-1, 1]) for (const [x, y, z, x2, y2, z2, w] of [[14, 465, -40, 26, 497, -34, 6], [20, 466, -52, 34, 494, -58, 6], [6, 464, -50, 9, 500, -48, 6]]) out.push({ q: [P(s * x * 0.95, y - 50, z - 9), P(s * x, y - 12, z - 5), P(s * (x + x2) / 2, (y + y2) / 2, (z + z2) / 2 - 5), P(s * x2, y2 + 4, z2)], up: () => new V32(s * 0.3, 0, -1).normalize(), w: w * 1 * U2, th: 1.2 * U2, n: 14, sub: 2, free: 0.8, fine: 1, seed: 90 + x * s });
   return { out, core };
 }
 var lift = (p, g = 6.5) => {
@@ -37880,25 +37880,25 @@ function hairGeo({ seg: seg2 = 14 } = {}) {
   }
   const end = (sa) => 1.62 + 0.4 * sm6(-0.3, 0.15, sa) + 0.18 * sm6(0.3, 1, sa) + 0.3 * sm6(-0.35, -1, sa) - 0.29 * Math.exp(-(((sa + 0.5) / 0.25) ** 2)), NC = 34;
   const dir = (a, pol) => new V32(sin5(pol) * cos4(a), sin5(pol) * sin5(a), -cos4(pol));
-  for (let L = 0; L < 7; L++) {
-    const n = [132, 132, 120, 110, 96, 80, 60][L], from = [1, 1.02, 0.9, 1, 0.76, 0.97, 0.6][L];
+  for (let L = 0; L < 9; L++) {
+    const wisp = L > 6, n = [132, 132, 120, 110, 96, 80, 60, 170, 130][L], from = [0.985, 1, 0.9, 0.985, 0.76, 0.96, 0.6, 1.035, 1.065][L];
     for (let i = 0; i < n; i++) {
-      const a0 = (i + r() * 0.8) / n * 2 * PI6, e0 = end(sin5(a0)) * from * mix(from > 0.95 ? 0.86 : 0.9, 1.012, r()), cid = floor2(a0 / (2 * PI6) * NC), ca = (cid + 0.5 + 0.3 * sin5(cid * 7.1)) / NC * 2 * PI6, hh = abs6(sin5(cid * 12.99) * 43758.5) % 1, layer = L / 6, fl = L === 6 && r() < 0.4, seed2 = hh * 0.5 + r() * 0.5, wv = (r() - 0.5) * 0.05, ph = r() * 6.3;
+      const a0 = (i + r() * 0.8) / n * 2 * PI6, e0 = end(sin5(a0)) * from * mix(wisp ? 0.93 : from > 0.95 ? 0.84 : 0.9, 1.012, r()), cid = floor2(a0 / (2 * PI6) * NC), ca = (cid + 0.5 + 0.3 * sin5(cid * 7.1)) / NC * 2 * PI6, hh = abs6(sin5(cid * 12.99) * 43758.5) % 1, layer = wisp ? 0.75 : L / 6, fl = L === 6 && r() < 0.4, seed2 = hh * 0.5 + r() * 0.5, wv = (r() - 0.5) * 0.05, ph = r() * 6.3;
       card((k) => {
-        const pol = mix(e0, 0.13, k), tt = k, a = mix(a0, ca, 0.55 * sm6(0.05, 0.8, k)) + wv * sin5(ph + k * 5), d = dir(a, pol), lobe = 1 - 2.2 * abs6(a - ca) / (2 * PI6) * NC, q = cap(d, 0.2 + L * 0.62 + cl4(lobe, -1, 1) * 1.5 * sm6(0, 0.3, k) + (hh - 0.5) * 1.6 - 11 * sm6(0.42, 0, pol) - 3 * sm6(0.1, 0, k) * (from > 0.95 ? 1 : 0) + (fl ? 1.8 : 0));
+        const pol = mix(e0, wisp ? 0.75 : 0.13, k), tt = k, a = mix(a0, ca, 0.55 * sm6(0.05, 0.8, k)) + wv * sin5(ph + k * 5), d = dir(a, pol), lobe = 1 - 2.2 * abs6(a - ca) / (2 * PI6) * NC, q = cap(d, 0.2 + (wisp ? 1.6 : L * 0.62) + cl4(lobe, -1, 1) * 1.5 * sm6(0, 0.3, k) + (hh - 0.5) * 1.6 - 11 * sm6(0.42, 0, pol) - (wisp ? 4.5 : 3) * sm6(0.1, 0, k) * (from > 0.95 ? 1 : 0) + (fl ? 1.8 : 0));
         const vn = new V32(d.x, d.y, d.z).normalize(), ax = new V32(-sin5(a), cos4(a), 0);
         vn.addScaledVector(ax, cl4((a - ca) / (2 * PI6) * NC * 2, -1, 1) * 0.35).normalize();
-        return { p: P(q.x, HC.y - q.y, HC.z + q.z), n: vn, vn, wid: mix(1.5, 5.4, sm6(0.05, 1.1, pol)) * U2 * mix(0.75, 1, sm6(0, 0.15, k)), v: k * 0.82, g: 0.12 + 0.5 * k, wt: 0 };
-      }, { col: fl ? 7 : L > 4 && r() < 0.5 ? 5 + floor2(r() * 2) : floor2(r() * 5), layer, seed: seed2, free: 0, twist: (r() - 0.5) * 0.35, sg: 16 });
+        return { p: P(q.x, HC.y - q.y, HC.z + q.z), n: vn, vn, wid: mix(1.5, 5.4, sm6(0.05, 1.1, pol)) * (wisp ? 0.42 : 1) * U2 * mix(0.75, 1, sm6(0, 0.15, k)), v: k * 0.82, g: 0.24 + 0.42 * k, wt: 0 };
+      }, { col: fl ? 7 : wisp ? 5 + floor2(r() * 2) : L > 4 && r() < 0.5 ? 5 + floor2(r() * 2) : floor2(r() * 5), layer, seed: seed2, free: 0, twist: (r() - 0.5) * 0.35, sg: 16 });
     }
   }
-  for (const [cx, cy, cz, rx, ry, rz, tw] of [[0, 404, -93, 27, 30, 28, 2.6], [0, 362, -84, 33, 40, 27, 1.5]]) for (let L = 0; L < 5; L++) for (let i = 0; i < 40; i++) {
-    const a0 = (i + r()) / 40 * 2 * PI6, k0 = r() * 0.22, seed2 = r(), cid = floor2(i / 4), e = 1 + 0.012 * L + 0.035 * sin5(cid * 5.3) * 0.5, layer = L / 4, dr = (r() - 0.5) * 0.3;
+  for (const [cx, cy, cz, rx, ry, rz, tw] of [[0, 404, -93, 27, 30, 28, 2.6], [0, 362, -84, 33, 40, 27, 1.5]]) for (let L = 0; L < 5; L++) for (let i = 0; i < 52; i++) {
+    const a0 = (i + r()) / 52 * 2 * PI6, k0 = r() * 0.22, seed2 = r(), cid = floor2(i / 4), e = 0.95 + 0.028 * L + 0.012 * sin5(cid * 5.3), layer = 0.45 + L * 0.1375, dr = (r() - 0.5) * 0.3;
     card((k) => {
       const v2 = 0.05 + k0 + k * (0.9 - k0), a = a0 + tw * v2 + dr * k, t = v2 * PI6, n = new V32(sin5(t) * cos4(a) / rx, cos4(t) / ry, -sin5(t) * sin5(a) / rz);
       const lob = 1 + 0.03 * cos4(a0 * 10);
-      return { p: P(cx + rx * sin5(t) * cos4(a) * e * lob, cy - ry * cos4(t) * e * lob, cz - rz * sin5(t) * sin5(a) * e * lob), n: n.normalize(), vn: n.clone(), wid: mix(1.6, 4.2, sin5(t)) * U2, v: k * 0.85, g: 0.2 + 0.6 * k, wt: 0 };
-    }, { col: L > 3 && r() < 0.5 ? 5 : floor2(r() * 5), layer, seed: seed2, free: 0, twist: (r() - 0.5) * 0.4, sg: 14 });
+      return { p: P(cx + rx * sin5(t) * cos4(a) * e * lob, cy - ry * cos4(t) * e * lob, cz - rz * sin5(t) * sin5(a) * e * lob), n: n.normalize(), vn: n.clone(), wid: mix(1.4, 3.3, sin5(t)) * U2, v: k * 0.85, g: 0.2 + 0.6 * k, wt: 0 };
+    }, { col: L > 3 && r() < 0.5 ? 5 : floor2(r() * 5), layer, seed: seed2, free: 0, twist: (r() - 0.5) * 0.1, sg: 20 });
   }
   cards2.sort((a, b) => a[0] - b[0]).forEach((c) => c[1]());
   const g = new BufferGeometry(), A2 = (n, a, k) => g.setAttribute(n, new Float32BufferAttribute(a, k));
@@ -37920,7 +37920,7 @@ function hairGeo({ seg: seg2 = 14 } = {}) {
       a.setX(i, (x - Math.sign(x) * 24 * k) * U2);
     }
   }
-  const cg = merge([sh2(hb, 4.2 * U2), sh2(bn, -3.2 * U2), ...core]), m = cg.attributes.position.count, ah = new Float32Array(m * 4);
+  const cg = merge([sh2(hb, 4.2 * U2), sh2(bn, -5.5 * U2), ...core]), m = cg.attributes.position.count, ah = new Float32Array(m * 4);
   const nb = hb.attributes.position.count + bn.attributes.position.count;
   for (let i = 0; i < m; i++) {
     ah[i * 4 + 2] = cg.attributes.uv.getY(i);
@@ -37952,8 +37952,8 @@ function hairMat(tH, pass) {
       void RE_Direct_Hair(const in IncidentLight L_,const in vec3 gp,const in vec3 gn,const in vec3 V_,const in vec3 cn,const in PhysicalMaterial mt,inout ReflectedLight o){vec3 T=normalize(vT),L=L_.direction,H=normalize(L+V_);float nl=dot(gn,L),sn=sqrt(max(1.-pow(dot(T,L),2.),0.)),j=st_.g-.5;
         vec3 E=L_.color*hO;float wr=clamp((nl+.22)/1.22,0.,1.);o.directDiffuse+=E*mt.diffuseContribution*RECIPROCAL_PI*wr*mix(1.,sn,.45);
         float vis=clamp(nl*1.6+.35,0.,1.);o.directSpecular+=E*RECIPROCAL_PI*vis*(spec.x*vec3(1.)*lobe(normalize(T+gn*(j*.34-.10)),H,110.)+spec.y*mt.diffuseContribution*lobe(normalize(T+gn*(j*.40+.16)),H,18.));
-        float tt=pow(clamp(dot(-V_,L),0.,1.),5.)*sn*smoothstep(.35,1.,vH.z)*smoothstep(.3,1.,vH.y);o.directDiffuse+=L_.color*mt.diffuseContribution*RECIPROCAL_PI*tt*spec.z;}
-      #define RE_Direct RE_Direct_Hair`).replace("#include <opaque_fragment>", `{float f=pow(clamp(1.-abs(dot(hN,normalize(vViewPosition))),0.,1.),3.);vec3 am=reflectedLight.indirectDiffuse+reflectedLight.indirectSpecular;am=mix(am,vec3(dot(am,vec3(.3,.59,.11)))*vec3(1.02,1.,1.05),.62);outgoingLight=am*hO+reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEmissiveRadiance;outgoingLight+=reflectedLight.indirectDiffuse*f*spec.w*4.*smoothstep(.4,1.,vH.y);}diffuseColor.a=cv;
+        float tt=pow(clamp(dot(-V_,L),0.,1.),5.)*sn*smoothstep(.35,1.,vH.z)*smoothstep(.3,1.,vH.y);o.directDiffuse+=L_.color*mt.diffuseContribution*RECIPROCAL_PI*tt*spec.z;o.directDiffuse+=L_.color*mt.diffuseContribution*RECIPROCAL_PI*.16*clamp(-nl,0.,1.)*sn*smoothstep(.2,.8,vH.w);}
+      #define RE_Direct RE_Direct_Hair`).replace("#include <opaque_fragment>", `{float f=pow(clamp(1.-abs(dot(hN,normalize(vViewPosition))),0.,1.),3.);vec3 am=reflectedLight.indirectDiffuse+reflectedLight.indirectSpecular;am=mix(am,vec3(dot(am,vec3(.3,.59,.11)))*vec3(1.02,1.,1.05),.62);outgoingLight=am*max(hO,.55)*mix(1.,1.35,smoothstep(.5,1.,vH.w))+reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEmissiveRadiance;outgoingLight+=reflectedLight.indirectDiffuse*f*spec.w*4.*smoothstep(.4,1.,vH.y);}diffuseColor.a=cv;
 #include <opaque_fragment>
 gl_FragColor.a=cv;`);
   });
@@ -37969,7 +37969,7 @@ function hair60(o = {}) {
     G4.add(x);
     return x;
   };
-  const base = also(real(new MeshStandardMaterial({ side: DoubleSide, color: "#5b5a72", roughness: 0.85, envMapIntensity: 0.5 }), {}), "hairbase", (s) => {
+  const base = also(real(new MeshStandardMaterial({ side: DoubleSide, color: "#74738c", roughness: 0.85, envMapIntensity: 0.5 }), {}), "hairbase", (s) => {
     vert(s);
     s.vertexShader = s.vertexShader.replace("attribute vec3 aT;", "").replace("*aT)", "*normal)");
   });
