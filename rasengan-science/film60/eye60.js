@@ -1,20 +1,18 @@
-// EP 60: a big eye for the macro shots, and our own super eye "Mata Heksa": tiles like the facets of an insect eye that turn over from the pupil outwards, amber on violet.
-// The design is ours: no commas, no pinwheel, no red. Everything is a formula of the uniforms, so any frame can be drawn on its own.
-import * as THREE from 'three'; import { U, V, NOISE, rnd } from '../source/world.js';
+// EP 60: a big eye for the macro shots, and the red eye with three commas from the picture Yoni sent (30 Dec 2026, his request; tomoe.py measured it).
+// Everything is a formula of the uniforms, so any frame can be drawn on its own.
+import * as THREE from 'three'; import { TOMOE, PROFILE } from './tomoe.js'; import { U, V, NOISE, rnd } from '../source/world.js';
+const PT = { tTo: { value: null }, tPr: { value: null } }; { const im = new Image(); im.src = TOMOE; await im.decode(); const a = new THREE.Texture(im); a.minFilter = a.magFilter = THREE.LinearFilter; a.generateMipmaps = false; a.needsUpdate = true; PT.tTo.value = a; const b = new THREE.DataTexture(Uint8Array.from(PROFILE.flatMap((c) => [...c.map((v) => v * 255), 255])), PROFILE.length, 1); b.minFilter = b.magFilter = THREE.LinearFilter; b.needsUpdate = true; PT.tPr.value = b; }
 export const E = { pr: { value: .30 }, hx: { value: 0 }, spin: { value: 0 }, mus: { value: 0 }, sph: { value: 0 }, dil: { value: 0 }, lit: { value: 1 }, glow: { value: 0 }, warm: { value: 0 }, ph: { value: new THREE.Vector4(0, 0, 9, 0) }, blink: { value: 0 }, L1: { value: V(-.5, .7, .8).normalize() }, fail: { value: 0 } };
 const HEX = `
  // hexagon tiles: xy = place inside the tile, zw = tile centre
  vec4 hexa(vec2 p){const vec2 s=vec2(1.,1.7320508);vec4 c=floor(vec4(p,p-vec2(.5,1.))/s.xyxy)+.5;vec4 h=vec4(p-c.xy*s,p-(c.zw+.5)*s);return dot(h.xy,h.xy)<dot(h.zw,h.zw)?vec4(h.xy,c.xy*s):vec4(h.zw,(c.zw+.5)*s);}
  float hd(vec2 p){p=abs(p);return max(dot(p,vec2(.5,.8660254)),p.x);}
  mat2 ro(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
- // p: place on the iris (edge = 1), returns the colour; mk = how much of the super eye covers this place
- vec3 facets(vec2 p,float w,float tt,out float mk,out vec3 n){float r=length(p);vec2 q=ro(.28*w)*p*6.4;vec4 h=hexa(q);float cr=length(h.zw)/6.4,id=h1(vec3(h.zw*3.1,2.));
-  float k=clamp((w*1.55-cr-.12*id)/.26,0.,1.);mk=step(.5,k);float tn=abs(cos(k*3.14159));vec2 ax=normalize(h.zw+1e-3);vec2 f=h.xy;float al=dot(f,ax);f+=ax*al*(1./max(tn,.06)-1.);float d=hd(f);float in_=smoothstep(.5,.475,d);
-  float an=atan(f.y,f.x),sg=floor((an+.5236)/1.0472);vec2 fd=vec2(cos(sg*1.0472),sin(sg*1.0472));n=normalize(vec3(fd*(.28+.2*id)+.25*ax*(1.-tn),1.));
-  float crn=smoothstep(.27,.255,d);n=mix(n,normalize(vec3((id-.5)*.25,(h1(vec3(h.zw,7.))-.5)*.25,1.)),crn);
-  float band=.5+.5*sin(cr*9.-tt*2.2+id*1.3);vec3 vio=mix(vec3(.085,.030,.20),vec3(.30,.10,.52),id*.6+.3*smoothstep(1.,.2,cr)),amb=vec3(.92,.40,.055);
-  vec3 c=mix(vio,mix(vio,amb,.75),smoothstep(.62,.30,cr)*(.45+.55*id));c+=amb*crn*(.10+.45*band*band)*smoothstep(1.05,.35,cr);
-  float ed=smoothstep(.055,.0,abs(d-.455));c+=amb*ed*(.55+.8*band)*smoothstep(1.1,.75,r);c*=mix(1.,.35,(1.-in_));c+=vec3(1.1,.62,.22)*(1.-tn)*mk*.55;return c;}`;
+ // p: place on the iris (edge = 1), returns the colour; mk = how much of the pattern covers this place. Red runs out from the pupil, the three commas come out of it, spin and stop exactly as in Yoni's picture
+ uniform sampler2D tTo,tPr;
+ vec3 facets(vec2 p,float w,float tt,out float mk,out vec3 n){float r=length(p),u=clamp(w,0.,1.),z=1.-u;float g=mix(.30,1.,1.-z*z*z),front=u*1.30;mk=1.-smoothstep(front-.05,front,r);n=vec3(0.,0.,1.);
+  vec3 c=pow(texture2D(tPr,vec2(clamp(r,.01,.99),.5)).rgb,vec3(2.2));vec2 q=ro(-7.5*z*z)*p/g;float d=(texture2D(tTo,clamp(q*.5+.5,0.,1.)).r*255.-128.)/127.*.2*g,a=max(fwidth(d),.004);d=length(q)>.94?-.1:d;
+  c=mix(c,vec3(0.),smoothstep(-a,a,d)*smoothstep(.25,.6,u));return c;}`;
 const IRIS = `${NOISE}${HEX}
  uniform float t,pr,hx,mus,sph,dil,lit,glow,warm,fail,spin;uniform vec4 ph;uniform vec3 L1;
  float fib(float a,float u,float s){float w=a*s+1.6*(vn(vec3(cos(a)*2.,sin(a)*2.,u*2.2+s))-.5)+.8*sin(u*5.+a*3.);return vn(vec3(w,u*1.6,s));}
@@ -22,8 +20,8 @@ const IRIS = `${NOISE}${HEX}
  float hgt(vec2 p,float P){float r=length(p),a=atan(p.y,p.x),u=clamp((r-P)/(1.-P),0.,1.);float A=(a+3.14159);float f=0.;vec2 e=vec2(cos(a),sin(a));
   float w=vn(vec3(e*3.,u*2.))*1.4+vn(vec3(e*9.,u*4.))*.35;float s1=abs(sin(A*44.+w*7.+u*2.5)),s2=abs(sin(A*97.+w*13.));f=pow(1.-s1,.7)*.55+pow(1.-s2,.8)*.30;
   float c=smoothstep(.62,.42,vn(vec3(e*5.5,u*2.6+1.)))*smoothstep(.30,.5,u)*smoothstep(1.,.75,u);f*=1.-.55*c;f-=c*.35;float col=.30+.035*sin(A*9.+w*4.)+.02*sin(A*23.);f+=exp(-pow((u-col)/.05,2.))*.45;f+=smoothstep(.16,.03,u)*(.35+.25*sin(A*60.));f+=.12*sin(u*46.*(1.+.6*P)+w*6.)*smoothstep(.45,.8,u)*P*1.6;return f;}
- vec3 iris(vec2 p,vec3 V_,out float pu){float P=pr;float wob=.012*sin(atan(p.y,p.x)*3.+1.)+.004*sin(t*3.);float r=length(p);
-  float hk=smoothstep(.0,.25,hx),rp=mix(r+wob*(1.-hk),hd(ro(.28*hx+spin)*p)*1.04,hk);pu=smoothstep(P+.012,P-.012,rp);
+ vec3 iris(vec2 p,vec3 V_,out float pu){float P=mix(pr,.205,smoothstep(.3,1.,hx)*(1.-fail));float wob=.012*sin(atan(p.y,p.x)*3.+1.)+.004*sin(t*3.);float r=length(p);
+  float hk=smoothstep(.0,.25,hx),rp=r+wob*(1.-hk);pu=smoothstep(P+.012,P-.012,rp);
   float a=atan(p.y,p.x),u=clamp((r-P)/(1.-P),0.,1.),e=.006;float h=hgt(p,P);vec2 g=vec2(hgt(p+vec2(e,0.),P)-h,hgt(p+vec2(0.,e),P)-h)/e;vec3 n=normalize(vec3(-g*.052,1.));
   float df=max(dot(n,L1),0.),sp=pow(max(dot(normalize(L1+V_),n),0.),38.);
   vec3 deep=vec3(.010,.055,.125),mid=vec3(.045,.27,.47),pale=vec3(.34,.66,.76),tan_=vec3(.42,.27,.12);vec3 c=mix(deep,mid,smoothstep(.0,.55,h));c=mix(c,pale,smoothstep(.45,1.05,h)*.75);c=mix(c,tan_,smoothstep(.34,.12,u)*(.35+.4*vn(vec3(p*9.,1.))));c=mix(c,vec3(.62,.30,.10),warm*.55);c*=mix(1.,.16,smoothstep(.80,1.0,r+.03*vn(vec3(p*7.,4.))));c*=.35+.65*smoothstep(0.,.10,u);
@@ -32,12 +30,12 @@ const IRIS = `${NOISE}${HEX}
   {float A=a+3.14159;float ring=smoothstep(.23,.17,u)*smoothstep(.0,.03,u),sr=.55+.45*sin(u*150.+vn(vec3(p*8.,2.))*4.);float run=pow(.5+.5*sin(A*6.-t*7.),3.);c=mix(c,vec3(1.30,.30,.20)*(sr*(.35+.5*df)+.55*run),ring*sph*.86);
    float sk=pow(abs(sin(A*22.+vn(vec3(p*3.,5.))*2.)),5.),rn=pow(.5+.5*sin(u*14.-t*7.),3.);c=mix(c,vec3(1.35,.86,.26)*((.35+.5*df)+.6*rn),sk*smoothstep(.24,.30,u)*smoothstep(.97,.88,r)*dil*.82);}
   // the change
-  if(hx>.001){float mk;vec3 nn;vec3 f=facets(p,hx,t,mk,nn);float d2=max(dot(nn,L1),0.),s2=pow(max(dot(normalize(L1+V_),nn),0.),60.);f=f*(.35+1.0*d2)+vec3(1.,.9,.8)*s2*.55;f*=mix(1.,.28,smoothstep(.86,1.,r));vec3 ov=f*(.62+.30*glow);float fr=exp(-pow((r-hx*1.55+.10)/.045,2.))*(1.-smoothstep(.75,.95,hx));c=mix(c,ov,mk*(1.-fail));c+=vec3(1.3,.55,.12)*fr*.6*(1.-fail);c+=vec3(1.1,.46,.09)*exp(-pow((rp-P-.022)/.013,2.))*hk*(.55+.6*glow)*(1.-fail);}
+  if(hx>.001){float mk;vec3 nn;vec3 f=facets(p,hx,t,mk,nn);vec3 ov=f*vec3(.46,.5,.2)*(1.+.12*glow)*(.95+.08*h);float fr=exp(-pow((r-hx*1.30+.03)/.040,2.))*(1.-smoothstep(.65,.80,hx));c=mix(c,ov,mk*(1.-fail));c+=vec3(1.5,.10,.04)*fr*.8*(1.-fail);}
   // a photon that lands: one ring of light runs outwards
   {float d=length(p-ph.xy),x=d-ph.z;c+=vec3(1.0,.72,.34)*exp(-x*x*220.)*ph.w*(.25+h);c+=vec3(1.,.75,.4)*exp(-d*d*60.)*ph.w*.4;}
-  vec3 pc=vec3(.0025,.003,.006)+vec3(.9,.42,.10)*glow*.018*exp(-r*r*9.);return mix(c*lit,pc,pu);}`;
+  vec3 pc=vec3(.0025,.003,.006)+vec3(.9,.42,.10)*glow*.018*exp(-r*r*9.)*(1.-hk);return mix(c*lit,pc,pu);}`;
 // the whole eye in one mesh group, radius 1 = eyeball; looks along +z
-export function eye(scene, env) { const G = new THREE.Group(), uni = { ...E, t: U.t, env: { value: env } };
+export function eye(scene, env) { const G = new THREE.Group(), uni = { ...E, ...PT, t: U.t, env: { value: env } };
   const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 120), new THREE.ShaderMaterial({ uniforms: uni, vertexShader: 'varying vec3 p,w;void main(){p=position;vec4 m=modelMatrix*vec4(position,1.);w=m.xyz;gl_Position=projectionMatrix*viewMatrix*m;}', fragmentShader: `${IRIS}varying vec3 p,w;uniform float blink;uniform mat4 modelMatrix;const float IR=.50;
    vec3 room(vec3 d){float h=smoothstep(-.1,.9,d.y);vec3 c=mix(vec3(.02,.018,.03),vec3(.10,.13,.22),h);float b=smoothstep(.80,.86,dot(d,normalize(vec3(-.52,.55,.65))));vec2 q=vec2(dot(d,normalize(vec3(.78,0.,.62))),d.y);c+=vec3(2.6,2.2,1.8)*smoothstep(.30,.27,max(abs(q.x+.02),abs(q.y-.56)))*step(0.,d.z)*step(.02,abs(q.x+.02))*step(.02,abs(q.y-.56));c+=vec3(1.3,.62,.25)*smoothstep(.24,.0,abs(d.y-.02))*smoothstep(.2,.8,d.x)*.8;return c;}
    void main(){mat3 M=mat3(modelMatrix);vec3 V_=normalize((cameraPosition-w)*M),n=normalize(p);float r=length(p.xy);vec3 c;
@@ -69,4 +67,4 @@ export function eye(scene, env) { const G = new THREE.Group(), uni = { ...E, t: 
   scene.add(G); return G; }
 // the same super eye, small, on the face of the character: laid over the eye picture (iris centre .5,.5; radius .272 of the picture)
 export const FE = { fx: { value: 0 }, fg: { value: 0 } };
-export const eyeOver = (s) => { Object.assign(s.uniforms, FE, { t: U.t }); s.fragmentShader = `uniform float fx,fg;\n` + s.fragmentShader.replace('void main() {', HEX + '\nvoid main() {').replace('#include <opaque_fragment>', `if(fx>.001){vec2 p=(vMapUv-vec2(.5,.504))/.272;float r=length(p);if(r<1.){float mk;vec3 nn;vec3 f=facets(p*.46,fx,t,mk,nn);float hp=hd(p);vec3 c=f*vec3(.26,.27,1.0)*mix(1.,.35,smoothstep(.84,1.,r));c=mix(c,vec3(.004,.003,.008),smoothstep(.31,.28,hp));c+=vec3(1.5,.75,.2)*exp(-pow((hp-.33)/.03,2.));vec2 q=p-vec2(.36,-.36);c+=vec3(1.2)*smoothstep(.17,.13,length(q));float k=mk*smoothstep(1.,.965,r);outgoingLight=mix(outgoingLight,c*(.62+.6*fg),k);}}\n#include <opaque_fragment>`); };
+export const eyeOver = (s) => { Object.assign(s.uniforms, FE, PT, { t: U.t }); s.fragmentShader = `uniform float fx,fg;\n` + s.fragmentShader.replace('void main() {', HEX + '\nvoid main() {').replace('#include <opaque_fragment>', `if(fx>.001){vec2 p=(vMapUv-vec2(.5,.504))/.272;float r=length(p);if(r<1.){float mk;vec3 nn;vec3 c=facets(p,fx,t,mk,nn);vec2 q=p-vec2(.36,.40);vec3 hi=vec3(1.0)*smoothstep(.13,.09,length(q));float k=mk*smoothstep(1.,.965,r);outgoingLight=mix(outgoingLight,c*vec3(.55,.55,.3)*(1.+.2*fg)+hi,k);}}\n#include <opaque_fragment>`); };

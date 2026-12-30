@@ -33,7 +33,7 @@ function caption(t,y){capEl.style.top=y+'px';const g=GR.find(x=>t>=x.t0-0.04&&t<
 
 const num=(n)=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const LB='#ffd98a',VI='#d9b8ff';
-window.ui=(t)=>{let cnt='',capY=1500;if(t<5.50||t>=42.55)capY=1085;const op=(x)=>sm((t-x)/.30).toFixed(2),pop=(x)=>(1+.10*Math.exp(-Math.pow((t-x-.10)/.09,2))).toFixed(3);
+window.ui=(t)=>{let cnt='',capY=1500;if(t<5.50||t>=42.55)capY=1085;if(t>=3.98&&t<5.55)capY=1190;const op=(x)=>sm((t-x)/.30).toFixed(2),pop=(x)=>(1+.10*Math.exp(-Math.pow((t-x-.10)/.09,2))).toFixed(3);
  const end=`<div class="q" style="font-size:42px;margin-top:10px"><span style="background:#7a3fc4;border-radius:14px;padding:4px 20px;-webkit-text-stroke:0">JAWABAN DI AKHIR</span></div>`,row=(l,c,x,col,o,f=56)=>`<div class="ab" style="font-size:${f}px;opacity:${o}"><i style="background:${c}">${l}</i><span style="color:${col}">${x}</span></div>`;
  if(t<3.98||t>=49.70)cnt=`<div class="q" style="font-size:78px">BOLA INI</div><div class="a" style="font-size:98px">MASUK / TIDAK?</div>`+end.replace('margin-top','opacity:'+(t>=49.70?1:1)+';margin-top');
  else if(t<5.55)cnt=`<div class="q">BUTUH MATA</div><div class="a" style="font-size:112px">SHARINGAN?</div>`;
