@@ -37953,7 +37953,7 @@ function hairMat(tH, pass) {
         vec3 E=L_.color*hO;float wr=clamp((nl+.22)/1.22,0.,1.);o.directDiffuse+=E*mt.diffuseContribution*RECIPROCAL_PI*wr*mix(1.,sn,.45);
         float vis=clamp(nl*1.6+.35,0.,1.);o.directSpecular+=E*RECIPROCAL_PI*vis*(spec.x*vec3(1.)*lobe(normalize(T+gn*(j*.34-.10)),H,110.)+spec.y*mt.diffuseContribution*lobe(normalize(T+gn*(j*.40+.16)),H,18.));
         float tt=pow(clamp(dot(-V_,L),0.,1.),5.)*sn*smoothstep(.35,1.,vH.z)*smoothstep(.3,1.,vH.y);o.directDiffuse+=L_.color*mt.diffuseContribution*RECIPROCAL_PI*tt*spec.z;}
-      #define RE_Direct RE_Direct_Hair`).replace("#include <opaque_fragment>", `{float f=pow(clamp(1.-abs(dot(hN,normalize(vViewPosition))),0.,1.),3.);outgoingLight=(reflectedLight.indirectDiffuse+reflectedLight.indirectSpecular)*hO+reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEmissiveRadiance;outgoingLight+=reflectedLight.indirectDiffuse*f*spec.w*4.*smoothstep(.4,1.,vH.y);}diffuseColor.a=cv;
+      #define RE_Direct RE_Direct_Hair`).replace("#include <opaque_fragment>", `{float f=pow(clamp(1.-abs(dot(hN,normalize(vViewPosition))),0.,1.),3.);vec3 am=reflectedLight.indirectDiffuse+reflectedLight.indirectSpecular;am=mix(am,vec3(dot(am,vec3(.3,.59,.11)))*vec3(1.02,1.,1.05),.62);outgoingLight=am*hO+reflectedLight.directDiffuse+reflectedLight.directSpecular+totalEmissiveRadiance;outgoingLight+=reflectedLight.indirectDiffuse*f*spec.w*4.*smoothstep(.4,1.,vH.y);}diffuseColor.a=cv;
 #include <opaque_fragment>
 gl_FragColor.a=cv;`);
   });
